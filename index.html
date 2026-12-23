@@ -1,0 +1,410 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>ggeasy studios</title>
+    <meta
+      name="description"
+      content="Make music in the browser with no experience. Open your own songs or videos and it writes out the melody, chords, bass and drums on a piano roll. Combine several songs, add chords, progressions, beats, bass lines and melodies with one click, pick from 100 instruments and 12 drum kits, clean out stray notes, and export a WAV. Slate blue studio look."
+    />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <link rel="icon" href="icon.svg" type="image/svg+xml" />
+    <link rel="stylesheet" href="styles/base.css" />
+    <link rel="stylesheet" href="styles/header.css" />
+    <link rel="stylesheet" href="styles/editor.css" />
+    <link rel="stylesheet" href="styles/dialogs.css" />
+  </head>
+  <body>
+    <noscript>This app needs JavaScript.</noscript>
+    <header>
+      <h1>
+        <svg viewBox="0 0 32 32" aria-hidden="true">
+          <rect width="32" height="32" rx="8" fill="#7aa2ff" />
+          <rect x="6" y="19" width="8" height="5" rx="2" fill="#0d1530" />
+          <rect x="12" y="13" width="8" height="5" rx="2" fill="#fff" />
+          <rect x="18" y="7" width="8" height="5" rx="2" fill="#0d1530" /></svg
+        >ggeasy studios
+      </h1>
+      <button id="bNew" title="Start a new song">New</button>
+      <button id="bSongs" title="Open another song or go back to an older version">My songs</button>
+      <button class="main" id="bOpen">Open<span class="wide"> song or video</span></button>
+      <button id="bPlay" aria-label="Play" title="Play or pause (Space)">
+        <svg viewBox="0 0 18 18"><path id="pIcon" d="M4 2l12 7-12 7z" /></svg>
+      </button>
+      <button id="bStop" aria-label="Back to start" title="Back to start">
+        <svg viewBox="0 0 18 18"><path d="M3 3h12v12H3z" /></svg>
+      </button>
+      <button id="bLoop" aria-pressed="false" title="Repeat one part of the song">Loop</button>
+      <span id="pos">1.1</span>
+      <label class="num">BPM <input type="number" id="bpm" min="30" max="300" step="0.01" /></label>
+      <span class="gap"></span>
+      <button id="bUndo" title="Undo (Ctrl Z)" aria-label="Undo">
+        <svg viewBox="0 0 18 18"><path d="M7 2v4h4a5 5 0 0 1 0 10H5v-2h6a3 3 0 0 0 0-6H7v4L1 7z" /></svg>
+      </button>
+      <button id="bRedo" title="Redo (Ctrl Shift Z)" aria-label="Redo">
+        <svg viewBox="0 0 18 18"><path d="M11 2v4H7a5 5 0 0 0 0 10h6v-2H7a3 3 0 0 1 0-6h4v4l6-5z" /></svg>
+      </button>
+      <button id="bExport">Export<span class="wide"> WAV</span></button>
+    </header>
+    <div class="bar" id="tools" role="toolbar" aria-label="Editing tools">
+      <button data-tool="draw" title="Click to add, drag to move, right-click to erase (1)">Draw</button>
+      <button data-tool="select" title="Drag a box around notes (2)">Select</button>
+      <button data-tool="erase" title="Click or drag over notes (3)">Erase</button>
+      <button id="bOut" aria-label="Zoom out" title="Zoom out">−</button>
+      <button id="bIn" aria-label="Zoom in" title="Zoom in">+</button>
+      <i></i>
+      <button class="idea" id="bIdeas" aria-expanded="false" aria-controls="ideas">
+        Add chords<span class="wide"> and ideas</span>
+      </button>
+      <button
+        id="bCheck"
+        aria-expanded="false"
+        aria-controls="check"
+        title="Finds wrong notes, clashes and tracks that are too loud, and fixes them"
+      >
+        What sounds off?
+      </button>
+      <button
+        id="bClean"
+        aria-expanded="false"
+        aria-controls="clean"
+        title="Find and remove notes and beats that probably aren't in the song"
+      >
+        Clean
+      </button>
+      <i class="n"></i>
+      <label class="num n"
+        >Key
+        <select id="key"></select
+      ></label>
+      <label class="check n" title="New and dragged notes always land on a note that fits the song">
+        <input type="checkbox" id="stay" checked />Stay in key</label
+      >
+      <i></i>
+      <button id="bDup" title="Duplicate after itself (Ctrl D)">Duplicate</button>
+      <button id="bDel" title="Delete selected (Delete)">Delete</button>
+      <button id="bMore" aria-expanded="false" aria-controls="more">More</button>
+      <span id="more" hidden>
+        <label class="num"
+          >Snap to
+          <select id="snap">
+            <option value="0">Nothing</option>
+            <option value="0.125">1/8 beat</option>
+            <option value="0.25" selected>1/4 beat</option>
+            <option value="0.3333333333333333">1/3 beat</option>
+            <option value="0.5">1/2 beat</option>
+            <option value="1">Beats</option>
+            <option value="4">Bars</option>
+          </select></label
+        >
+        <button id="bQuant" title="Line notes up with the beat">Fix timing</button>
+        <button class="n" id="bKey" title="Move wrong notes to the nearest note in the key">Fix wrong notes</button>
+        <button id="bSplit" title="Cut at the playhead (S)">Split here</button>
+        <select class="n" id="send" aria-label="Move selected notes to another track"></select>
+        <button id="bHalf" title="The beat lines are too close together: halve the BPM, keep the sound the same">
+          Half the beat lines
+        </button>
+        <button id="bTwice" title="The beat lines are too far apart: double the BPM, keep the sound the same">
+          Twice the beat lines
+        </button>
+      </span>
+    </div>
+    <main>
+      <aside id="list" aria-label="Tracks"></aside>
+      <section id="stage">
+        <div id="sections" role="group" aria-label="Sections of the song"></div>
+        <div id="partTools" role="group" aria-label="Change this section" hidden></div>
+        <canvas id="over" aria-label="Whole song. Click to jump."></canvas>
+        <div id="clean" role="group" aria-label="Clean filter" hidden>
+          <label class="num" for="cAll"
+            >Clean
+            <select id="cAll">
+              <option value="all">Everything</option>
+              <option value="one">This track</option>
+              <option value="drums">Just the drums</option>
+              <option value="notes">Just the notes</option>
+            </select></label
+          >
+          <label id="cHow">How strict<input type="range" id="strict" min="0" max="100" value="60" /></label>
+          <span id="cSay" role="status"></span>
+          <button class="main" id="cGo">Remove them</button><button id="cNo">Close</button>
+        </div>
+        <div id="rollBox">
+          <canvas id="roll" tabindex="0" aria-label="Piano roll"></canvas>
+          <button id="padsOpen" hidden>Tap grid</button>
+          <div id="pads" role="group" aria-label="Tap grid for drums" hidden>
+            <div class="padTools">
+              <span class="pair">
+                <button id="padBack" aria-label="Bar before">◀</button>
+                <b id="padBar" aria-live="polite"></b>
+                <button id="padNext" aria-label="Next bar">▶</button>
+              </span>
+              <button id="padLoop" title="Repeats this bar while you tap">Loop bar</button>
+              <label class="num"
+                >Taps change
+                <select id="padScope"></select
+              ></label>
+              <label class="num"
+                >Hits are
+                <select id="padLoud">
+                  <option value="1">Loud</option>
+                  <option value="0.8" selected>Normal</option>
+                  <option value="0.45">Soft</option>
+                </select></label
+              >
+              <button id="padCopy"></button>
+              <button id="padClear">Clear</button>
+              <button id="padRoll" title="For notes between the squares and exact loudness">Piano roll</button>
+            </div>
+            <div class="padGrid">
+              <div id="padNames"></div>
+              <div id="padCells"></div>
+            </div>
+          </div>
+          <div id="pitch" role="group" aria-label="Change the pitch of the selected notes" hidden>
+            <span id="pitchSay"></span>
+            <span class="pair"
+              >Octave
+              <button id="octaveDown" aria-label="Down one octave" title="G7 becomes G6 (Shift ↓)">−1</button>
+              <button id="octaveUp" aria-label="Up one octave" title="G7 becomes G8 (Shift ↑)">+1</button>
+            </span>
+            <span class="pair"
+              >Note
+              <button id="stepDown" aria-label="Down one note" title="To the next note below (↓)">−1</button>
+              <button id="stepUp" aria-label="Up one note" title="To the next note above (↑)">+1</button>
+            </span>
+          </div>
+        </div>
+        <div id="fx"></div>
+      </section>
+      <section id="ideas" class="side" aria-labelledby="ideasT" hidden>
+        <header>
+          <h2 id="ideasT">Add ideas</h2>
+          <button id="iNo">Close</button>
+        </header>
+        <div id="tabs" role="tablist"></div>
+        <div id="ideaBody" class="body" role="tabpanel"></div>
+      </section>
+      <section id="check" class="side" aria-labelledby="checkT" hidden>
+        <header>
+          <h2 id="checkT">What sounds off?</h2>
+          <button id="kNo">Close</button>
+        </header>
+        <div id="checkBody" class="body" aria-live="polite"></div>
+      </section>
+    </main>
+    <div id="say" role="status"></div>
+    <dialog id="imp" aria-labelledby="impT">
+      <h2 id="impT">Open a song or video</h2>
+      <label id="drop"
+        ><b id="fName">Choose a file or drop it here</b
+        ><span id="fInfo"
+          >Use music you made or have permission to use. MP3, WAV, OGG, MP4, MOV or WebM. It stays on your
+          computer.</span
+        ><input type="file" id="file" accept="audio/*,video/*,.mp3,.wav,.ogg,.m4a,.flac,.mp4,.mov,.webm" hidden
+      /></label>
+      <div id="opts" hidden>
+        <fieldset id="where">
+          <legend>What do you want to do?</legend>
+          <label class="pick"
+            ><input type="radio" name="where" id="wNew" value="new" checked />Start a new project<small
+              >This one stays in My songs</small
+            ></label
+          >
+          <label class="pick"
+            ><input type="radio" name="where" id="wAdd" value="add" />Add to this song<small
+              >Combine the two</small
+            ></label
+          >
+        </fieldset>
+        <div id="adding" hidden>
+          <label
+            >Put it
+            <select id="place">
+              <option value="start">at the start, to play together</option>
+              <option value="end">after the song ends</option>
+              <option value="playhead">at the playhead</option>
+            </select></label
+          >
+          <label class="check"><input type="checkbox" id="matchKey" checked />Match the key</label>
+          <span>Bring in:</span>
+          <label class="check"
+            ><input type="checkbox" class="bring" id="useMelody" value="melody" checked />Melody</label
+          >
+          <label class="check"
+            ><input type="checkbox" class="bring" id="useChords" value="chords" checked />Chords</label
+          >
+          <label class="check"><input type="checkbox" class="bring" id="useBass" value="bass" checked />Bass</label>
+          <label class="check"><input type="checkbox" class="bring" id="useDrums" value="drums" checked />Drums</label>
+        </div>
+        <fieldset>
+          <legend>What's in it?</legend>
+          <label class="pick"
+            ><input type="radio" name="kind" id="kFull" value="full" checked />Music<small
+              >Splits into melody, chords, bass and drums</small
+            ></label
+          >
+          <label class="pick"
+            ><input type="radio" name="kind" id="kHum" value="hum" />Humming or one instrument<small
+              >One clean line, one note at a time</small
+            ></label
+          >
+        </fieldset>
+        <div class="row" id="dWrap">
+          <label
+            ><span>Drums</span>
+            <select id="wantDrums" style="width: 100%">
+              <option value="write">Write them out as beats</option>
+              <option value="keep">Keep the real drums from the song</option>
+              <option value="no">Leave them out</option>
+            </select></label
+          >
+        </div>
+        <details id="fine">
+          <summary>More options</summary>
+          <div class="row"><label for="sens" style="font-weight: 600">How many notes to pick up</label></div>
+          <input type="range" id="sens" min="0" max="100" value="50" />
+          <div class="ends"><span>Only the clear ones</span><span>Every little one</span></div>
+          <div class="row">
+            <label>Use from <input type="text" id="from" inputmode="numeric" value="0:00" /></label
+            ><label>to <input type="text" id="to" inputmode="numeric" /></label>
+          </div>
+          <div class="row" id="lWrap">
+            <label><input type="checkbox" id="lineUp" checked /> Line everything up with the beat</label>
+          </div>
+        </details>
+      </div>
+      <div id="work" hidden>
+        <div id="prog"><div></div></div>
+        <p id="stage2" style="margin: 8px 0 0"></p>
+      </div>
+      <p id="err" hidden></p>
+      <div class="row foot">
+        <button id="impNo">Cancel</button><button class="main" id="impGo" disabled>Find the notes</button>
+      </div>
+    </dialog>
+    <dialog id="humD" aria-labelledby="humT">
+      <h2 id="humT">Hum or beatbox</h2>
+      <div id="hSetup">
+        <fieldset class="three">
+          <legend>What are you making?</legend>
+          <label class="pick"
+            ><input type="radio" name="hKind" value="melody" checked />Melody<small>Hum, sing or whistle</small></label
+          >
+          <label class="pick"
+            ><input type="radio" name="hKind" value="bass" />Bass<small>Hum it, any height</small></label
+          >
+          <label class="pick"
+            ><input type="radio" name="hKind" value="drums" />Drums<small>Beatbox, clap or tap</small></label
+          >
+        </fieldset>
+        <p id="hTip"></p>
+        <label class="stack"
+          >While you record
+          <select id="hTiming">
+            <option value="flash">Flash the beat, no sound</option>
+            <option value="clicks">Play clicks (wear headphones)</option>
+            <option value="song">Play my song (wear headphones)</option>
+            <option value="free">Nothing, follow my own speed</option>
+          </select></label
+        >
+        <p id="hWhere"></p>
+      </div>
+      <div id="hLive">
+        <div id="hBeats" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+        <div id="hLevel" aria-hidden="true"><i></i></div>
+        <p id="hSay" role="status"></p>
+      </div>
+      <p id="hErr" class="error" role="alert" hidden></p>
+      <div id="hResult" hidden>
+        <div class="row">
+          <button class="main" id="hHear">Hear the notes</button>
+          <button id="hMe">Hear my recording</button>
+        </div>
+        <label class="check"><input type="checkbox" id="hBeat" checked />Line it up with the beat</label>
+        <label class="check" id="hKeyWrap"
+          ><input type="checkbox" id="hKey" checked />Fix notes that are out of key</label
+        >
+        <label class="stack" id="hHowWrap"
+          >There is music here already
+          <select id="hHow">
+            <option value="replace">Replace it</option>
+            <option value="mix">Add to it</option>
+            <option value="new">Use a new track</option>
+          </select></label
+        >
+      </div>
+      <div class="row foot">
+        <label class="button" id="hFileWrap"
+          >Use a recording<input type="file" id="hFile" accept="audio/*,video/*" hidden
+        /></label>
+        <button id="hNo">Close</button>
+        <button class="main" id="hRec">Record</button>
+        <button class="main" id="hAdd" hidden>Add to song</button>
+      </div>
+    </dialog>
+    <dialog id="start" aria-labelledby="startT">
+      <h2 id="startT">Make some music</h2>
+      <p>No experience needed. Pick a way to start.</p>
+      <div class="ways">
+        <button class="main" id="sOpen">Open a song or video<small>Get its notes and change them</small></button>
+        <button class="idea" id="sHum">Hum a tune<small>Record yourself and it becomes notes</small></button>
+        <button class="idea" id="sLucky">Surprise me<small>A new song in a random mood</small></button>
+        <button id="sBlank">Start empty<small>Add chords, beats and melodies yourself</small></button>
+      </div>
+      <h3>Or start from a mood</h3>
+      <div class="moods" id="moods"></div>
+      <div class="row" style="justify-content: flex-end"><button id="sNo">Close</button></div>
+    </dialog>
+    <dialog id="songs" aria-labelledby="songsT">
+      <h2 id="songsT">My songs</h2>
+      <p>Songs save by themselves, in this browser only.</p>
+      <h3>This song</h3>
+      <div class="row">
+        <label class="grow">Name <input type="text" id="songName" maxlength="60" /></label>
+      </div>
+      <form class="row" id="versionForm">
+        <input
+          type="text"
+          class="grow"
+          id="versionName"
+          maxlength="60"
+          aria-label="Name of the version"
+          placeholder="Version name, like Fast one"
+        />
+        <button class="main">Save a version</button>
+      </form>
+      <ul class="saved" id="versions"></ul>
+      <h3>All songs</h3>
+      <ul class="saved" id="songList"></ul>
+      <div class="row foot"><button id="gNo">Close</button></div>
+    </dialog>
+    <dialog id="exp" aria-labelledby="expT">
+      <h2 id="expT">Export WAV</h2>
+      <fieldset style="margin: 0">
+        <legend hidden>What to export</legend>
+        <label class="pick"
+          ><input type="radio" name="what" id="wSong" value="song" checked />Whole song<small id="songLen"></small
+        ></label>
+        <label class="pick"
+          ><input type="radio" name="what" id="wLoop" value="loop" />Loop section, seamless<small id="loopLen"></small
+        ></label>
+      </fieldset>
+      <div class="row">
+        <label>File name <input type="text" id="fname" style="width: 220px" /></label>
+      </div>
+      <p id="expMsg" role="status" style="color: var(--soft); margin: 14px 0 0"></p>
+      <div class="row" style="justify-content: flex-end">
+        <button id="expNo">Close</button><button class="main" id="expGo">Make the file</button>
+      </div>
+    </dialog>
+    <script type="module" src="src/main.js"></script>
+    <script>
+      /* browsers don't load modules from a double-clicked file, so say what to do instead of showing a dead page */
+      if (location.protocol === 'file:')
+        document.body.innerHTML =
+          '<p style="margin:auto;max-width:34em;padding:24px;font-size:18px">This app has to be opened through a web server. ' +
+          'In this folder, run <b>npm start</b> and open http://localhost:8080, or put it on GitHub Pages. See README.md.</p>';
+    </script>
+  </body>
+</html>

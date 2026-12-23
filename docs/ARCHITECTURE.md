@@ -1,0 +1,92 @@
+# How the code is organized
+
+There is no framework and no build step. The browser loads `src/main.js` as a JavaScript module, and everything else is
+imported from there.
+
+## Folders
+
+| Folder          | Job                                                                                           | Knows about the page?        |
+| --------------- | --------------------------------------------------------------------------------------------- | ---------------------------- |
+| `src/analysis/` | Listening: from samples to notes, drum hits, tempo and key                                    | No                           |
+| `src/audio/`    | Making sound: instruments, drum kits, mixer, WAV files                                        | No                           |
+| `src/music/`    | Music theory, the library of progressions and beats, and the code that writes parts from them | No                           |
+| `src/project/`  | The song itself: tracks and notes, combining songs, adding ideas, undo, saving                | No                           |
+| `src/playback/` | Playing a project in time, and the recording track                                            | Only to show status messages |
+| `src/editor/`   | The piano roll, track panel, toolbar, ideas panel and Clean filter                            | Yes                          |
+| `src/dialogs/`  | The Start, Open and Export dialogs                                                            | Yes                          |
+| `styles/`       | One stylesheet per part of the page                                                           |                              |
+| `vendor/`       | Other people's code, unchanged apart from packaging                                           |                              |
+
+## Rules that keep it tidy
+
+- **One owner for data.** `project/state.js` holds everything shared. `state.project` is what gets saved; it is plain
+  data, so saving and undo are both just `JSON.stringify`.
+- **Lower layers don't call the page.** When playback or undo changes something, it sends an event (`events.js`), and
+  `main.js` decides what to refresh.
+- **No circular imports.**
+- **Edits end with `commit()`.** That records an undo step, saves, and refreshes the page.
+
+## What happens when a song is opened
+
+1. `dialogs/import-dialog.js` decodes the file and asks `analysis/analyse-sound.js` to listen to it.
+2. `separation.js` splits the sound into drums and music. `tempo.js` measures the pulse.
+3. `pitch-model.js` runs Basic Pitch twice, on the full mix and on the music without drums.
+4. `drum-candidates.js` and `note-candidates.js` list everything that might be real and measure evidence for it.
+5. `transcribe.js` judges the candidates with decision trees (`trees.js`). It does this twice, and the second time each
+   one also gets credit for repeating elsewhere in the song.
+6. `track-roles.js` estimates whether each note is melody, chords or bass. `melody-lines.js` then follows each tune
+   through time, so two melodies that play at once end up on two tracks instead of getting mixed.
+7. `project/build-project.js` turns the result into tracks, finds bar 1 and lines notes up with the beat.
+
+Steps 1 to 4 are slow and their result is kept, so "Find notes again" with different settings is almost instant.
+
+## How ideas are made
+
+1. `music/library.js` lists progressions, beats, bass lines and melody styles as plain data.
+2. `music/compose.js` turns one of them into notes. Bass lines and melodies need to know the chords, so they follow the
+   Chords track, or `music/find-chords.js` works the chords out from the other notes.
+3. `project/ideas.js` puts the notes on the right track. A new idea replaces the last one of its kind and never touches
+   notes from a song you opened.
+
+## How songs are combined
+
+`project.sources` lists every opened song, and each of its tracks has a matching `source`. `project/combine.js` moves an
+added song into the project's key and tempo. The recordings are too big to save with the song, so they are kept apart in
+`state.recordings`, and `playback/recording.js` stretches them to fit.
+
+## Humming and beatboxing
+
+`dialogs/hum-dialog.js` records with `audio/microphone.js`, which keeps plain samples and the exact time they start, so
+notes can be lined up with the beat that was flashing or playing. `analysis/voice.js` follows the pitch and finds the
+simplest row of steady notes that explains it, so wobbles and slides don't become notes. `analysis/beatbox.js` sorts
+bursts of sound into kick, snare and hats. `project/hummed.js` then moves the result onto the beat, into the key and into
+the right octave. The recording itself is not kept.
+
+## Sections, moods and checking
+
+- `project/sections.js` keeps `project.sections`, a list of names and lengths. Moving one cuts every track at the section
+  edges and puts the pieces back in the new order. "Make this a full song" repeats the idea for each section and decides
+  which tracks play there.
+- `project/moods.js` changes the key, speed, loudness, drums and sounds of a finished project.
+- `project/check-song.js` returns a list of problems, each with a `fix()`. `playback/measure-levels.js` plays every track
+  silently to learn how loud it really is, because the volume sliders don't say.
+
+## Saving
+
+`project/library.js` keeps each song and its versions in IndexedDB. Which song a project belongs to is stored in the
+project itself (`project.song`), so undoing past "New" goes back to saving the right one. Ready-made songs that nobody
+changed are dropped when another song opens. Recordings are stored once and shared by every song and version using them.
+
+## Short names in the data
+
+Songs contain thousands of notes, so their fields are short:
+
+| Field         | Meaning                                                |
+| ------------- | ------------------------------------------------------ |
+| `i`           | id                                                     |
+| `s`, `l`      | start and length, in beats                             |
+| `p`           | pitch as a MIDI number, or the drum row                |
+| `v`           | loudness, 0 to 1                                       |
+| `c`           | how sure the app is, 0 to 1 (only on notes it found)   |
+| `u`           | the person changed this note, so Clean leaves it alone |
+| `o`, `g`, `m` | clips only: offset into the recording, gain, muted     |

@@ -1,0 +1,385 @@
+/* The "Add ideas" panel: chords, beats, bass lines and melodies that always fit the song. */
+import { $, listen, showStatus } from '../dom.js';
+import { emit, on } from '../events.js';
+import { placeChords, progressionChords, writeBeat, writeChords } from '../music/compose.js';
+import { chordBefore } from '../music/find-chords.js';
+import {
+  BASS_STYLES,
+  BEATS,
+  CHORD_STYLES,
+  MELODY_STYLES,
+  MOODS,
+  PROGRESSIONS,
+  RICH_CHORDS,
+  SURPRISE_CHORDS,
+} from '../music/library.js';
+import {
+  QUALITIES,
+  chordName,
+  chordTones,
+  chordsInKey,
+  fitsKey,
+  keyName,
+  nextChords,
+  readNumeral,
+} from '../music/theory.js';
+import { player } from '../playback/player-state.js';
+import {
+  matchTempo,
+  pause,
+  play,
+  playheadBeat,
+  previewNotes,
+  restartIfPlaying,
+  stopPreview,
+} from '../playback/player.js';
+import { commit } from '../project/history.js';
+import { addBass, addBeat, addChords, addMelody, rangeForIdeas, songKey } from '../project/ideas.js';
+import { applyMood } from '../project/moods.js';
+import { state } from '../project/state.js';
+import { NOTE_NAMES } from '../util.js';
+import { renderPanels } from './panels.js';
+import { requestDraw, scrollToNotes, view } from './view.js';
+
+const TABS = { chords: 'Chords', beat: 'Beat', bass: 'Bass', melody: 'Melody', mood: 'Mood' };
+const CHORD_PAGES = { fit: 'Fits', color: 'Colorful', all: 'Any chord', rows: 'In a row' };
+const TURNS = [
+  ['auto', 'Let the app choose'],
+  ['0', 'The main note'],
+  ['1', 'The 2nd note'],
+  ['2', 'The 3rd note'],
+  ['3', 'The 4th note'],
+];
+const LENGTHS = [
+  [2, 'Half a bar'],
+  [4, '1 bar'],
+  [8, '2 bars'],
+];
+
+let tab = 'chords';
+let chordStyle = 'held';
+let chordLength = 4;
+let chordPage = 'fit';
+let anyRoot = null; // the note chosen under Any chord. null means the key's own
+let showRare = false;
+let bottomNote = 'auto';
+let justListen = false;
+let keepSounds = false;
+let lastMelody = null; // the style to use again for "Try a different one"
+
+/* ---- drawing the panel ---- */
+
+const PLAY = '<svg viewBox="0 0 18 18" aria-hidden="true"><path d="M5 3l10 6-10 6z" /></svg>';
+
+const row = (name, feel, i, canHear, button = 'Add') =>
+  `<div class="idea-row${canHear ? '' : ' plain'}">
+    ${canHear ? `<button class="hear" data-hear="${i}" aria-label="Hear ${name}">${PLAY}</button>` : ''}
+    <span><b>${name}</b><small>${feel}</small></span>
+    <button data-add="${i}" aria-label="Add ${name}">${button}</button>
+  </div>`;
+
+const options = (list, chosen) =>
+  list
+    .map(([value, name]) => `<option value="${value}"${value === chosen ? ' selected' : ''}>${name}</option>`)
+    .join('');
+
+function describeRange() {
+  const { loop, bpb } = state.project;
+  if (!loop.on) return 'It fills the whole song.';
+  return `It fills the loop, bars ${Math.floor(loop.a / bpb) + 1} to ${Math.ceil(loop.b / bpb)}.`;
+}
+
+const chordButton = (chord, feel, more = '') =>
+  `<button data-chord="${chord.root}:${chord.quality}:${chord.turn ?? ''}"${more}><span${chordName(chord).length > 7 ? ' class="long"' : ''}>${chordName(chord)}</span><small>${feel}</small></button>`;
+
+const mode = (key) => (key.minor ? 'minor' : 'major');
+
+/* one button for each common, or each rare, kind of chord on a note */
+const kinds = (root, key, rare) =>
+  Object.entries(QUALITIES)
+    .filter(([, kind]) => !!kind.rare === rare)
+    .map(([quality, { feel }]) => {
+      const chord = withBottom({ root, quality });
+      return chordButton(chord, feel, fitsKey(chord, key) ? ' class="fits" title="Fits your key"' : '');
+    })
+    .join('');
+
+/* puts the chosen note at the bottom, if the chord has that many different notes */
+function withBottom(chord) {
+  if (bottomNote === 'auto') return chord;
+  return +bottomNote < chordTones(chord).length ? { ...chord, turn: +bottomNote } : { ...chord, turn: 0 };
+}
+
+/* the parts of the Chords tab */
+const chordPages = {
+  fit(key) {
+    const before = chordBefore(state.project.tracks, key, insertBeat());
+    return `<h3>${before ? `Goes well after ${chordName(before)}` : 'Good chords to start with'}</h3>
+      <div class="chords four">${nextChords(before, key)
+        .map((c) => chordButton(c, c.feel))
+        .join('')}</div>
+      <h3>All go together</h3>
+      <p>These are the chords of ${keyName(key)}. Any order works.</p>
+      <div class="chords four">${chordsInKey(key)
+        .map((c) => chordButton(c, c.feel))
+        .join('')}</div>`;
+  },
+  color: (key) => `<h3>Richer chords</h3>
+    <p>The same chords with an extra note or a twist. They fit anywhere in your song.</p>
+    <div class="chords">${RICH_CHORDS[mode(key)]
+      .map((numeral) => readNumeral(numeral, key))
+      .map((c) => chordButton(c, QUALITIES[c.quality].feel))
+      .join('')}</div>
+    <h3>Surprise chords</h3>
+    <p>They step outside ${keyName(key)} on purpose. Follow each one with the chord it names.</p>
+    <div class="chords">${SURPRISE_CHORDS[mode(key)]
+      .map(({ chord, feel, then }) =>
+        chordButton(readNumeral(chord, key), `${feel}<br>then ${chordName(readNumeral(then, key))}`),
+      )
+      .join('')}</div>`,
+  all(key) {
+    const root = anyRoot ?? key.root;
+    return `<h3>Pick a note</h3>
+      <div class="roots">${NOTE_NAMES.map(
+        (name, i) => `<button data-root="${i}" aria-pressed="${i === root}">${name}</button>`,
+      ).join('')}</div>
+      <label class="line">Note at the bottom<select id="iTurn">${options(TURNS, bottomNote)}</select></label>
+      <h3>Pick a kind of chord</h3>
+      <p>The ones with a green bar fit your key, ${keyName(key)}.</p>
+      <div class="chords">${kinds(root, key, false)}</div>
+      <button id="moreChords" aria-expanded="${showRare}">${showRare ? 'Fewer chords' : 'More chords'}</button>
+      ${
+        showRare
+          ? `<p>Rarer chords, mostly from jazz. Many sound odd alone and good between two simple chords.</p>
+             <div class="chords">${kinds(root, key, true)}</div>`
+          : ''
+      }`;
+  },
+  rows: (key) => `<h3>Ready-made progressions</h3>
+    <p>Chords that sound good in a row.</p>
+    ${PROGRESSIONS.map((p, i) =>
+      row(p.name, `${p.feel}<br>${progressionChords(p, key).map(chordName).join('  ')}`, i, true),
+    ).join('')}`,
+};
+
+const pages = {
+  chords() {
+    const parts = Object.entries(CHORD_PAGES)
+      .map(([id, name]) => `<button data-page="${id}" aria-pressed="${id === chordPage}">${name}</button>`)
+      .join('');
+    const what = chordPage === 'rows' ? 'They start' : justListen ? 'You are only listening. It would go' : 'It goes';
+    return `<div class="pages">${parts}</div>
+      <div class="fixed">
+        <p>${what} in at <b id="nextBar">bar ${Math.floor(insertBeat() / state.project.bpb) + 1}</b>.</p>
+        ${
+          chordPage === 'rows'
+            ? ''
+            : `<label class="check"><input type="checkbox" id="justListen"${justListen ? ' checked' : ''} />Just listen, don't add</label>`
+        }
+        <div class="two">
+          <label>How to play them<select id="iStyle">${options(
+            CHORD_STYLES.map((s) => [s.id, s.name]),
+            chordStyle,
+          )}</select></label>
+          <label>Each chord lasts<select id="iLength">${options(LENGTHS, chordLength)}</select></label>
+        </div>
+      </div>
+      ${chordPages[chordPage](songKey())}`;
+  },
+  beat: () => `<button class="humOwn" data-hum="drums">Beatbox your own beat</button>
+    <h3>Pick a beat</h3>
+    <p>${describeRange()} Adding another one replaces it.</p>
+    ${BEATS.map((b, i) => row(b.name, b.feel, i, true)).join('')}`,
+  bass: () => `<button class="humOwn" data-hum="bass">Hum your own bass line</button>
+    <h3>Pick a bass line</h3>
+    <p>It follows the chords in your song. ${describeRange()} Adding another one replaces it.</p>
+    ${BASS_STYLES.map((b, i) => row(b.name, b.feel, i, false)).join('')}`,
+  melody: () => `<button class="humOwn" data-hum="melody">Hum your own melody</button>
+    <h3>Pick a kind of melody</h3>
+    <p>It makes up a new tune that fits your chords. ${describeRange()} Press again for a different one.</p>
+    ${MELODY_STYLES.map((m, i) => row(m.name, m.feel, i, false, 'Make one')).join('')}
+    ${lastMelody ? '<button class="idea" id="again2">Try a different one</button>' : ''}`,
+  mood: () => `<h3>Make it sound more…</h3>
+    <p>Changes the chords, speed, drums and sounds of the whole song at once. Press again for more, or Undo to go back.</p>
+    <div class="feels">${MOODS.map((m) => `<button data-mood="${m.id}">${m.name}<small>${m.feel}</small></button>`).join('')}</div>
+    <label class="check"><input type="checkbox" id="keepSounds"${keepSounds ? ' checked' : ''} />Keep my sounds</label>`,
+};
+
+function render() {
+  if ($('ideas').hidden) return;
+  $('tabs').innerHTML = Object.entries(TABS)
+    .map(([id, name]) => `<button role="tab" data-tab="${id}" aria-selected="${id === tab}">${name}</button>`)
+    .join('');
+  const { scrollTop } = $('ideaBody');
+  $('ideaBody').innerHTML = pages[tab]();
+  $('ideaBody').scrollTop = scrollTop;
+}
+
+export function setIdeasOpen(open) {
+  $('ideas').hidden = !open;
+  $('bIdeas').setAttribute('aria-expanded', open);
+  $('bIdeas').setAttribute('aria-pressed', open);
+  if (!open) stopPreview();
+  render();
+}
+
+/* ---- adding ---- */
+
+/* chords start on the bar the playhead is in */
+const insertBeat = () => Math.floor(playheadBeat() / state.project.bpb + 1e-6) * state.project.bpb;
+
+function show(track, message) {
+  state.trackId = track.id;
+  state.selection.clear();
+  commit();
+  renderPanels();
+  scrollToNotes();
+  showStatus(message);
+  render();
+}
+
+function insertChords(chords, message) {
+  const track = addChords(chords, chordStyle);
+  const last = chords[chords.length - 1];
+  const wasPlaying = player.playing;
+  /* move on to the next free bar, so that tapping one chord after another builds a song */
+  if (!wasPlaying) player.position = last.s + last.l;
+  show(track, message);
+  if (wasPlaying) return restartIfPlaying();
+  const end = (player.position - view.scrollX) * view.zoomX;
+  if (end > view.width - 160) view.scrollX = player.position - (view.width * 0.5) / view.zoomX;
+  requestDraw();
+}
+
+function hearChords(chords) {
+  previewNotes(writeChords(placeChords(chords, 0, Math.min(chordLength, 4)), chordStyle), 'synth', chordInstrument());
+}
+
+const chordInstrument = () =>
+  state.project.tracks.find((t) => t.role === 'chords' && t.type === 'synth' && t.idea)?.inst ?? 'piano';
+
+const drumKit = () => state.project.tracks.find((t) => t.role === 'drums' && t.type === 'drums')?.inst ?? 'punch';
+
+const hear = {
+  chords: (i) => hearChords(progressionChords(PROGRESSIONS[i], songKey())),
+  beat: (i) => previewNotes(writeBeat(BEATS[i], 0, 2), 'drums', drumKit()),
+};
+
+/* plays what was just added, unless the song is already playing */
+function playResult() {
+  if (player.playing) return restartIfPlaying();
+  play(rangeForIdeas()[0]);
+}
+
+const newSeed = () => Math.floor(Math.random() * 2 ** 31);
+
+const add = {
+  chords(i) {
+    const start = insertBeat();
+    const chords = placeChords(progressionChords(PROGRESSIONS[i], songKey()), start, chordLength);
+    insertChords(chords, `${PROGRESSIONS[i].name} added. Add it again to repeat it, or press play to listen.`);
+    if (!player.playing) play(start);
+  },
+  beat(i) {
+    show(addBeat(BEATS[i]), `${BEATS[i].name} beat added. Try another one, or change the kit under Sound.`);
+    playResult();
+  },
+  bass(i) {
+    show(addBass(BASS_STYLES[i].id), `${BASS_STYLES[i].name} bass added. It follows your chords.`);
+    playResult();
+  },
+  melody(i) {
+    lastMelody = MELODY_STYLES[i].id;
+    show(addMelody(lastMelody, newSeed()), 'New melody added. Press again for a different one, or drag its notes.');
+    playResult();
+  },
+};
+
+async function changeMood(id) {
+  const { name } = MOODS.find((mood) => mood.id === id);
+  const did = applyMood(id, keepSounds);
+  if (!did.length)
+    return showStatus(
+      id === 'fuller' ? 'It is already as full as it gets.' : 'Add some music first, then change its mood.',
+    );
+  const was = player.playing;
+  if (was) pause();
+  state.selection.clear();
+  commit();
+  renderPanels();
+  showStatus(`${name}: ${did.join(', ')}. Undo takes it back.`);
+  await matchTempo();
+  play(was ? player.position : 0);
+}
+
+function onClick(e) {
+  const button = e.target.closest('button');
+  if (!button) return;
+  const { chord, page, root: noteRoot, hear: heard, add: added, mood, hum } = button.dataset;
+  if (hum) emit('hum', hum);
+  else if (mood) changeMood(mood);
+  else if (page) {
+    chordPage = page;
+    stopPreview();
+    render();
+    $('ideaBody').scrollTop = 0;
+  } else if (button.id === 'moreChords') {
+    showRare = !showRare;
+    render();
+  } else if (noteRoot !== undefined) {
+    anyRoot = +noteRoot;
+    render();
+  } else if (chord !== undefined) {
+    const [root, quality, turn] = chord.split(':');
+    const chosen = { root: +root, quality, ...(turn && { turn: +turn }) };
+    if (!player.playing || justListen) hearChords([chosen]);
+    if (justListen) return showStatus(`${chordName(chosen)}. Nothing was added.`);
+    const placed = placeChords([chosen], insertBeat(), chordLength);
+    insertChords(placed, `${chordName(chosen)} added. Tap the next chord, or press play from the start to listen.`);
+  } else if (heard !== undefined) hear[tab](+heard);
+  else if (added !== undefined) {
+    stopPreview();
+    add[tab](+added);
+  } else if (button.id === 'again2') add.melody(MELODY_STYLES.findIndex((m) => m.id === lastMelody));
+}
+
+export function initIdeas() {
+  listen('bIdeas', () => setIdeasOpen($('ideas').hidden));
+  listen('iNo', () => setIdeasOpen(false));
+  listen('tabs', (e) => {
+    const chosen = e.target.closest('[data-tab]');
+    if (!chosen) return;
+    tab = chosen.dataset.tab;
+    stopPreview();
+    render();
+    $('ideaBody').scrollTop = 0;
+  });
+  listen('ideaBody', onClick);
+  listen(
+    'ideaBody',
+    (e) => {
+      if (e.target.id === 'iStyle') chordStyle = e.target.value;
+      if (e.target.id === 'justListen') {
+        justListen = e.target.checked;
+        render();
+      }
+      if (e.target.id === 'iTurn') {
+        bottomNote = e.target.value;
+        render();
+      }
+      if (e.target.id === 'keepSounds') keepSounds = e.target.checked;
+      if (e.target.id === 'iLength') chordLength = +e.target.value;
+    },
+    'change',
+  );
+  on('project-changed', render);
+  /* what goes well next depends on where the playhead is */
+  let shownBar = null;
+  on('transport-changed', () => {
+    const bar = insertBeat();
+    if (tab !== 'chords' || bar === shownBar) return;
+    shownBar = bar;
+    if (!player.playing && chordPage === 'fit') return render();
+    if ($('nextBar')) $('nextBar').textContent = 'bar ' + (Math.floor(bar / state.project.bpb) + 1);
+  });
+}

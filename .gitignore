@@ -1,0 +1,15 @@
+node_modules/
+.DS_Store
+Thumbs.db
+*.log
+.env
+
+# songs you test with
+*.wav
+*.mp3
+*.mp4
+*.mov
+*.webm
+*.m4a
+*.flac
+*.ogg

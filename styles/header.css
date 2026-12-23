@@ -1,0 +1,84 @@
+header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 14px;
+  background: var(--deep);
+}
+h1 {
+  font: 700 21px/1 var(--title);
+  margin: 0 6px 0 0;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+h1 svg {
+  width: 32px;
+  height: 32px;
+}
+.num {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  cursor: default;
+  background: none;
+  padding: 0;
+  color: var(--soft);
+}
+.num input {
+  width: 96px;
+  color: var(--ink);
+}
+#pos {
+  font-variant-numeric: tabular-nums;
+  min-width: 62px;
+  color: var(--loop);
+  font-weight: 600;
+}
+.gap {
+  flex: 1;
+}
+.bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 14px;
+  overflow-x: auto;
+  background: var(--panel);
+  scrollbar-width: thin;
+}
+.bar i {
+  width: 1px;
+  height: 24px;
+  background: var(--lift-more);
+  flex: none;
+  margin: 0 4px;
+}
+.check {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  cursor: pointer;
+  white-space: nowrap;
+}
+.check input {
+  width: 18px;
+  height: 18px;
+  margin: 0;
+  accent-color: var(--main);
+}
+#more {
+  display: contents;
+}
+#bExport {
+  background: var(--ink);
+  color: var(--on-main);
+  font-weight: 600;
+}
+@media (max-width: 1080px) {
+  .wide {
+    display: none;
+  }
+}

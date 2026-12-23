@@ -1,0 +1,72 @@
+import assert from 'node:assert/strict';
+import test, { beforeEach } from 'node:test';
+import { measurePulse } from '../src/analysis/tempo.js';
+import { buildProject } from '../src/project/build-project.js';
+import { createDemo } from '../src/project/demo.js';
+import { commit, history, redo, resetHistory, undo } from '../src/project/history.js';
+import { createNote, createTrack, mergeDuplicates, songEnd, state } from '../src/project/state.js';
+import { SAMPLE_RATE, clicks, fakePitches, never, quiet } from './helpers.js';
+
+beforeEach(() => {
+  state.project = createDemo();
+  state.trackId = state.project.tracks[0].id;
+  resetHistory();
+});
+
+test('undo and redo bring back exactly what was there', () => {
+  const before = JSON.stringify(state.project);
+  state.project.tracks[0].notes.pop();
+  commit();
+  const after = JSON.stringify(state.project);
+  undo();
+  assert.equal(JSON.stringify(state.project), before);
+  redo();
+  assert.equal(JSON.stringify(state.project), after);
+});
+
+test('an edit that changes nothing is not an undo step', () => {
+  commit();
+  assert.equal(history.past.length, 0);
+});
+
+test('a new edit clears what could be redone', () => {
+  state.project.bpm = 100;
+  commit();
+  undo();
+  state.project.bpm = 90;
+  commit();
+  assert.equal(history.future.length, 0);
+});
+
+test('the song ends on a bar line', () => {
+  assert.equal(songEnd() % state.project.bpb, 0);
+});
+
+test('two notes in the same place become one, keeping the longer and louder', () => {
+  const track = createTrack('Test', 'synth', 'piano', '#fff', [createNote(1, 0.5, 60, 0.4), createNote(1, 2, 60, 0.9)]);
+  mergeDuplicates(track);
+  assert.equal(track.notes.length, 1);
+  assert.equal(track.notes[0].l, 2);
+  assert.equal(track.notes[0].v, 0.9);
+});
+
+test('a hummed tune becomes a melody track plus the recording', async () => {
+  const pitches = [60, 64, 67, 72];
+  const tune = pitches.map((pitch, i) => [pitch, 20 + i * 43, 55 + i * 43]);
+  const analysis = {
+    hum: true,
+    pulse: await measurePulse(clicks(120), SAMPLE_RATE, quiet, never),
+    heard: fakePitches(tune, 400),
+  };
+  const options = { name: 'Hum', duration: 4, sensitivity: 0.5, drums: 'no', lineUp: false };
+  const project = buildProject(analysis, options);
+  assert.deepEqual(
+    project.tracks.map((t) => t.name),
+    ['Melody', 'Original'],
+  );
+  assert.deepEqual(
+    project.tracks[0].notes.map((n) => n.p),
+    pitches,
+  );
+  assert.ok(project.tracks[1].mute && project.tracks[1].clips.length === 1);
+});

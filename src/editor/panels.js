@@ -1,0 +1,277 @@
+import { DRUM_KITS } from '../audio/drum-kits.js';
+import { INSTRUMENTS, INSTRUMENT_GROUPS } from '../audio/instruments.js';
+import { playDrum } from '../audio/synth.js';
+import { $, showStatus } from '../dom.js';
+import { emit } from '../events.js';
+import { wakeAudio } from '../playback/audio-engine.js';
+import { player } from '../playback/player-state.js';
+import { matchTempo, previewNote, restartIfPlaying } from '../playback/player.js';
+import { moveSong, removeSong } from '../project/combine.js';
+import { commit } from '../project/history.js';
+import { createTrack, currentTrack, nextColor, selectedItems, sourceOf, state } from '../project/state.js';
+import { NOTE_NAMES, escapeHtml } from '../util.js';
+import { updateCleanPreview } from './clean-filter.js';
+import { requestDraw, scrollToNotes } from './view.js';
+
+function selectTrack(id) {
+  if (state.trackId === id) return;
+  const was = currentTrack().type;
+  state.trackId = id;
+  state.selection.clear();
+  if (currentTrack().type !== was || currentTrack().type === 'synth') scrollToNotes();
+  renderPanels();
+  requestDraw();
+}
+
+function soundMenu(t) {
+  const item = ([k, v]) => `<option value="${k}"${k === t.inst ? ' selected' : ''}>${v.name}</option>`;
+  if (t.type === 'drums') return Object.entries(DRUM_KITS).map(item).join('');
+  return INSTRUMENT_GROUPS.map(
+    (g) =>
+      `<optgroup label="${g}">${Object.entries(INSTRUMENTS)
+        .filter(([, v]) => v.g === g)
+        .map(item)
+        .join('')}</optgroup>`,
+  ).join('');
+}
+
+/* a taste of the new sound: a short beat for a kit, one note for an instrument */
+function previewSound() {
+  if (currentTrack().type !== 'drums') {
+    const l = currentTrack().notes;
+    return previewNote(l.length ? l[0].p : INSTRUMENTS[currentTrack().inst].g === 'Bass' ? 40 : 72);
+  }
+  wakeAudio();
+  const out = player.mixer.chain(currentTrack().id);
+  [
+    [0, 0],
+    [3, 0.15],
+    [1, 0.3],
+    [3, 0.45],
+  ].forEach(([k, d]) =>
+    playDrum(player.context, out, currentTrack().inst, k, player.context.currentTime + 0.01 + d, 0.8),
+  );
+}
+
+const ICONS = {
+  /* a speaker, and the same speaker crossed out */
+  sound: '<path d="M2 7h3l4-4v12l-4-4H2zM11 6a4 4 0 0 1 0 6M13 3.500a7 7 0 0 1 0 11" />',
+  muted: '<path d="M2 7h3l4-4v12l-4-4H2zM11.500 6.500l5 5M16.500 6.500l-5 5" />',
+  /* headphones */
+  alone: '<path d="M3 11V9a6 6 0 0 1 12 0v2M3 11h2.500v4H4a1 1 0 0 1-1-1zM15 11h-2.500v4H14a1 1 0 0 0 1-1z" />',
+};
+const icon = (name) => `<svg class="line" viewBox="0 0 18 18" aria-hidden="true">${ICONS[name]}</svg>`;
+
+const RECORDING_PARTS = { drums: 'Real drums', music: 'Without drums' };
+
+function soundName(track) {
+  if (track.type === 'audio') return RECORDING_PARTS[track.part] ?? 'Recording';
+  return (track.type === 'drums' ? DRUM_KITS : INSTRUMENTS)[track.inst]?.name ?? '';
+}
+
+function trackRow(track) {
+  const name = escapeHtml(track.name);
+  return `<div class="tr" data-t="${track.id}" style="--c:${track.color}" aria-current="${track.id === state.trackId}">
+    <b></b><button class="nm">${name}<small>${escapeHtml(soundName(track))}</small></button>
+    <button class="m" aria-pressed="${track.mute}" title="${track.mute ? 'Turn on' : 'Turn off'}" aria-label="Mute ${name}">${icon(track.mute ? 'muted' : 'sound')}</button>
+    <button class="s" aria-pressed="${track.solo}" title="Hear only this" aria-label="Hear only ${name}">${icon('alone')}</button>
+  </div>`;
+}
+
+/* with more than one song in the project, each song's tracks sit under its name and can be moved together */
+function songHeading(source) {
+  const name = escapeHtml(source.name);
+  return `<div class="song" data-song="${source.id}"><span title="${name}">${name}</span>
+    <button data-move="-1" title="Move this song one bar earlier" aria-label="Move ${name} one bar earlier">◀</button>
+    <button data-move="1" title="Move this song one bar later" aria-label="Move ${name} one bar later">▶</button>
+    <button data-remove title="Remove this song" aria-label="Remove ${name}">✕</button></div>`;
+}
+
+function renderTracks() {
+  const { tracks, sources } = state.project;
+  const ownTracks = tracks.filter((t) => !sources.some((source) => source.id === t.source));
+  const rows = (list) => list.map(trackRow).join('');
+  const grouped = sources.length > 1 || (sources.length === 1 && ownTracks.length > 0);
+  $('list').innerHTML =
+    (grouped
+      ? sources.map((s) => songHeading(s) + rows(tracks.filter((t) => t.source === s.id))).join('') +
+        (ownTracks.length ? '<div class="song"><span>Added by you</span></div>' + rows(ownTracks) : '')
+      : rows(tracks)) +
+    '<button id="hum">Hum or beatbox</button><button id="add">Add track</button><button id="addD">Add drums</button><button id="addSong">Add another song</button>';
+}
+
+export function renderPanels() {
+  renderTracks();
+  const t = currentTrack(),
+    sl = (k, n, tip) =>
+      `<label title="${tip}">${n}<input type="range" id="fx-${k}" data-k="${k}" min="0" max="1" step=".01" value="${t[k]}"></label>`;
+  $('fx').innerHTML =
+    `<label>Name<input type="text" id="tName" maxlength="40" value="${escapeHtml(t.name)}"></label>` +
+    (t.type === 'audio'
+      ? `<label>Play<select id="part">${[
+          ['', 'Whole recording'],
+          ['drums', 'Just the drums'],
+          ['music', 'Without the drums'],
+        ]
+          .map(([v, n]) => `<option value="${v}"${v === (t.part || '') ? ' selected' : ''}>${n}</option>`)
+          .join(
+            '',
+          )}</select></label><label>Clip volume<input type="range" id="clipG" min="0" max="1.5" step=".01" value="1"></label>`
+      : `<label>Sound<select id="inst">${soundMenu(t)}</select></label>`) +
+    sl('vol', 'Volume', 'How loud this track is') +
+    sl('tone', 'Brightness', 'Lower is more muffled') +
+    sl('echo', 'Echo', 'Repeats in time with the song') +
+    sl('space', 'Room', 'Like playing in a big hall') +
+    (t.type === 'audio' ? '<button id="clipM">Mute clip</button><button id="again">Find notes again</button>' : '') +
+    '<button id="tDel">Remove track</button>';
+  $('bpm').value = Math.round(state.project.bpm * 100) / 100;
+  $('key').value = state.project.key ? state.project.key.root + (state.project.key.minor ? 'm' : '') : '';
+  $('bLoop').setAttribute('aria-pressed', state.project.loop.on);
+  $('stay').checked = state.stayInKey;
+  document.querySelectorAll('.n').forEach((e) => (e.hidden = t.type !== 'synth'));
+  document
+    .querySelectorAll('[data-tool]')
+    .forEach((b) => b.setAttribute('aria-pressed', b.dataset.tool === state.tool));
+  renderToolbar();
+  updateCleanPreview();
+}
+
+/* says which song a track is from when that isn't obvious */
+const fromSong = (track) => (state.project.sources.length > 1 && track.source ? ` (${sourceOf(track).name})` : '');
+
+export function renderToolbar() {
+  const t = currentTrack(),
+    o = state.project.tracks.filter((x) => x !== t && x.type === 'synth'),
+    any = state.selection.size > 0;
+  for (const b of ['bDup', 'bDel']) $(b).disabled = !any;
+  $('send').disabled = !any || !o.length;
+  const notes = t.type === 'synth' ? selectedItems().length : 0;
+  $('pitch').hidden = !notes;
+  $('pitchSay').textContent = notes === 1 ? '1 note' : notes + ' notes';
+  $('bQuant').disabled = t.type === 'audio';
+  $('bSplit').disabled = t.type === 'drums';
+  $('send').innerHTML =
+    '<option value="">Move to…</option>' +
+    o.map((x) => `<option value="${x.id}">${escapeHtml(x.name + fromSong(x))}</option>`).join('');
+  if ($('clipG')) {
+    const c = selectedItems()[0];
+    $('clipG').disabled = $('clipM').disabled = !c;
+    if (c) {
+      $('clipG').value = c.g;
+      $('clipM').textContent = c.m ? 'Unmute clip' : 'Mute clip';
+    }
+  }
+}
+
+function onSongButton(id, { move, remove }) {
+  if (move) {
+    if (!moveSong(id, move * state.project.bpb)) return showStatus('That song already starts at the beginning.');
+  } else if (remove !== undefined) {
+    const { name } = state.project.sources.find((source) => source.id === id);
+    removeSong(id);
+    if (!state.project.tracks.length)
+      state.project.tracks.push(createTrack('Melody', 'synth', 'piano', nextColor(), [], { role: 'melody' }));
+    if (!state.project.tracks.some((t) => t.id === state.trackId)) state.trackId = state.project.tracks[0].id;
+    state.selection.clear();
+    showStatus(name + ' removed. Undo brings it back.');
+  } else return;
+  commit();
+  renderPanels();
+  restartIfPlaying();
+}
+
+export function initPanels() {
+  $('key').innerHTML =
+    '<option value="">Any</option>' +
+    NOTE_NAMES.flatMap((k, i) => [
+      `<option value="${i}">${k} major</option>`,
+      `<option value="${i}m">${k} minor</option>`,
+    ]).join('');
+
+  $('list').addEventListener('click', (e) => {
+    if (e.target.id === 'addSong') return emit('open-song', { add: true });
+    const song = e.target.closest('[data-song]');
+    if (song) return onSongButton(+song.dataset.song, e.target.dataset);
+    if (e.target.id === 'add' || e.target.id === 'addD') {
+      const d = e.target.id === 'addD',
+        t = createTrack(d ? 'Drums' : 'New track', d ? 'drums' : 'synth', d ? 'punch' : 'piano', nextColor());
+      state.project.tracks.push(t);
+      state.trackId = t.id;
+      state.selection.clear();
+      commit();
+      renderPanels();
+      scrollToNotes();
+      return;
+    }
+    const r = e.target.closest('.tr');
+    if (!r) return;
+    const t = state.project.tracks.find((x) => x.id === +r.dataset.t),
+      b = e.target.closest('.m,.s');
+    if (b) {
+      const k = b.classList.contains('m') ? 'mute' : 'solo';
+      t[k] = !t[k];
+      commit();
+      renderPanels();
+    } else selectTrack(t.id);
+  });
+
+  $('fx').addEventListener('input', (e) => {
+    const t = currentTrack(),
+      k = e.target.dataset.k;
+    if (k) {
+      t[k] = +e.target.value;
+      if (player.context) player.mixer.set(state.project.tracks);
+      requestDraw();
+    }
+    if (e.target.id === 'clipG') {
+      selectedItems().forEach((c) => (c.g = +e.target.value));
+      requestDraw();
+    }
+    if (e.target.id === 'tName') t.name = e.target.value;
+  });
+
+  $('fx').addEventListener('change', (e) => {
+    if (e.target.id === 'inst') {
+      currentTrack().inst = e.target.value;
+      if (!player.playing) previewSound();
+    }
+    if (e.target.id === 'part') {
+      currentTrack().part = e.target.value;
+      commit();
+      renderPanels();
+      matchTempo();
+      return;
+    }
+    commit();
+    if (e.target.id === 'clipG') restartIfPlaying();
+    if (['inst', 'tName'].includes(e.target.id)) {
+      const id = e.target.id;
+      renderPanels();
+      $(id)?.focus();
+    }
+  });
+
+  $('fx').addEventListener('click', (e) => {
+    if (e.target.id === 'clipM') {
+      const c = selectedItems(),
+        m = !c[0]?.m;
+      c.forEach((x) => (x.m = m));
+      commit();
+      restartIfPlaying();
+      renderToolbar();
+    }
+    if (e.target.id === 'again') emit('open-song', { again: currentTrack().source });
+    if (e.target.id === 'tDel') {
+      if (state.project.tracks.length < 2) return showStatus('Keep at least one track.');
+      const n = currentTrack().name;
+      state.project.tracks = state.project.tracks.filter((t) => t.id !== state.trackId);
+      state.trackId = state.project.tracks[0].id;
+      state.selection.clear();
+      commit();
+      restartIfPlaying();
+      renderPanels();
+      scrollToNotes();
+      showStatus(n + ' removed. Undo brings it back.');
+    }
+  });
+}
