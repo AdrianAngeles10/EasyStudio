@@ -108,9 +108,10 @@ test('finding notes again leaves out the parts that were not wanted', () => {
   );
 });
 
-test('ideas get their own tracks and replace only themselves', () => {
+test('an idea replaces the selected track of its kind and nothing else', () => {
   const before = JSON.stringify(state.project.tracks);
   const bass = addBass('drive');
+  state.trackId = bass.id;
   addBass('walk');
   addMelody('catchy', 1);
   addBeat(BEATS[0]);
@@ -124,10 +125,36 @@ test('ideas fill only the loop when there is one', () => {
   state.project = createBlankSong();
   addBeat(BEATS[0]);
   state.project.loop = { on: true, a: 8, b: 16 };
+  state.trackId = state.project.tracks[3].id;
   const before = state.project.tracks[3].notes.filter((n) => n.s < 8 || n.s >= 16).length;
   addBeat(BEATS[3]);
   const after = state.project.tracks[3].notes;
   assert.equal(after.filter((n) => n.s < 8 || n.s >= 16).length, before);
+  assert.equal(state.project.tracks.length, 4);
+});
+
+test('another melody goes on its own track when the first is not selected', () => {
+  state.project = createStarter(STARTERS[0], 5);
+  const [first, chords] = state.project.tracks;
+  const tune = JSON.stringify(first.notes);
+  state.trackId = chords.id;
+  const second = addMelody('calm', 1);
+  state.trackId = chords.id;
+  const third = addMelody('calm', 2);
+  assert.equal(JSON.stringify(first.notes), tune);
+  assert.deepEqual([second.name, third.name], ['Melody 2', 'Melody 3']);
+  assert.equal(new Set([first, second, third].map((t) => t.inst)).size, 3);
+  assert.equal(new Set([first, second, third].map((t) => t.color)).size, 3);
+  state.trackId = second.id;
+  assert.equal(addMelody('calm', 3), second);
+  assert.equal(addMelody('calm', 4, null).name, 'Melody 4');
+  assert.equal(addMelody('calm', 5, first), first);
+});
+
+test('an empty track is filled before a new one is made', () => {
+  state.project = createBlankSong();
+  state.trackId = state.project.tracks[1].id;
+  assert.equal(addMelody('calm', 1), state.project.tracks[0]);
   assert.equal(state.project.tracks.length, 4);
 });
 

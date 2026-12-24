@@ -112,9 +112,12 @@ function addLayer() {
 /* ---- the buttons ---- */
 
 function useSounds(sounds) {
+  const done = new Set(); // only the first track of each kind, or two melodies would end up sounding the same
   for (const track of state.project.tracks) {
-    const sound = sounds[track.type === 'drums' ? 'drums' : track.role];
-    if (sound && track.type !== 'audio') track.inst = sound;
+    const kind = track.type === 'drums' ? 'drums' : track.role;
+    if (!sounds[kind] || track.type === 'audio' || done.has(kind)) continue;
+    track.inst = sounds[kind];
+    done.add(kind);
   }
 }
 

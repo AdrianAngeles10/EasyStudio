@@ -100,6 +100,8 @@ function renderTracks() {
     '<button id="hum">Hum or beatbox</button><button id="add">Add track</button><button id="addD">Add drums</button><button id="addSong">Add another song</button>';
 }
 
+let shownTrack = null;
+
 export function renderPanels() {
   renderTracks();
   const t = currentTrack(),
@@ -134,6 +136,9 @@ export function renderPanels() {
     .forEach((b) => b.setAttribute('aria-pressed', b.dataset.tool === state.tool));
   renderToolbar();
   updateCleanPreview();
+  if (state.trackId === shownTrack) return;
+  shownTrack = state.trackId;
+  emit('track-selected');
 }
 
 /* says which song a track is from when that isn't obvious */

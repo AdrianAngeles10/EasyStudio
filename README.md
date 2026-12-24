@@ -18,7 +18,8 @@ Everything happens on your own computer. Your songs are never uploaded, there is
 
 - **Start from a mood:** pick one, such as Chill or Boss fight, and get a whole song to change.
 - **Chords:** see which chords go well next, or choose from 40 kinds of chord on any note and 26 ready-made progressions.
-- **Beats, bass lines and melodies:** add one with a click. Bass lines and melodies follow your chords.
+- **Beats, bass lines and melodies:** add one with a click, or several, each on its own track. Bass lines and melodies follow
+  your chords.
 - **Hum or beatbox:** record yourself and it becomes a melody, a bass line or drums, on the beat and in key.
 - **Tap grid for drums:** 16 big squares per drum. Tap or slide to add hits, in one bar or every bar at once.
 - **Stay in key:** keeps the notes you draw from sounding wrong.

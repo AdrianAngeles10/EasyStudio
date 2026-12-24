@@ -34,10 +34,10 @@ import {
   stopPreview,
 } from '../playback/player.js';
 import { commit } from '../project/history.js';
-import { addBass, addBeat, addChords, addMelody, rangeForIdeas, songKey } from '../project/ideas.js';
+import { addBass, addBeat, addChords, addMelody, placesForIdea, rangeForIdeas, songKey } from '../project/ideas.js';
 import { applyMood } from '../project/moods.js';
 import { state } from '../project/state.js';
-import { NOTE_NAMES } from '../util.js';
+import { NOTE_NAMES, escapeHtml } from '../util.js';
 import { renderPanels } from './panels.js';
 import { requestDraw, scrollToNotes, view } from './view.js';
 
@@ -65,7 +65,8 @@ let showRare = false;
 let bottomNote = 'auto';
 let justListen = false;
 let keepSounds = false;
-let lastMelody = null; // the style to use again for "Try a different one"
+let lastMelody = null; // { style, track id }: what "Try a different one" does over
+let wantsNew = null; // true or false once the person has said where an idea goes, until they select another track
 
 /* ---- drawing the panel ---- */
 
@@ -188,15 +189,18 @@ const pages = {
   },
   beat: () => `<button class="humOwn" data-hum="drums">Beatbox your own beat</button>
     <h3>Pick a beat</h3>
-    <p>${describeRange()} Adding another one replaces it.</p>
+    <p>${describeRange()}</p>
+    ${whereChoice('drums')}
     ${BEATS.map((b, i) => row(b.name, b.feel, i, true)).join('')}`,
   bass: () => `<button class="humOwn" data-hum="bass">Hum your own bass line</button>
     <h3>Pick a bass line</h3>
-    <p>It follows the chords in your song. ${describeRange()} Adding another one replaces it.</p>
+    <p>It follows the chords in your song. ${describeRange()}</p>
+    ${whereChoice('bass')}
     ${BASS_STYLES.map((b, i) => row(b.name, b.feel, i, false)).join('')}`,
   melody: () => `<button class="humOwn" data-hum="melody">Hum your own melody</button>
     <h3>Pick a kind of melody</h3>
     <p>It makes up a new tune that fits your chords. ${describeRange()} Press again for a different one.</p>
+    ${whereChoice('melody')}
     ${MELODY_STYLES.map((m, i) => row(m.name, m.feel, i, false, 'Make one')).join('')}
     ${lastMelody ? '<button class="idea" id="again2">Try a different one</button>' : ''}`,
   mood: () => `<h3>Make it sound more…</h3>
@@ -204,6 +208,24 @@ const pages = {
     <div class="feels">${MOODS.map((m) => `<button data-mood="${m.id}">${m.name}<small>${m.feel}</small></button>`).join('')}</div>
     <label class="check"><input type="checkbox" id="keepSounds"${keepSounds ? ' checked' : ''} />Keep my sounds</label>`,
 };
+
+/* asks where the next beat, bass line or melody goes, once there is one that it could replace */
+function whereChoice(kind) {
+  const { to, replace } = placesForIdea(kind);
+  if (!replace || (to && to !== replace)) return ''; // there is an empty track waiting for it
+  const isNew = wantsNew ?? !to;
+  return `<div class="where" role="group" aria-label="Where it goes">
+    <button data-where="new" aria-pressed="${isNew}">New track</button>
+    <button data-where="replace" aria-pressed="${!isNew}">Replace ${escapeHtml(replace.name)}</button>
+  </div>`;
+}
+
+/* the track the next idea goes to, or null for a new one */
+function chosenTrack(kind) {
+  const { to, replace } = placesForIdea(kind);
+  if (wantsNew === null || (to && to !== replace)) return to;
+  return wantsNew ? null : replace;
+}
 
 function render() {
   if ($('ideas').hidden) return;
@@ -281,19 +303,32 @@ const add = {
     if (!player.playing) play(start);
   },
   beat(i) {
-    show(addBeat(BEATS[i]), `${BEATS[i].name} beat added. Try another one, or change the kit under Sound.`);
+    const track = addBeat(BEATS[i], chosenTrack('drums'));
+    show(track, `${BEATS[i].name} beat added to ${track.name}. Try another one, or change the kit under Sound.`);
     playResult();
   },
   bass(i) {
-    show(addBass(BASS_STYLES[i].id), `${BASS_STYLES[i].name} bass added. It follows your chords.`);
+    const track = addBass(BASS_STYLES[i].id, chosenTrack('bass'));
+    show(track, `${BASS_STYLES[i].name} bass added to ${track.name}. It follows your chords.`);
     playResult();
   },
   melody(i) {
-    lastMelody = MELODY_STYLES[i].id;
-    show(addMelody(lastMelody, newSeed()), 'New melody added. Press again for a different one, or drag its notes.');
-    playResult();
+    makeMelody(MELODY_STYLES[i].id, chosenTrack('melody'));
   },
 };
+
+function makeMelody(style, target) {
+  const track = addMelody(style, newSeed(), target);
+  lastMelody = { style, track: track.id };
+  show(track, `New melody on ${track.name}. Press again for a different one, or drag its notes.`);
+  playResult();
+}
+
+/* does the last melody over, even if another track has been selected since */
+function tryAnother() {
+  const target = state.project.tracks.find((t) => t.id === lastMelody.track);
+  makeMelody(lastMelody.style, target ?? chosenTrack('melody'));
+}
 
 async function changeMood(id) {
   const { name } = MOODS.find((mood) => mood.id === id);
@@ -315,9 +350,12 @@ async function changeMood(id) {
 function onClick(e) {
   const button = e.target.closest('button');
   if (!button) return;
-  const { chord, page, root: noteRoot, hear: heard, add: added, mood, hum } = button.dataset;
+  const { chord, page, root: noteRoot, hear: heard, add: added, mood, hum, where } = button.dataset;
   if (hum) emit('hum', hum);
-  else if (mood) changeMood(mood);
+  else if (where) {
+    wantsNew = where === 'new';
+    render();
+  } else if (mood) changeMood(mood);
   else if (page) {
     chordPage = page;
     stopPreview();
@@ -340,7 +378,7 @@ function onClick(e) {
   else if (added !== undefined) {
     stopPreview();
     add[tab](+added);
-  } else if (button.id === 'again2') add.melody(MELODY_STYLES.findIndex((m) => m.id === lastMelody));
+  } else if (button.id === 'again2') tryAnother();
 }
 
 export function initIdeas() {
@@ -373,6 +411,10 @@ export function initIdeas() {
     'change',
   );
   on('project-changed', render);
+  on('track-selected', () => {
+    wantsNew = null;
+    render();
+  });
   /* what goes well next depends on where the playhead is */
   let shownBar = null;
   on('transport-changed', () => {
