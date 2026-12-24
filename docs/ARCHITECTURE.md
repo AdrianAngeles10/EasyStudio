@@ -77,6 +77,12 @@ the right octave. The recording itself is not kept.
 project itself (`project.song`), so undoing past "New" goes back to saving the right one. Ready-made songs that nobody
 changed are dropped when another song opens. Recordings are stored once and shared by every song and version using them.
 
+## The look
+
+The app is gray and split by thin lines; color is kept for the music. `styles/base.css` holds the colors for the page and
+`src/editor/look.js` the matching ones for the canvases. Track colors are `TRACK_COLORS` in `src/util.js`. When they
+change, add the old list to `src/project/upgrade.js` so that saved songs follow.
+
 ## Short names in the data
 
 Songs contain thousands of notes, so their fields are short:

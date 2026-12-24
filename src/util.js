@@ -7,7 +7,7 @@ export const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 
 export const NOTE_NAMES = ['C', 'C#', 'D', 'D#', 'E', 'F', 'F#', 'G', 'G#', 'A', 'A#', 'B'];
 
-export const TRACK_COLORS = ['#7aa2ff', '#ffb35c', '#ffd447', '#ff7f9f', '#5fd0e6', '#b79bff', '#ff8a5c', '#b9c4de'];
+export const TRACK_COLORS = ['#6d9fd6', '#dba14f', '#cfc060', '#d4727b', '#5fae9f', '#a18bcb', '#cf8258', '#a7abae'];
 
 export const formatTime = (s) => Math.floor(s / 60) + ':' + String(Math.floor(s % 60)).padStart(2, '0'),
   parseTime = (v) => {

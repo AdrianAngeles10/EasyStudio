@@ -2,7 +2,11 @@
 import { TRACK_COLORS } from '../util.js';
 
 const RENAMED = { gnome: 'squeak', candy: 'bouncy', holiday: 'bells' };
-const OLD_COLORS = ['#ff7d9c', '#63e0b4', '#ffd95a', '#7cc8ff', '#ff9f5a', '#c9a2ff', '#b8e466', '#f7c6b0'];
+/* the track colors of earlier looks, in the same order as TRACK_COLORS */
+const OLD_COLORS = [
+  ['#ff7d9c', '#63e0b4', '#ffd95a', '#7cc8ff', '#ff9f5a', '#c9a2ff', '#b8e466', '#f7c6b0'],
+  ['#7aa2ff', '#ffb35c', '#ffd447', '#ff7f9f', '#5fd0e6', '#b79bff', '#ff8a5c', '#b9c4de'],
+];
 export const FIRST_SOURCE = 1e9; // the id given to the one recording older projects could have
 
 export function upgradeProject(project) {
@@ -16,8 +20,7 @@ export function upgradeProject(project) {
   }
   for (const track of project.tracks) {
     track.inst = RENAMED[track.inst] ?? track.inst;
-    const old = OLD_COLORS.indexOf(track.color);
-    if (old >= 0) track.color = TRACK_COLORS[old];
+    for (const colors of OLD_COLORS) track.color = TRACK_COLORS[colors.indexOf(track.color)] ?? track.color;
   }
   return project;
 }

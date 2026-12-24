@@ -8,6 +8,7 @@ import { drawBeatLines, drawKeys, drawRows, drawRuler } from './draw-grid.js';
 import { drawClips, drawNotes, drawOtherTracks, drawVelocities } from './draw-items.js';
 import { drawOverview } from './draw-overview.js';
 import { showDrumGrid } from './drum-grid.js';
+import { LOOK } from './look.js';
 import { showPlayingSection } from './sections-bar.js';
 import {
   KEYS_WIDTH,
@@ -32,7 +33,7 @@ function followPlayhead(beat) {
 }
 
 function drawEmptyMessage(type, bottom) {
-  ctx.fillStyle = '#b4bedb';
+  ctx.fillStyle = LOOK.soft;
   ctx.font = '500 15px system-ui,sans-serif';
   ctx.textAlign = 'center';
   ctx.fillText(
@@ -45,8 +46,8 @@ function drawEmptyMessage(type, bottom) {
 
 function drawSelectionBox({ b0, b1, y0, y1 }) {
   const x = beatToX(b0);
-  ctx.fillStyle = '#ffd44722';
-  ctx.strokeStyle = '#ffd447';
+  ctx.fillStyle = LOOK.boxWash;
+  ctx.strokeStyle = LOOK.ink;
   ctx.lineWidth = 1.5;
   ctx.fillRect(x, y0, beatToX(b1) - x, y1 - y0);
   ctx.strokeRect(x, y0, beatToX(b1) - x, y1 - y0);
@@ -60,7 +61,7 @@ function draw() {
   followPlayhead(beat);
   clampScroll();
 
-  ctx.fillStyle = '#1a2133';
+  ctx.fillStyle = LOOK.ground;
   ctx.fillRect(0, 0, view.width, view.height);
   clipTo(ctx, KEYS_WIDTH, RULER_HEIGHT, view.width - KEYS_WIDTH, bottom - RULER_HEIGHT, () => {
     drawRows(type, bottom);

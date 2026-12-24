@@ -1,6 +1,6 @@
 dialog {
-  border: 0;
-  border-radius: 20px;
+  border: 1px solid var(--edge);
+  border-radius: 2px;
   background: var(--panel);
   color: var(--ink);
   width: min(540px, calc(100vw - 32px));
@@ -9,10 +9,16 @@ dialog {
   overflow: auto;
 }
 dialog::backdrop {
-  background: #0a0e1ad0;
+  background: #000000a6;
+}
+/* opening a window puts the focus on its title, not on the first button */
+dialog h2:focus {
+  outline: none;
 }
 dialog h2 {
-  font: 700 26px/1.1 var(--title);
+  font-size: 22px;
+  line-height: 1.15;
+  letter-spacing: -0.01em;
   margin: 0 0 14px;
 }
 #drop {
@@ -20,11 +26,10 @@ dialog h2 {
   place-items: center;
   text-align: center;
   gap: 4px;
-  border: 3px dashed var(--main);
-  border-radius: 16px;
+  border: 1px dashed var(--edge);
   padding: 26px 16px;
   cursor: pointer;
-  background: var(--deep);
+  background: var(--well);
   overflow-wrap: anywhere;
 }
 #drop.over {
@@ -32,14 +37,13 @@ dialog h2 {
 }
 #drop span {
   color: var(--soft);
-  font-weight: 500;
 }
 fieldset {
   border: 0;
   padding: 0;
   margin: 18px 0 0;
   display: grid;
-  gap: 8px;
+  gap: 1px;
   grid-template-columns: 1fr 1fr;
 }
 legend {
@@ -49,16 +53,22 @@ legend {
 }
 .pick {
   display: block;
-  background: var(--lift);
-  border-radius: 12px;
-  padding: 12px;
+  background: var(--well);
+  border-top: 2px solid var(--line);
+  padding: 10px 12px;
   cursor: pointer;
 }
+.pick:hover {
+  background: var(--bg);
+}
 .pick:has(:checked) {
-  box-shadow: inset 0 0 0 3px var(--main);
+  background: var(--lift);
+  border-top-color: var(--ink);
+}
+.pick:has(:focus-visible) {
+  outline: 2px solid var(--ink);
 }
 .pick input {
-  accent-color: var(--main);
   margin: 0 6px 0 0;
 }
 .pick small {
@@ -90,21 +100,19 @@ legend {
   font-size: 14px;
 }
 #prog {
-  height: 14px;
-  border-radius: 7px;
-  background: var(--deep);
+  height: 6px;
+  background: var(--well);
   overflow: hidden;
   margin-top: 18px;
 }
 #prog div {
   height: 100%;
   width: 0;
-  background: var(--main);
-  border-radius: 7px;
+  background: var(--ink);
 }
 #err,
 #hErr {
-  color: #ffb3a8;
+  color: var(--bad);
   margin: 12px 0 0;
 }
 @media (max-width: 460px) {
@@ -126,39 +134,61 @@ legend {
   margin: -6px 0 16px;
   color: var(--soft);
 }
-.ways {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
-  gap: 10px;
-}
-.ways button,
-.moods button {
+/* ways to start are lines in a list, not cards */
+.ways button {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 4px 20px;
+  flex-wrap: wrap;
+  width: 100%;
   height: auto;
+  padding: 13px 8px;
+  border: 0;
+  border-top: 1px solid var(--line);
+  border-radius: 0;
+  background: none;
+  color: var(--ink);
   white-space: normal;
   text-align: left;
-  padding: 14px;
-  border-radius: 14px;
+  font-size: 17px;
   font-weight: 600;
 }
-.ways button {
-  min-height: 116px;
-  font-size: 17px;
+.ways button:last-child {
+  border-bottom: 1px solid var(--line);
+}
+.ways button:hover,
+.moods button:hover {
+  background: var(--lift);
 }
 .ways small,
 .moods small {
-  display: block;
-  font-weight: 500;
-  font-size: 14px;
-  margin-top: 4px;
-  opacity: 0.85;
+  font-size: 13px;
+  font-weight: 400;
+  color: var(--soft);
 }
 .moods {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
-  gap: 8px;
+  grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+  gap: 1px;
+  background: var(--line);
+  border: 1px solid var(--line);
+}
+.moods button {
+  height: auto;
+  padding: 10px 12px;
+  border: 0;
+  border-radius: 0;
+  background: var(--panel);
+  text-align: left;
+  white-space: normal;
+  font-weight: 600;
+}
+.moods small {
+  display: block;
 }
 #start h3 {
-  font: 600 17px/1.2 var(--title);
+  font-size: 15px;
   margin: 20px 0 10px;
 }
 #fine {
@@ -183,7 +213,7 @@ legend {
   min-width: 0;
 }
 #songs h3 {
-  font: 600 18px/1.2 var(--title);
+  font-size: 15px;
   margin: 22px 0 0;
 }
 #songs p {
@@ -218,7 +248,7 @@ legend {
   align-items: center;
   gap: 6px;
   padding: 8px 0;
-  border-top: 1px solid var(--lift);
+  border-top: 1px solid var(--line);
 }
 .saved li > span:first-child {
   flex: 1 1 160px;
@@ -235,8 +265,9 @@ legend {
   font-size: 14px;
 }
 .danger {
-  background: #ff8f8f;
-  color: var(--on-main);
+  background: var(--bad);
+  border-color: var(--bad);
+  color: var(--on-ink);
   font-weight: 600;
 }
 fieldset.three {
@@ -259,32 +290,30 @@ fieldset.three {
 #hBeats {
   display: flex;
   justify-content: center;
-  gap: 14px;
+  gap: 4px;
   margin: 18px 0 14px;
 }
 #hBeats i {
-  width: 34px;
-  height: 34px;
-  border-radius: 50%;
+  width: 44px;
+  height: 14px;
   background: var(--lift);
 }
 #hBeats i.on {
   background: var(--loop);
 }
 #humD.live #hBeats i.on {
-  background: #ff7d7d;
+  background: var(--bad);
 }
 #hLevel {
-  height: 10px;
-  border-radius: 5px;
-  background: var(--deep);
+  height: 6px;
+  background: var(--well);
   overflow: hidden;
 }
 #hLevel i {
   display: block;
   height: 100%;
   width: 0;
-  background: #6fd49a;
+  background: var(--good);
 }
 #hSay {
   text-align: center;
@@ -292,10 +321,7 @@ fieldset.three {
 }
 .humOwn {
   width: 100%;
-  margin-bottom: 16px;
-  background: var(--idea);
-  color: var(--on-main);
-  font-weight: 600;
+  margin-bottom: 0;
 }
 @media (max-width: 480px) {
   fieldset.three {

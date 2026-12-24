@@ -5,6 +5,8 @@ import { buildProject } from '../src/project/build-project.js';
 import { createDemo } from '../src/project/demo.js';
 import { commit, history, redo, resetHistory, undo } from '../src/project/history.js';
 import { createNote, createTrack, mergeDuplicates, songEnd, state } from '../src/project/state.js';
+import { upgradeProject } from '../src/project/upgrade.js';
+import { TRACK_COLORS } from '../src/util.js';
 import { SAMPLE_RATE, clicks, fakePitches, never, quiet } from './helpers.js';
 
 beforeEach(() => {
@@ -69,4 +71,13 @@ test('a hummed tune becomes a melody track plus the recording', async () => {
     pitches,
   );
   assert.ok(project.tracks[1].mute && project.tracks[1].clips.length === 1);
+});
+
+test('songs saved with an earlier look get the new track colors, and other colors stay', () => {
+  const project = { sources: [], tracks: ['#7aa2ff', '#ff7f9f', '#123456'].map((color) => ({ color, inst: 'piano' })) };
+  upgradeProject(project);
+  assert.deepEqual(
+    project.tracks.map((t) => t.color),
+    [TRACK_COLORS[0], TRACK_COLORS[3], '#123456'],
+  );
 });

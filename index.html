@@ -5,7 +5,7 @@
     <title>ggeasy studios</title>
     <meta
       name="description"
-      content="Make music in the browser with no experience. Open your own songs or videos and it writes out the melody, chords, bass and drums on a piano roll. Combine several songs, add chords, progressions, beats, bass lines and melodies with one click, pick from 100 instruments and 12 drum kits, clean out stray notes, and export a WAV. Slate blue studio look."
+      content="Make music in the browser with no experience. Open your own songs or videos and it writes out the melody, chords, bass and drums on a piano roll. Combine several songs, add chords, progressions, beats, bass lines and melodies with one click, pick from 100 instruments and 12 drum kits, clean out stray notes, and export a WAV. Dark, quiet studio look."
     />
     <meta name="viewport" content="width=device-width,initial-scale=1" />
     <link rel="icon" href="icon.svg" type="image/svg+xml" />
@@ -17,34 +17,38 @@
   <body>
     <noscript>This app needs JavaScript.</noscript>
     <header>
-      <h1>
-        <svg viewBox="0 0 32 32" aria-hidden="true">
-          <rect width="32" height="32" rx="8" fill="#7aa2ff" />
-          <rect x="6" y="19" width="8" height="5" rx="2" fill="#0d1530" />
-          <rect x="12" y="13" width="8" height="5" rx="2" fill="#fff" />
-          <rect x="18" y="7" width="8" height="5" rx="2" fill="#0d1530" /></svg
-        >ggeasy studios
-      </h1>
-      <button id="bNew" title="Start a new song">New</button>
-      <button id="bSongs" title="Open another song or go back to an older version">My songs</button>
-      <button class="main" id="bOpen">Open<span class="wide"> song or video</span></button>
-      <button id="bPlay" aria-label="Play" title="Play or pause (Space)">
-        <svg viewBox="0 0 18 18"><path id="pIcon" d="M4 2l12 7-12 7z" /></svg>
-      </button>
-      <button id="bStop" aria-label="Back to start" title="Back to start">
-        <svg viewBox="0 0 18 18"><path d="M3 3h12v12H3z" /></svg>
-      </button>
-      <button id="bLoop" aria-pressed="false" title="Repeat one part of the song">Loop</button>
-      <span id="pos">1.1</span>
-      <label class="num">BPM <input type="number" id="bpm" min="30" max="300" step="0.01" /></label>
-      <span class="gap"></span>
-      <button id="bUndo" title="Undo (Ctrl Z)" aria-label="Undo">
-        <svg viewBox="0 0 18 18"><path d="M7 2v4h4a5 5 0 0 1 0 10H5v-2h6a3 3 0 0 0 0-6H7v4L1 7z" /></svg>
-      </button>
-      <button id="bRedo" title="Redo (Ctrl Shift Z)" aria-label="Redo">
-        <svg viewBox="0 0 18 18"><path d="M11 2v4H7a5 5 0 0 0 0 10h6v-2H7a3 3 0 0 1 0-6h4v4l6-5z" /></svg>
-      </button>
-      <button id="bExport">Export<span class="wide"> WAV</span></button>
+      <div class="file">
+        <h1>
+          <svg viewBox="0 0 24 20" aria-hidden="true">
+            <path fill="#6d9fd6" d="M0 14h9v5H0z" />
+            <path fill="#dba14f" d="M7.500 7.500h9v5h-9z" />
+            <path fill="#d4727b" d="M15 1h9v5h-9z" /></svg
+          >ggeasy studios
+        </h1>
+        <button id="bNew" title="Start a new song">New</button>
+        <button id="bSongs" title="Open another song or go back to an older version">My songs</button>
+        <button id="bOpen">Open<span class="wide"> song or video</span></button>
+      </div>
+      <div class="transport">
+        <button id="bPlay" aria-label="Play" title="Play or pause (Space)">
+          <svg viewBox="0 0 18 18"><path id="pIcon" d="M4 2l12 7-12 7z" /></svg>
+        </button>
+        <button id="bStop" aria-label="Back to start" title="Back to start">
+          <svg viewBox="0 0 18 18"><path d="M3 3h12v12H3z" /></svg>
+        </button>
+        <button id="bLoop" aria-pressed="false" title="Repeat one part of the song">Loop</button>
+        <span id="pos">1.1</span>
+        <label class="num">BPM <input type="number" id="bpm" min="30" max="300" step="0.01" /></label>
+      </div>
+      <div class="finish">
+        <button id="bUndo" title="Undo (Ctrl Z)" aria-label="Undo">
+          <svg viewBox="0 0 18 18"><path d="M7 2v4h4a5 5 0 0 1 0 10H5v-2h6a3 3 0 0 0 0-6H7v4L1 7z" /></svg>
+        </button>
+        <button id="bRedo" title="Redo (Ctrl Shift Z)" aria-label="Redo">
+          <svg viewBox="0 0 18 18"><path d="M11 2v4H7a5 5 0 0 0 0 10h6v-2H7a3 3 0 0 1 0-6h4v4l6-5z" /></svg>
+        </button>
+        <button id="bExport">Export<span class="wide"> WAV</span></button>
+      </div>
     </header>
     <div class="bar" id="tools" role="toolbar" aria-label="Editing tools">
       <button data-tool="draw" title="Click to add, drag to move, right-click to erase (1)">Draw</button>
@@ -344,7 +348,7 @@
       </div>
     </dialog>
     <dialog id="start" aria-labelledby="startT">
-      <h2 id="startT">Make some music</h2>
+      <h2 id="startT" tabindex="-1" autofocus>Make some music</h2>
       <p>No experience needed. Pick a way to start.</p>
       <div class="ways">
         <button class="main" id="sOpen">Open a song or video<small>Get its notes and change them</small></button>
@@ -357,7 +361,7 @@
       <div class="row" style="justify-content: flex-end"><button id="sNo">Close</button></div>
     </dialog>
     <dialog id="songs" aria-labelledby="songsT">
-      <h2 id="songsT">My songs</h2>
+      <h2 id="songsT" tabindex="-1" autofocus>My songs</h2>
       <p>Songs save by themselves, in this browser only.</p>
       <h3>This song</h3>
       <div class="row">

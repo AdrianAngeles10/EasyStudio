@@ -1,18 +1,19 @@
+/* The app itself has no color: gray surfaces split by thin lines. Color belongs to the music (tracks, notes, sections,
+   the loop), so that is what the eye goes to. */
 :root {
   color-scheme: dark;
-  --bg: #1d2436;
-  --deep: #141a29;
-  --panel: #283148;
-  --lift: #36415e;
-  --lift-more: #45527a;
-  --ink: #f3f6ff;
-  --soft: #b4bedb;
-  --main: #7aa2ff;
-  --main-more: #9bbaff;
-  --on-main: #0d1530;
-  --idea: #ff9c7a;
-  --loop: #ffd447;
-  --title: system-ui, sans-serif;
+  --well: #101010;
+  --bg: #171717;
+  --panel: #1e1e1e;
+  --lift: #2c2c2c;
+  --line: #333;
+  --edge: #4a4a4a;
+  --ink: #e9e7e3;
+  --soft: #a8a5a0;
+  --on-ink: #141414;
+  --loop: #e3b341;
+  --bad: #e5847a;
+  --good: #7fb98a;
 }
 * {
   box-sizing: border-box;
@@ -27,7 +28,7 @@ body {
   background: var(--bg);
   color: var(--ink);
   font:
-    500 15px/1.4 system-ui,
+    400 14px/1.45 system-ui,
     sans-serif;
   display: flex;
   flex-direction: column;
@@ -43,21 +44,27 @@ button,
 select,
 .button,
 .num {
-  height: 38px;
-  border: 0;
-  border-radius: 10px;
-  background: var(--lift);
+  height: 34px;
+  border: 1px solid var(--edge);
+  border-radius: 2px;
+  background: none;
   padding: 0 12px;
   cursor: pointer;
   white-space: nowrap;
   flex: none;
 }
 button:hover,
+.button:hover,
 select:hover {
-  background: var(--lift-more);
+  background: var(--lift);
+}
+select {
+  background: var(--well);
+  border-color: var(--line);
+  padding: 0 6px;
 }
 button:disabled {
-  opacity: 0.4;
+  opacity: 0.35;
   cursor: default;
 }
 .button {
@@ -65,53 +72,85 @@ button:disabled {
   align-items: center;
 }
 button svg {
-  width: 18px;
-  height: 18px;
+  width: 16px;
+  height: 16px;
   fill: currentColor;
   display: block;
 }
 button[aria-pressed='true'] {
-  background: var(--loop);
-  color: var(--on-main);
+  background: var(--ink);
+  border-color: var(--ink);
+  color: var(--on-ink);
 }
-.main {
-  background: var(--main);
-  color: var(--on-main);
-  font-weight: 600;
-}
+.main,
 .idea {
-  background: var(--idea);
-  color: var(--on-main);
+  background: var(--ink);
+  border-color: var(--ink);
+  color: var(--on-ink);
   font-weight: 600;
 }
+.main:hover,
 .idea:hover {
-  background: #ffb196;
+  background: #fff;
 }
 .idea[aria-pressed='true'] {
-  background: var(--ink);
-}
-.main:hover {
-  background: var(--main-more);
+  background: var(--lift);
+  border-color: var(--edge);
+  color: var(--ink);
 }
 :focus-visible {
-  outline: 3px solid var(--ink);
-  outline-offset: 1px;
-}
-input[type='range'] {
-  accent-color: var(--main);
-  width: 100%;
-  height: 24px;
-  margin: 0;
-  cursor: pointer;
+  outline: 2px solid var(--ink);
+  outline-offset: 2px;
 }
 input[type='number'],
 input[type='text'] {
-  border: 0;
-  border-radius: 10px;
-  background: var(--deep);
-  height: 38px;
+  border: 1px solid var(--line);
+  border-radius: 2px;
+  background: var(--well);
+  height: 34px;
   padding: 0 8px;
-  font-size: 16px;
+}
+input[type='checkbox'],
+input[type='radio'] {
+  accent-color: var(--ink);
+}
+/* sliders look like the faders on a mixing desk: a thin slot and a cap with a line across it */
+input[type='range'] {
+  appearance: none;
+  background: none;
+  width: 100%;
+  height: 26px;
+  margin: 0;
+  cursor: pointer;
+}
+input[type='range']::-webkit-slider-runnable-track {
+  height: 4px;
+  background: var(--well);
+  border: 1px solid var(--line);
+}
+input[type='range']::-moz-range-track {
+  height: 4px;
+  background: var(--well);
+  border: 1px solid var(--line);
+}
+input[type='range']::-webkit-slider-thumb {
+  appearance: none;
+  width: 12px;
+  height: 20px;
+  margin-top: -9px;
+  border: 0;
+  border-radius: 1px;
+  background: linear-gradient(90deg, #a8a5a0 5px, #4a4a4a 5px 7px, #a8a5a0 7px);
+}
+input[type='range']::-moz-range-thumb {
+  width: 12px;
+  height: 20px;
+  border: 0;
+  border-radius: 1px;
+  background: linear-gradient(90deg, #a8a5a0 5px, #4a4a4a 5px 7px, #a8a5a0 7px);
+}
+input[type='range']:hover::-webkit-slider-thumb {
+  background: linear-gradient(90deg, #e9e7e3 5px, #4a4a4a 5px 7px, #e9e7e3 7px);
 }
 canvas {
   display: block;
@@ -126,13 +165,19 @@ canvas {
 @media (pointer: coarse) {
   button,
   select,
+  .button,
   .num,
   input[type='number'],
   input[type='text'] {
     height: 44px;
   }
+  input[type='number'],
+  input[type='text'],
+  select {
+    font-size: 16px;
+  }
   input[type='range'] {
-    height: 36px;
+    height: 38px;
   }
 }
 @media (prefers-reduced-motion: reduce) {
