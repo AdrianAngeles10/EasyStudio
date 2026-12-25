@@ -1,4 +1,6 @@
-/* The app itself has no color: gray surfaces split by thin lines. Color belongs to the music (tracks, notes, sections,
+/* One rule for buttons: anything you can press is a raised key (lighter, outlined, with a lower edge). Anything flat is
+   just information. A key that is switched on turns white.
+   The app itself has no color: gray surfaces split by thin lines. Color belongs to the music (tracks, notes, sections,
    the loop), so that is what the eye goes to. */
 :root {
   color-scheme: dark;
@@ -6,6 +8,10 @@
   --bg: #171717;
   --panel: #1e1e1e;
   --lift: #2c2c2c;
+  --key: #383838;
+  --key-over: #484848;
+  --key-edge: #626262;
+  --key-under: #0b0b0b;
   --line: #333;
   --edge: #4a4a4a;
   --ink: #e9e7e3;
@@ -45,23 +51,38 @@ select,
 .button,
 .num {
   height: 34px;
-  border: 1px solid var(--edge);
-  border-radius: 2px;
-  background: none;
+  border: 1px solid var(--key-edge);
+  border-radius: 4px;
   padding: 0 12px;
   cursor: pointer;
   white-space: nowrap;
   flex: none;
 }
+button,
+.button {
+  background: var(--key);
+  box-shadow: 0 2px 0 var(--key-under);
+}
 button:hover,
-.button:hover,
+.button:hover {
+  background: var(--key-over);
+}
+button:active:not(:disabled),
+.button:active {
+  transform: translateY(1px);
+  box-shadow: 0 1px 0 var(--key-under);
+}
 select:hover {
   background: var(--lift);
 }
 select {
   background: var(--well);
-  border-color: var(--line);
+  border-color: var(--edge);
   padding: 0 6px;
+}
+button small,
+.pick small {
+  color: #c4c1bb;
 }
 button:disabled {
   opacity: 0.35;
@@ -77,7 +98,8 @@ button svg {
   fill: currentColor;
   display: block;
 }
-button[aria-pressed='true'] {
+button[aria-pressed='true'],
+button[aria-pressed='true']:hover {
   background: var(--ink);
   border-color: var(--ink);
   color: var(--on-ink);
@@ -93,10 +115,13 @@ button[aria-pressed='true'] {
 .idea:hover {
   background: #fff;
 }
-.idea[aria-pressed='true'] {
-  background: var(--lift);
-  border-color: var(--edge);
+.idea[aria-pressed='false'] {
+  background: var(--key);
+  border-color: var(--key-edge);
   color: var(--ink);
+}
+.idea[aria-pressed='false']:hover {
+  background: var(--key-over);
 }
 :focus-visible {
   outline: 2px solid var(--ink);

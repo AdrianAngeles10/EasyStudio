@@ -39,6 +39,13 @@ Everything happens on your own computer. Your songs are never uploaded, there is
 - **Clean filter:** crosses out notes that probably don't belong, so you can listen before removing them.
 - **Keep the original:** cut up the recording, or play only its drums or only its music.
 
+### Sheet music
+
+- **Open sheet music:** choose a photo or screenshot of printed notes and it becomes a song you can play and edit. You see a
+  dot on every note it found, and bars that don't add up are marked. You can add several pages.
+- **See your song as sheet music:** every track on its own staff, with the right clef and key. Print it, save it as a PDF, or
+  save it as a picture.
+
 ### Edit and save
 
 - **Piano roll:** draw, drag, stretch, split and copy notes, or move whole chords up and down.
@@ -109,10 +116,15 @@ After a minute or two, GitHub shows the address of your site. Anyone with the li
   deletes them. Export anything you care about.
 - **Turning a song into notes is a best guess.** In tests on 40 generated songs it found about 78% of the notes, and about
   84% of the notes it wrote were right. Real songs, especially ones with vocals, will be messier.
+- **Reading sheet music is a best guess too.** On 60 clean, computer-made pages it found over 99% of the notes.
+  Photos will be messier. A treble clef with a small 8 under it, common for guitar, comes out an octave too high.
+  Keep the page flat and well lit. It doesn't read handwritten notes, guitar tabs, chord names, drum parts or grace notes,
+  and it doesn't know the speed, so set the BPM yourself. For a PDF, take a screenshot of the page.
+- **Written sheet music is simplified.** Each track gets one line of music, rounded to sixteenth notes or triplets.
 - **When two tunes play at once,** the second one goes on its own Melody 2 track. Expect about half of it to be missing.
 - **Humming works best with clear, separate notes** ("da da da") in a quiet room. Recording needs a microphone, and the
   page has to be on localhost or an https address, such as GitHub Pages.
-- **It assumes a steady speed and four beats to a bar.**
+- **It assumes a steady speed and four beats to a bar,** except for sheet music, which can say otherwise.
 - **Combining works best when the songs are close in speed and key.** A recording that is stretched a lot sounds rough.
 
 ## Legal notice
@@ -136,6 +148,7 @@ src/
   music/      chords, progressions, beats and the rules that write them
   project/    the song's data, combining songs, undo and saving
   playback/   playing the song in time
+  sheet/      reading sheet music from a picture, and writing a song as sheet music
   editor/     the piano roll, track panel, toolbar, drum grid and ideas panel
   dialogs/    starting, opening and exporting
   main.js     starts the app and connects the parts

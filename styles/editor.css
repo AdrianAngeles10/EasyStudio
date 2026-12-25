@@ -15,6 +15,7 @@ aside {
 .tr {
   display: grid;
   grid-template-columns: 4px minmax(0, 1fr) 30px 30px;
+  column-gap: 5px;
   align-items: center;
   min-height: 52px;
   padding-right: 6px;
@@ -38,7 +39,7 @@ aside {
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
-  padding-left: 12px;
+  padding-left: 7px;
   font-weight: 600;
 }
 .tr .nm:focus-visible {
@@ -55,39 +56,28 @@ aside {
 }
 .tr button {
   padding: 0;
-  height: 34px;
-  color: var(--soft);
-}
-.tr button:hover {
-  background: none;
-  color: var(--ink);
+  height: 30px;
 }
 .tr .m[aria-pressed='true'] {
-  background: none;
-  border-color: transparent;
-  color: var(--bad);
+  background: var(--bad);
+  border-color: var(--bad);
+  color: var(--on-ink);
 }
 .tr .s[aria-pressed='true'] {
-  background: none;
-  border-color: transparent;
-  color: var(--loop);
+  background: var(--loop);
+  border-color: var(--loop);
+  color: var(--on-ink);
 }
 .tr:has(.m[aria-pressed='true']) .nm,
 .tr:has(.m[aria-pressed='true']) b {
   opacity: 0.45;
 }
 aside > button {
-  height: 38px;
-  padding: 0 16px;
+  margin: 8px 10px 0;
   text-align: left;
-  color: var(--soft);
 }
-aside > button:hover {
-  color: var(--ink);
-}
-aside > #hum {
-  color: var(--ink);
-  margin-top: 6px;
+aside > button:last-child {
+  margin-bottom: 12px;
 }
 #stage {
   display: flex;
@@ -197,14 +187,8 @@ aside > #hum {
 }
 #padNames button {
   height: auto;
-  padding: 0;
-  border-color: transparent;
+  padding: 0 8px;
   text-align: left;
-  color: var(--soft);
-}
-#padNames button:hover {
-  background: none;
-  color: var(--ink);
 }
 .padRow {
   display: grid;
@@ -217,6 +201,7 @@ aside > #hum {
   padding: 0;
   border: 0;
   border-radius: 2px;
+  box-shadow: none;
   background: #303030;
   position: relative;
   overflow: hidden;
@@ -294,8 +279,9 @@ aside > #hum {
     flex: none;
   }
   #padNames .chosen {
+    background: var(--ink);
     border-color: var(--ink);
-    color: var(--ink);
+    color: var(--on-ink);
   }
   #padCells {
     flex: 1;
@@ -375,7 +361,7 @@ aside > #hum {
 .song {
   display: flex;
   align-items: center;
-  padding: 10px 6px 4px 16px;
+  padding: 9px 6px 9px 16px;
   border-bottom: 1px solid var(--line);
   color: var(--soft);
   font-size: 13px;
@@ -389,9 +375,10 @@ aside > #hum {
 }
 .song button {
   height: 28px;
-  width: 26px;
+  width: 28px;
+  margin-left: 5px;
   padding: 0;
-  color: inherit;
+  color: var(--ink);
 }
 .side {
   width: 336px;
@@ -405,11 +392,7 @@ aside > #hum {
   display: flex;
   align-items: center;
   border: 0;
-  padding: 8px 6px 4px 16px;
-}
-.side header button {
-  height: 34px;
-  color: var(--soft);
+  padding: 10px 12px 10px 16px;
 }
 .side h2 {
   font-size: 17px;
@@ -417,36 +400,27 @@ aside > #hum {
   margin: 0;
   flex: 1;
 }
-/* tabs are words on a line, and the open one is underlined */
+/* the open tab is the white one */
 #tabs,
 .pages {
   display: flex;
+  gap: 5px;
+  padding-bottom: 12px;
   border-bottom: 1px solid var(--line);
 }
 #tabs {
-  padding: 0 8px;
+  padding: 0 12px 12px;
 }
 #tabs button,
 .pages button {
   flex: 1 1 auto;
-  height: 38px;
   padding: 0 6px;
-  border: 0;
-  border-bottom: 2px solid transparent;
-  border-radius: 0;
-  margin-bottom: -1px;
-  color: var(--soft);
-}
-#tabs button:hover,
-.pages button:hover {
-  background: none;
-  color: var(--ink);
 }
 #tabs button[aria-selected='true'],
 .pages button[aria-pressed='true'] {
-  background: none;
-  border-bottom-color: var(--ink);
-  color: var(--ink);
+  background: var(--ink);
+  border-color: var(--ink);
+  color: var(--on-ink);
   font-weight: 600;
 }
 .side .body {
@@ -466,35 +440,14 @@ aside > #hum {
   color: var(--soft);
   font-size: 13px;
 }
-/* chords sit side by side like keys, with one line between them */
 .chords,
 .roots,
 .feels {
   display: grid;
-  gap: 1px;
-  background: var(--line);
-  border: 1px solid var(--line);
+  gap: 6px;
 }
 .chords {
   grid-template-columns: repeat(3, 1fr);
-}
-.chords button,
-.roots button,
-.feels button {
-  border: 0;
-  border-radius: 0;
-  background: var(--panel);
-}
-.chords button:hover,
-.roots button:hover,
-.feels button:hover {
-  background: var(--lift);
-}
-/* fills the end of the last row */
-.chords::after {
-  content: '';
-  background: var(--panel);
-  grid-column: auto / -1;
 }
 .chords button {
   height: auto;
@@ -509,7 +462,6 @@ aside > #hum {
   display: block;
   font-size: 12.5px;
   font-weight: 400;
-  color: var(--soft);
   margin-top: 3px;
 }
 .two {
@@ -548,7 +500,6 @@ aside > #hum {
 .idea-row .hear {
   padding: 0;
   width: 34px;
-  border-color: transparent;
 }
 .idea-row .hear svg {
   margin: auto;
@@ -588,7 +539,7 @@ aside > #hum {
   margin: 10px 0 14px;
 }
 .chords .fits {
-  box-shadow: inset 0 -3px 0 var(--good);
+  border-bottom: 3px solid var(--good);
 }
 .roots {
   grid-template-columns: repeat(6, 1fr);
@@ -597,27 +548,15 @@ aside > #hum {
 .roots button {
   padding: 0;
 }
-.roots button[aria-pressed='true'] {
-  background: var(--ink);
-}
 .where {
   display: flex;
+  gap: 6px;
   margin-bottom: 14px;
 }
 .where button {
   flex: 1 1 0;
   overflow: hidden;
   text-overflow: ellipsis;
-  color: var(--soft);
-}
-.where button + button {
-  border-left: 0;
-}
-.where button[aria-pressed='true'] {
-  background: var(--lift);
-  border-color: var(--edge);
-  box-shadow: inset 0 -2px 0 var(--ink);
-  color: var(--ink);
 }
 .feels {
   margin-bottom: 14px;
@@ -633,7 +572,6 @@ aside > #hum {
   display: block;
   font-size: 13px;
   font-weight: 400;
-  color: var(--soft);
 }
 .problem {
   padding: 14px 0;
@@ -648,28 +586,25 @@ aside > #hum {
 /* the song as one strip, like tape cut into pieces */
 #sections {
   display: flex;
-  align-items: stretch;
-  gap: 1px;
+  align-items: center;
+  gap: 5px;
+  padding: 6px 10px 8px;
   background: var(--bg);
   border-bottom: 1px solid var(--line);
   overflow-x: auto;
   scrollbar-width: thin;
   flex: none;
 }
-#sections > button {
-  border: 0;
-  border-radius: 0;
-  height: 42px;
-}
 #sections > span {
   color: var(--soft);
   font-size: 13px;
-  margin-left: 14px;
-  align-self: center;
+  margin-right: 6px;
 }
 #sections .part {
   --part: #35506f;
   flex: 1 0 74px;
+  height: 40px;
+  border-color: #ffffff40;
   padding: 0 10px;
   text-align: left;
   font-weight: 600;
@@ -730,15 +665,10 @@ aside > #hum {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  padding: 4px 6px;
+  gap: 6px;
+  padding: 7px 10px 8px;
   background: var(--panel);
   border-bottom: 1px solid var(--line);
-}
-#partTools button {
-  border-color: transparent;
-}
-#partTools select {
-  margin-right: 8px;
 }
 @media (max-width: 1000px) {
   .side {
@@ -786,12 +716,10 @@ aside > #hum {
     border-bottom: 0;
     border-right: 1px solid var(--line);
   }
-  aside > button {
-    height: auto;
-    margin: 0;
-  }
-  aside > #hum {
-    margin: 0;
+  aside > button,
+  aside > button:last-child {
+    align-self: center;
+    margin: 0 0 0 8px;
   }
   .song {
     flex: 0 0 170px;

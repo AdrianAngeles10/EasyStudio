@@ -5,7 +5,7 @@
     <title>ggeasy studios</title>
     <meta
       name="description"
-      content="Make music in the browser with no experience. Open your own songs or videos and it writes out the melody, chords, bass and drums on a piano roll. Combine several songs, add chords, progressions, beats, bass lines and melodies with one click, pick from 100 instruments and 12 drum kits, clean out stray notes, and export a WAV. Dark, quiet studio look."
+      content="Make music in the browser with no experience. Open your own songs or videos and it writes out the melody, chords, bass and drums on a piano roll. Open a photo of sheet music, or print your own song as sheet music. Combine several songs, add chords, progressions, beats, bass lines and melodies with one click, pick from 100 instruments and 12 drum kits, clean out stray notes, and export a WAV. Dark, quiet studio look."
     />
     <meta name="viewport" content="width=device-width,initial-scale=1" />
     <link rel="icon" href="icon.svg" type="image/svg+xml" />
@@ -26,7 +26,9 @@
           >ggeasy studios
         </h1>
         <button id="bNew" title="Start a new song">New</button>
-        <button id="bSongs" title="Open another song or go back to an older version">My songs</button>
+        <button id="bSongs" title="Open another song or go back to an older version">
+          <span class="wide2">My </span>songs
+        </button>
         <button id="bOpen">Open<span class="wide"> song or video</span></button>
       </div>
       <div class="transport">
@@ -46,6 +48,13 @@
         </button>
         <button id="bRedo" title="Redo (Ctrl Shift Z)" aria-label="Redo">
           <svg viewBox="0 0 18 18"><path d="M11 2v4H7a5 5 0 0 0 0 10h6v-2H7a3 3 0 0 1 0-6h4v4l6-5z" /></svg>
+        </button>
+        <button id="bScore" title="See, print or save this song as sheet music" aria-label="Sheet music">
+          <svg viewBox="0 0 18 18" aria-hidden="true">
+            <path
+              d="M6 3l10-2v11.500a2.800 2.300 0 1 1-1.800-2.100V5.300L7.800 6.600v7.900A2.800 2.300 0 1 1 6 12.400z"
+            /></svg
+          ><span class="wide2">Sheet music</span>
         </button>
         <button id="bExport">Export<span class="wide"> WAV</span></button>
       </div>
@@ -203,9 +212,13 @@
       <label id="drop"
         ><b id="fName">Choose a file or drop it here</b
         ><span id="fInfo"
-          >Use music you made or have permission to use. MP3, WAV, OGG, MP4, MOV or WebM. It stays on your
-          computer.</span
-        ><input type="file" id="file" accept="audio/*,video/*,.mp3,.wav,.ogg,.m4a,.flac,.mp4,.mov,.webm" hidden
+          >Use music you made or have permission to use. MP3, WAV, OGG, MP4, MOV or WebM, or a photo of sheet music. It
+          stays on your computer.</span
+        ><input
+          type="file"
+          id="file"
+          accept="audio/*,video/*,image/*,.pdf,.mp3,.wav,.ogg,.m4a,.flac,.mp4,.mov,.webm"
+          hidden
       /></label>
       <div id="opts" hidden>
         <fieldset id="where">
@@ -347,11 +360,75 @@
         <button class="main" id="hAdd" hidden>Add to song</button>
       </div>
     </dialog>
+    <dialog id="sheet" aria-labelledby="sheetT">
+      <h2 id="sheetT" tabindex="-1" autofocus>Open sheet music</h2>
+      <label id="shDrop" class="dropBox"
+        ><b>Choose a photo or screenshot, or drop it here</b
+        ><span
+          >Printed notes, not handwritten. Hold the camera straight above the page, close enough that it fills the
+          picture. Use music you wrote or have permission to use.</span
+        ><input type="file" id="shFile" accept="image/*,.pdf" multiple hidden
+      /></label>
+      <div id="shWork" hidden>
+        <div class="progress" id="shProg"><div></div></div>
+        <p id="shStage" role="status"></p>
+      </div>
+      <div id="shResult" hidden>
+        <p id="shSay" role="status"></p>
+        <div id="shPages" tabindex="0" aria-label="The pages that were read"></div>
+        <div class="row">
+          <button id="shHear">Hear it</button>
+          <label id="shSpeedRow"
+            >Speed (BPM) <input type="number" id="shSpeed" min="30" max="300" step="1" value="100"
+          /></label>
+          <label class="check" id="shRepeatRow"><input type="checkbox" id="shRepeat" />Play repeated parts twice</label>
+        </div>
+        <fieldset>
+          <legend>Where should it go?</legend>
+          <label class="pick"
+            ><input type="radio" name="shWhere" id="shNew" checked />A new song<small
+              >This one stays in My songs</small
+            ></label
+          >
+          <label class="pick"
+            ><input type="radio" name="shWhere" id="shAdd" />This song<small
+              ><select id="shPlace" aria-label="Where in this song">
+                <option value="start">At the start, to play together</option>
+                <option value="end">After the song ends</option>
+              </select></small
+            ></label
+          >
+        </fieldset>
+      </div>
+      <p id="shErr" class="error" role="alert" hidden></p>
+      <div class="row foot">
+        <button id="shAgain" hidden>Start over</button>
+        <label class="button" id="shMore" hidden
+          >Add a page<input type="file" id="shFile2" accept="image/*,.pdf" multiple hidden
+        /></label>
+        <button id="shNo">Close</button>
+        <button class="main" id="shGo" hidden>Open as a new song</button>
+      </div>
+    </dialog>
+    <dialog id="score" aria-labelledby="scoreT">
+      <div class="scoreTop">
+        <h2 id="scoreT" tabindex="-1" autofocus>Sheet music</h2>
+        <div id="scTracks" role="group" aria-label="Tracks to show"></div>
+      </div>
+      <div id="scPaper" tabindex="0"></div>
+      <div class="row foot">
+        <span id="scSay" role="status"></span>
+        <button id="scNo">Close</button>
+        <button id="scSave">Save as a picture</button>
+        <button class="main" id="scPrint">Print or save as PDF</button>
+      </div>
+    </dialog>
     <dialog id="start" aria-labelledby="startT">
       <h2 id="startT" tabindex="-1" autofocus>Make some music</h2>
       <p>No experience needed. Pick a way to start.</p>
       <div class="ways">
         <button class="main" id="sOpen">Open a song or video<small>Get its notes and change them</small></button>
+        <button class="idea" id="sSheet">Open sheet music<small>A photo or screenshot becomes notes</small></button>
         <button class="idea" id="sHum">Hum a tune<small>Record yourself and it becomes notes</small></button>
         <button class="idea" id="sLucky">Surprise me<small>A new song in a random mood</small></button>
         <button id="sBlank">Start empty<small>Add chords, beats and melodies yourself</small></button>
@@ -402,6 +479,7 @@
         <button id="expNo">Close</button><button class="main" id="expGo">Make the file</button>
       </div>
     </dialog>
+    <div id="printout" aria-hidden="true"></div>
     <script type="module" src="src/main.js"></script>
     <script>
       /* browsers don't load modules from a double-clicked file, so say what to do instead of showing a dead page */

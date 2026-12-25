@@ -21,7 +21,8 @@ dialog h2 {
   letter-spacing: -0.01em;
   margin: 0 0 14px;
 }
-#drop {
+#drop,
+.dropBox {
   display: grid;
   place-items: center;
   text-align: center;
@@ -32,10 +33,12 @@ dialog h2 {
   background: var(--well);
   overflow-wrap: anywhere;
 }
-#drop.over {
+#drop.over,
+.dropBox.over {
   background: var(--lift);
 }
-#drop span {
+#drop span,
+.dropBox span {
   color: var(--soft);
 }
 fieldset {
@@ -43,7 +46,7 @@ fieldset {
   padding: 0;
   margin: 18px 0 0;
   display: grid;
-  gap: 1px;
+  gap: 8px;
   grid-template-columns: 1fr 1fr;
 }
 legend {
@@ -53,17 +56,19 @@ legend {
 }
 .pick {
   display: block;
-  background: var(--well);
-  border-top: 2px solid var(--line);
+  background: var(--key);
+  border: 1px solid var(--key-edge);
+  border-radius: 4px;
+  box-shadow: 0 2px 0 var(--key-under);
   padding: 10px 12px;
   cursor: pointer;
 }
 .pick:hover {
-  background: var(--bg);
+  background: var(--key-over);
 }
-.pick:has(:checked) {
-  background: var(--lift);
-  border-top-color: var(--ink);
+.pick:has(input:checked) {
+  border-color: var(--ink);
+  outline: 1px solid var(--ink);
 }
 .pick:has(:focus-visible) {
   outline: 2px solid var(--ink);
@@ -73,7 +78,6 @@ legend {
 }
 .pick small {
   display: block;
-  color: var(--soft);
   font-size: 14px;
   margin-top: 2px;
 }
@@ -99,19 +103,22 @@ legend {
   color: var(--soft);
   font-size: 14px;
 }
-#prog {
+#prog,
+.progress {
   height: 6px;
   background: var(--well);
   overflow: hidden;
   margin-top: 18px;
 }
-#prog div {
+#prog div,
+.progress div {
   height: 100%;
   width: 0;
   background: var(--ink);
 }
 #err,
-#hErr {
+#hErr,
+#shErr {
   color: var(--bad);
   margin: 12px 0 0;
 }
@@ -134,7 +141,10 @@ legend {
   margin: -6px 0 16px;
   color: var(--soft);
 }
-/* ways to start are lines in a list, not cards */
+.ways {
+  display: grid;
+  gap: 8px;
+}
 .ways button {
   display: flex;
   justify-content: space-between;
@@ -143,43 +153,31 @@ legend {
   flex-wrap: wrap;
   width: 100%;
   height: auto;
-  padding: 13px 8px;
-  border: 0;
-  border-top: 1px solid var(--line);
-  border-radius: 0;
-  background: none;
+  padding: 11px 14px;
+  background: var(--key);
+  border-color: var(--key-edge);
   color: var(--ink);
   white-space: normal;
   text-align: left;
   font-size: 17px;
   font-weight: 600;
 }
-.ways button:last-child {
-  border-bottom: 1px solid var(--line);
-}
-.ways button:hover,
-.moods button:hover {
-  background: var(--lift);
+.ways button:hover {
+  background: var(--key-over);
 }
 .ways small,
 .moods small {
   font-size: 13px;
   font-weight: 400;
-  color: var(--soft);
 }
 .moods {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
-  gap: 1px;
-  background: var(--line);
-  border: 1px solid var(--line);
+  gap: 8px;
 }
 .moods button {
   height: auto;
-  padding: 10px 12px;
-  border: 0;
-  border-radius: 0;
-  background: var(--panel);
+  padding: 9px 12px;
   text-align: left;
   white-space: normal;
   font-weight: 600;
@@ -326,5 +324,110 @@ fieldset.three {
 @media (max-width: 480px) {
   fieldset.three {
     grid-template-columns: 1fr;
+  }
+}
+
+/* ---- sheet music ---- */
+#sheet {
+  width: min(760px, calc(100vw - 32px));
+}
+#sheet p {
+  margin: 0 0 12px;
+}
+#shStage {
+  margin-top: 10px;
+}
+#shPages {
+  max-height: 44vh;
+  overflow: auto;
+  background: var(--well);
+  border: 1px solid var(--line);
+}
+#shPages canvas {
+  touch-action: auto;
+}
+#shPages canvas + canvas {
+  margin-top: 10px;
+}
+#shSpeed {
+  width: 76px;
+}
+#shPlace {
+  width: 100%;
+  margin-top: 4px;
+}
+#score {
+  width: min(1160px, calc(100vw - 24px));
+  height: calc(100% - 24px);
+  max-height: none;
+  padding-bottom: 0;
+  overflow: hidden;
+}
+#score[open] {
+  display: flex;
+  flex-direction: column;
+}
+.scoreTop {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 24px;
+  margin-bottom: 14px;
+}
+.scoreTop h2 {
+  margin: 0;
+}
+#scTracks {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 16px;
+}
+#scPaper {
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+  background: #fff;
+  color: #111;
+}
+#scPaper svg,
+#printout svg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+#scPaper p {
+  text-align: center;
+  padding: 40px 16px;
+}
+#score .foot {
+  position: static;
+  margin: 0;
+  padding: 12px 0 16px;
+}
+#scSay {
+  flex: 1 1 160px;
+  color: var(--soft);
+}
+#printout {
+  display: none;
+}
+@media print {
+  html,
+  body {
+    display: block;
+    height: auto;
+    overflow: visible;
+    background: #fff;
+  }
+  body > *:not(#printout),
+  dialog::backdrop {
+    display: none !important;
+  }
+  #printout {
+    display: block;
+    color: #000;
+  }
+  #printout svg {
+    break-inside: avoid;
   }
 }

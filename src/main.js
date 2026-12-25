@@ -2,6 +2,9 @@
 import { initExportDialog } from './dialogs/export-dialog.js';
 import { initHumDialog } from './dialogs/hum-dialog.js';
 import { initImportDialog } from './dialogs/import-dialog.js';
+import { initSaving } from './dialogs/save-file.js';
+import { initScoreDialog } from './dialogs/score-dialog.js';
+import { initSheetDialog } from './dialogs/sheet-dialog.js';
 import { showSaved } from './dialogs/show-project.js';
 import { initSongsDialog } from './dialogs/songs-dialog.js';
 import { initStartDialog, openStart } from './dialogs/start-dialog.js';
@@ -91,12 +94,15 @@ startSaving(() =>
 );
 initPanels(); // first, because showing the demo needs the key menu to be filled
 startWithDemo();
+initSaving();
 initToolbar();
 initShortcuts();
 initPointer();
 initDrumGrid();
 initImportDialog();
 initExportDialog();
+initSheetDialog();
+initScoreDialog();
 initHumDialog();
 initIdeas();
 initStartDialog();

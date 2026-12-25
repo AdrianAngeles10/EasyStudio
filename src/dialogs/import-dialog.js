@@ -4,7 +4,7 @@ import { encodeWav } from '../audio/wav.js';
 import { $, listen, showStatus } from '../dom.js';
 import { renderPanels } from '../editor/panels.js';
 import { scrollToNotes } from '../editor/view.js';
-import { on } from '../events.js';
+import { emit, on } from '../events.js';
 import { wakeAudio } from '../playback/audio-engine.js';
 import { player } from '../playback/player-state.js';
 import { matchTempo, pause } from '../playback/player.js';
@@ -15,6 +15,7 @@ import { commit } from '../project/history.js';
 import { state } from '../project/state.js';
 import { recordingKey, writeRecord } from '../project/storage.js';
 import { formatTime, parseTime } from '../util.js';
+import { isSheet } from './sheet-dialog.js';
 import { showProject } from './show-project.js';
 
 const LONGEST = 300; // seconds picked by default
@@ -65,7 +66,7 @@ function openImport({ again, add } = {}) {
     pending = null;
     $('fName').textContent = 'Choose a file or drop it here';
     $('fInfo').textContent =
-      'Use music you made or have permission to use. MP3, WAV, OGG, MP4, MOV or WebM. It stays on your computer.';
+      'Use music you made or have permission to use. MP3, WAV, OGG, MP4, MOV or WebM, or a photo of sheet music. It stays on your computer.';
   }
   $('from').disabled = $('to').disabled = !!again;
   showOptions();
@@ -85,6 +86,11 @@ function showOptions() {
 
 async function readFile(file) {
   if (!file || busy) return;
+  if (isSheet(file)) {
+    const add = $('imp').open && isAdding();
+    $('imp').close();
+    return emit('open-sheet', { files: [file], add });
+  }
   if (!$('imp').open) openImport();
   showError('');
   $('fName').textContent = file.name;
@@ -228,7 +234,9 @@ function initFileDrop() {
   addEventListener('drop', (e) => {
     e.preventDefault();
     mark(false);
-    readFile(e.dataTransfer.files[0]);
+    const files = [...e.dataTransfer.files];
+    if ($('sheet').open || (files.length > 1 && files.every(isSheet))) return emit('open-sheet', { files });
+    readFile(files[0]);
   });
 }
 

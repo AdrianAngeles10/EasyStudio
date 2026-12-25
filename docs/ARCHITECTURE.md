@@ -11,9 +11,10 @@ imported from there.
 | `src/audio/`    | Making sound: instruments, drum kits, mixer, WAV files                                        | No                           |
 | `src/music/`    | Music theory, the library of progressions and beats, and the code that writes parts from them | No                           |
 | `src/project/`  | The song itself: tracks and notes, combining songs, adding ideas, undo, saving                | No                           |
+| `src/sheet/`    | Reading sheet music from a picture, and drawing a song as sheet music                         | No                           |
 | `src/playback/` | Playing a project in time, and the recording track                                            | Only to show status messages |
 | `src/editor/`   | The piano roll, track panel, toolbar, ideas panel and Clean filter                            | Yes                          |
-| `src/dialogs/`  | The Start, Open and Export dialogs                                                            | Yes                          |
+| `src/dialogs/`  | The Start, Open, Sheet music and Export dialogs                                               | Yes                          |
 | `styles/`       | One stylesheet per part of the page                                                           |                              |
 | `vendor/`       | Other people's code, unchanged apart from packaging                                           |                              |
 
@@ -62,6 +63,25 @@ notes can be lined up with the beat that was flashing or playing. `analysis/voic
 simplest row of steady notes that explains it, so wobbles and slides don't become notes. `analysis/beatbox.js` sorts
 bursts of sound into kick, snare and hats. `project/hummed.js` then moves the result onto the beat, into the key and into
 the right octave. The recording itself is not kept.
+
+## Reading sheet music
+
+`dialogs/sheet-dialog.js` loads the pictures and shows the result. The work happens in `src/sheet/`:
+
+1. `find-staves.js` evens out shadows, finds every group of five lines and follows it across the page, because photos are
+   never quite flat. Each staff is cut out as a straight strip with 8 pixels between its lines.
+2. `spot-symbols.js` runs a small neural network on each strip. It answers what is where: notes, rests, clefs, signs, bar
+   lines. For notes it also says how long they are. `network.js` holds what it learned. It was trained for this app on
+   generated pages, and it runs with the TensorFlow.js that is already in `vendor/`.
+3. `read-score.js` turns symbols into pitches and times. If the lengths in a bar don't add up, it tries what else the least
+   certain symbols could be.
+4. `project/sheet-project.js` makes tracks out of the staves.
+
+## Writing sheet music
+
+`sheet/write-score.js` turns tracks into bars of ordinary note lengths and decides how each pitch is spelled.
+`sheet/draw-score.js` lays them out in rows and draws an SVG. The clefs, rests and other signs are shapes in
+`sheet/signs.js`, so no music font is needed.
 
 ## Sections, moods and checking
 

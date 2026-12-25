@@ -26,6 +26,10 @@ export function initStartDialog() {
     $('start').close();
     emit('open-song', {});
   });
+  listen('sSheet', () => {
+    $('start').close();
+    emit('open-sheet');
+  });
   listen('sHum', () => {
     showProject(createBlankSong());
     $('start').close();

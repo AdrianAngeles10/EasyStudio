@@ -1,2 +1,3 @@
 vendor/
 src/analysis/trained-trees.js
+src/sheet/network.js

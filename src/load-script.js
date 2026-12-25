@@ -1,11 +1,19 @@
+const loading = new Map();
+
 /* loads one of the big files in vendor/ the first time it is needed */
-export const loadScript = (url) =>
+export function loadScript(url) {
+  if (!loading.has(url)) loading.set(url, load(url));
+  return loading.get(url);
+}
+
+const load = (url) =>
   new Promise((resolve, reject) => {
     const script = document.createElement('script');
     script.src = url;
     script.onload = resolve;
     script.onerror = () => {
       script.remove();
+      loading.delete(url);
       reject(new Error('Could not load ' + url));
     };
     document.head.append(script);
