@@ -230,66 +230,75 @@
           >
           <label class="pick"
             ><input type="radio" name="where" id="wAdd" value="add" />Add to this song<small
-              >Combine the two</small
-            ></label
-          >
-        </fieldset>
-        <div id="adding" hidden>
-          <label
-            >Put it
-            <select id="place">
-              <option value="start">at the start, to play together</option>
-              <option value="end">after the song ends</option>
-              <option value="playhead">at the playhead</option>
-            </select></label
-          >
-          <label class="check"><input type="checkbox" id="matchKey" checked />Match the key</label>
-          <span>Bring in:</span>
-          <label class="check"
-            ><input type="checkbox" class="bring" id="useMelody" value="melody" checked />Melody</label
-          >
-          <label class="check"
-            ><input type="checkbox" class="bring" id="useChords" value="chords" checked />Chords</label
-          >
-          <label class="check"><input type="checkbox" class="bring" id="useBass" value="bass" checked />Bass</label>
-          <label class="check"><input type="checkbox" class="bring" id="useDrums" value="drums" checked />Drums</label>
-        </div>
-        <fieldset>
-          <legend>What's in it?</legend>
-          <label class="pick"
-            ><input type="radio" name="kind" id="kFull" value="full" checked />Music<small
-              >Splits into melody, chords, bass and drums</small
+              >Finds its notes and combines the two</small
             ></label
           >
           <label class="pick"
-            ><input type="radio" name="kind" id="kHum" value="hum" />Humming or one instrument<small
-              >One clean line, one note at a time</small
+            ><input type="radio" name="where" id="wTrack" value="track" />Just add the sound<small
+              >On its own track, exactly as it is</small
             ></label
           >
         </fieldset>
-        <div class="row" id="dWrap">
-          <label
-            ><span>Drums</span>
-            <select id="wantDrums" style="width: 100%">
-              <option value="write">Write them out as beats</option>
-              <option value="keep">Keep the real drums from the song</option>
-              <option value="no">Leave them out</option>
-            </select></label
-          >
+        <div id="noteOpts">
+          <div id="adding" hidden>
+            <label
+              >Put it
+              <select id="place">
+                <option value="start">at the start, to play together</option>
+                <option value="end">after the song ends</option>
+                <option value="playhead">at the playhead</option>
+              </select></label
+            >
+            <label class="check"><input type="checkbox" id="matchKey" checked />Match the key</label>
+            <span>Bring in:</span>
+            <label class="check"
+              ><input type="checkbox" class="bring" id="useMelody" value="melody" checked />Melody</label
+            >
+            <label class="check"
+              ><input type="checkbox" class="bring" id="useChords" value="chords" checked />Chords</label
+            >
+            <label class="check"><input type="checkbox" class="bring" id="useBass" value="bass" checked />Bass</label>
+            <label class="check"
+              ><input type="checkbox" class="bring" id="useDrums" value="drums" checked />Drums</label
+            >
+          </div>
+          <fieldset>
+            <legend>What's in it?</legend>
+            <label class="pick"
+              ><input type="radio" name="kind" id="kFull" value="full" checked />Music<small
+                >Splits into melody, chords, bass and drums</small
+              ></label
+            >
+            <label class="pick"
+              ><input type="radio" name="kind" id="kHum" value="hum" />Humming or one instrument<small
+                >One clean line, one note at a time</small
+              ></label
+            >
+          </fieldset>
+          <div class="row" id="dWrap">
+            <label
+              ><span>Drums</span>
+              <select id="wantDrums" style="width: 100%">
+                <option value="write">Write them out as beats</option>
+                <option value="keep">Keep the real drums from the song</option>
+                <option value="no">Leave them out</option>
+              </select></label
+            >
+          </div>
+          <details id="fine">
+            <summary>More options</summary>
+            <div class="row"><label for="sens" style="font-weight: 600">How many notes to pick up</label></div>
+            <input type="range" id="sens" min="0" max="100" value="50" />
+            <div class="ends"><span>Only the clear ones</span><span>Every little one</span></div>
+            <div class="row">
+              <label>Use from <input type="text" id="from" inputmode="numeric" value="0:00" /></label
+              ><label>to <input type="text" id="to" inputmode="numeric" /></label>
+            </div>
+            <div class="row" id="lWrap">
+              <label><input type="checkbox" id="lineUp" checked /> Line everything up with the beat</label>
+            </div>
+          </details>
         </div>
-        <details id="fine">
-          <summary>More options</summary>
-          <div class="row"><label for="sens" style="font-weight: 600">How many notes to pick up</label></div>
-          <input type="range" id="sens" min="0" max="100" value="50" />
-          <div class="ends"><span>Only the clear ones</span><span>Every little one</span></div>
-          <div class="row">
-            <label>Use from <input type="text" id="from" inputmode="numeric" value="0:00" /></label
-            ><label>to <input type="text" id="to" inputmode="numeric" /></label>
-          </div>
-          <div class="row" id="lWrap">
-            <label><input type="checkbox" id="lineUp" checked /> Line everything up with the beat</label>
-          </div>
-        </details>
       </div>
       <div id="work" hidden>
         <div id="prog"><div></div></div>
@@ -300,7 +309,37 @@
         <button id="impNo">Cancel</button><button class="main" id="impGo" disabled>Find the notes</button>
       </div>
     </dialog>
-    <dialog id="humD" aria-labelledby="humT">
+    <input type="file" id="soundFile" accept="audio/*,video/*,.mp3,.wav,.ogg,.m4a,.flac" multiple hidden />
+    <dialog id="voice" class="recorder" aria-labelledby="voiceT">
+      <h2 id="voiceT">Record mic</h2>
+      <div id="vSetup">
+        <p>Sing, rap or play something. The sound itself goes on a new track.</p>
+        <label class="stack"
+          >While you record
+          <select id="vTiming">
+            <option value="song">Play my song (wear headphones)</option>
+            <option value="clicks">Play clicks (wear headphones)</option>
+            <option value="flash">Flash the beat, no sound</option>
+            <option value="free">Nothing, start right away</option>
+          </select></label
+        >
+        <p id="vWhere"></p>
+        <p>Without headphones, the microphone also records your song.</p>
+      </div>
+      <div id="vLive">
+        <div id="vBeats" class="beats" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+        <div id="vLevel" class="level" aria-hidden="true"><i></i></div>
+        <p id="vSay" class="say" role="status"></p>
+      </div>
+      <p id="vErr" class="error" role="alert" hidden></p>
+      <div class="row foot">
+        <button id="vNo">Close</button>
+        <button id="vHear" hidden>Hear it</button>
+        <button class="main" id="vRec">Record</button>
+        <button class="main" id="vAdd" hidden>Add to song</button>
+      </div>
+    </dialog>
+    <dialog id="humD" class="recorder" aria-labelledby="humT">
       <h2 id="humT">Hum or beatbox</h2>
       <div id="hSetup">
         <fieldset class="three">
@@ -328,9 +367,9 @@
         <p id="hWhere"></p>
       </div>
       <div id="hLive">
-        <div id="hBeats" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
-        <div id="hLevel" aria-hidden="true"><i></i></div>
-        <p id="hSay" role="status"></p>
+        <div id="hBeats" class="beats" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+        <div id="hLevel" class="level" aria-hidden="true"><i></i></div>
+        <p id="hSay" class="say" role="status"></p>
       </div>
       <p id="hErr" class="error" role="alert" hidden></p>
       <div id="hResult" hidden>

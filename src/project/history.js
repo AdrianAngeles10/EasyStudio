@@ -1,4 +1,5 @@
 import { emit } from '../events.js';
+import { keepSpeeds } from './sounds.js';
 import { state } from './state.js';
 
 const MAX_STEPS = 80;
@@ -8,6 +9,7 @@ export const history = { past: [], future: [], current: '' };
 
 /* call after every finished edit */
 export function commit() {
+  keepSpeeds(state.project);
   const snapshot = JSON.stringify(state.project);
   if (snapshot === history.current) return;
   history.past.push(history.current);

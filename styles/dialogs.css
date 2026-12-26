@@ -118,6 +118,7 @@ legend {
 }
 #err,
 #hErr,
+#vErr,
 #shErr {
   color: var(--bad);
   margin: 12px 0 0;
@@ -272,48 +273,48 @@ fieldset.three {
   grid-template-columns: repeat(3, 1fr);
   margin-top: 0;
 }
-#humD p:not(.error) {
+.recorder p:not(.error) {
   color: var(--soft);
   margin: 12px 0;
 }
-#humD .stack {
+.recorder .stack {
   display: grid;
   gap: 6px;
   margin-top: 14px;
 }
-#humD .check {
+.recorder .check {
   display: flex;
   margin-top: 14px;
 }
-#hBeats {
+.beats {
   display: flex;
   justify-content: center;
   gap: 4px;
   margin: 18px 0 14px;
 }
-#hBeats i {
+.beats i {
   width: 44px;
   height: 14px;
   background: var(--lift);
 }
-#hBeats i.on {
+.beats i.on {
   background: var(--loop);
 }
-#humD.live #hBeats i.on {
+.recorder.live .beats i.on {
   background: var(--bad);
 }
-#hLevel {
+.level {
   height: 6px;
   background: var(--well);
   overflow: hidden;
 }
-#hLevel i {
+.level i {
   display: block;
   height: 100%;
   width: 0;
   background: var(--good);
 }
-#hSay {
+.say {
   text-align: center;
   min-height: 1.4em;
 }

@@ -20,6 +20,8 @@ Everything happens on your own computer. Your songs are never uploaded, there is
 - **Chords:** see which chords go well next, or choose from 40 kinds of chord on any note and 26 ready-made progressions.
 - **Beats, bass lines and melodies:** add one with a click, or several, each on its own track. Bass lines and melodies follow
   your chords.
+- **Record your mic:** sing, rap or play along with your song. The sound itself goes on its own track.
+- **Add an MP3 or other sound file:** it plays just as it is, on its own track. Drag to move it or cut its ends.
 - **Hum or beatbox:** record yourself and it becomes a melody, a bass line or drums, on the beat and in key.
 - **Tap grid for drums:** 16 big squares per drum. Tap or slide to add hits, in one bar or every bar at once.
 - **Stay in key:** keeps the notes you draw from sounding wrong.

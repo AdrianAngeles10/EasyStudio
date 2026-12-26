@@ -759,3 +759,9 @@ svg.line {
 .idea-row.plain {
   grid-template-columns: minmax(0, 1fr) auto;
 }
+
+/* long answers need to be readable */
+#fx label:has(#speedy),
+#fx label:has(#part) {
+  min-width: 150px;
+}

@@ -1,7 +1,7 @@
 import { playClip } from '../audio/recording-clip.js';
 import { playDrum, playNote } from '../audio/synth.js';
 import { emit } from '../events.js';
-import { currentTrack, playRange, secondsPerBeat, state } from '../project/state.js';
+import { currentTrack, playRange, secondsPerBeat, sourceOf, state } from '../project/state.js';
 import { wakeAudio } from './audio-engine.js';
 import { player } from './player-state.js';
 import { prepareRecordings, recordingBuffer } from './recording.js';
@@ -31,13 +31,16 @@ export function scheduleClips(ctx, mx, from, to, at, push) {
       const a = Math.max(from, c.s),
         b = Math.min(to, c.s + c.l);
       if (b <= a || c.m) continue;
+      const nudge = (sourceOf(t).nudge ?? 0) / 1000;
+      const place = (c.o + a - c.s) * secondsPerBeat() - nudge;
+      const wait = Math.max(0, -place); // nudged so late that it hasn't begun yet
       const s = playClip(
         ctx,
         mx.chain(t.id),
         buf,
-        (c.o + a - c.s) * secondsPerBeat(),
-        at + (a - from) * secondsPerBeat(),
-        (b - a) * secondsPerBeat(),
+        place + wait,
+        at + (a - from) * secondsPerBeat() + wait,
+        (b - a) * secondsPerBeat() - wait,
         c.g,
       );
       if (s) push(s, at + (b - from) * secondsPerBeat() + 0.1);

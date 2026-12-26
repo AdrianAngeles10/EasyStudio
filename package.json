@@ -6,7 +6,7 @@
   "type": "module",
   "scripts": {
     "start": "node serve.js",
-    "test": "node --test test/analysis.test.js test/arrange.test.js test/audio.test.js test/combine.test.js test/humming.test.js test/melody-lines.test.js test/music.test.js test/project.test.js test/sheet.test.js"
+    "test": "node --test test/analysis.test.js test/arrange.test.js test/audio.test.js test/combine.test.js test/humming.test.js test/melody-lines.test.js test/music.test.js test/project.test.js test/sheet.test.js test/sounds.test.js"
   },
   "engines": {
     "node": ">=18"

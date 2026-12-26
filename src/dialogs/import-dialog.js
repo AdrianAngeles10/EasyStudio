@@ -1,6 +1,5 @@
 import { Cancelled, analyseSound } from '../analysis/analyse-sound.js';
 import { trimBuffer } from '../audio/buffers.js';
-import { encodeWav } from '../audio/wav.js';
 import { $, listen, showStatus } from '../dom.js';
 import { renderPanels } from '../editor/panels.js';
 import { scrollToNotes } from '../editor/view.js';
@@ -11,17 +10,16 @@ import { matchTempo, pause } from '../playback/player.js';
 import { measurePeaks } from '../playback/recording.js';
 import { buildProject } from '../project/build-project.js';
 import { addSong, replaceSong } from '../project/combine.js';
-import { commit } from '../project/history.js';
+import { commit, history } from '../project/history.js';
+import { createBlankSong } from '../project/ideas.js';
+import { newSourceId } from '../project/sounds.js';
 import { state } from '../project/state.js';
-import { recordingKey, writeRecord } from '../project/storage.js';
 import { formatTime, parseTime } from '../util.js';
 import { isSheet } from './sheet-dialog.js';
 import { showProject } from './show-project.js';
+import { placeSound, saveRecording } from './sound-file.js';
 
 const LONGEST = 300; // seconds picked by default
-
-/* recordings are shared between songs and their versions, so their ids are never used twice */
-const newSourceId = () => Date.now() * 1000 + Math.floor(Math.random() * 1000);
 
 let pending = null; // { buf, name, again }: the file waiting to be opened
 let busy = false;
@@ -73,15 +71,18 @@ function openImport({ again, add } = {}) {
   if (!$('imp').open) $('imp').showModal();
 }
 
+const isTrackOnly = () => !pending?.again && $('wTrack').checked;
 const isAdding = () => !pending?.again && $('wAdd').checked;
 
 /* only the questions that matter for the chosen answers */
 function showOptions() {
   const hum = $('kHum').checked;
+  const asIs = isTrackOnly();
+  $('noteOpts').hidden = asIs;
   $('adding').hidden = !isAdding();
   $('dWrap').hidden = hum || (isAdding() && !$('useDrums').checked);
   $('lWrap').hidden = hum;
-  $('impGo').textContent = isAdding() ? 'Add this song' : 'Find the notes';
+  $('impGo').textContent = asIs ? 'Add as a track' : isAdding() ? 'Add this song' : 'Find the notes';
 }
 
 async function readFile(file) {
@@ -122,11 +123,6 @@ function chosenRange() {
   const from = parseTime($('from').value);
   const to = Math.min(parseTime($('to').value), pending.buf.duration);
   return to - from >= 0.5 && from >= 0 ? [from, to] : null;
-}
-
-function saveRecording(id, { buf, name }) {
-  const channels = Array.from({ length: Math.min(2, buf.numberOfChannels) }, (_, c) => buf.getChannelData(c));
-  writeRecord(recordingKey(id), { name, wav: encodeWav(channels, buf.sampleRate) });
 }
 
 function reportResult(tracks, bpm) {
@@ -201,8 +197,20 @@ async function findNotes([from, to]) {
   $('imp').close();
 }
 
+/* the whole file, without looking for notes */
+function addAsTrack() {
+  const { buf, name } = pending;
+  $('imp').close();
+  /* nobody opening their own file wants it mixed with the demo tune */
+  if (state.project.demo && !history.past.length) showProject(createBlankSong());
+  showStatus(`${name} added as a track. Drag the sound to move it, or drag an end to cut it.`);
+  const { bpb } = state.project;
+  return placeSound(buf, { name, kind: 'file', at: Math.floor(player.position / bpb + 1e-6) * bpb });
+}
+
 async function startImport() {
   if (!pending || busy) return;
+  if (isTrackOnly()) return addAsTrack();
   const range = chosenRange();
   if (!range) return showError('Check the times: "to" has to be later than "from", written like 1:30.');
   busy = true;
@@ -266,6 +274,6 @@ export function initImportDialog() {
     },
     'change',
   );
-  for (const id of ['kFull', 'kHum', 'wNew', 'wAdd', 'useDrums']) listen(id, showOptions, 'change');
+  for (const id of ['kFull', 'kHum', 'wNew', 'wAdd', 'wTrack', 'useDrums']) listen(id, showOptions, 'change');
   initFileDrop();
 }

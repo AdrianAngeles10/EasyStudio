@@ -14,18 +14,17 @@ import { keyName } from '../music/theory.js';
 import { wakeAudio } from '../playback/audio-engine.js';
 import { player } from '../playback/player-state.js';
 import { matchTempo, pause, play, previewNotes, stopPreview } from '../playback/player.js';
+import { microphoneProblem, showTake, startTake, whereToRecord } from '../playback/record-take.js';
 import { commit } from '../project/history.js';
 import { fitHummed, keyOfTune } from '../project/hummed.js';
 import { addPlayed, songKey, soundForPlaying, trackForPlaying } from '../project/ideas.js';
-import { secondsPerBeat, state } from '../project/state.js';
+import { state } from '../project/state.js';
 
 const FULL_RATE = 44100;
-const COUNT_IN = 4; // beats
 const LONGEST = 60; // seconds
 const LONGEST_FILE = 180;
 const TOO_QUIET = 0.004;
-const LEAD = 0.3; // seconds kept from before the first beat, for people who start early
-const PLAY_DELAY = 0.06; // play() starts this much later than it is called
+const LEAD = 0.3; // seconds to hear from before the first note
 
 const TIPS = {
   melody: 'Hum "da da da" so that each note has a clear start. It doesn\'t matter how high or low you sing.',
@@ -36,19 +35,11 @@ const NAMES = { melody: 'melody', bass: 'bass line', drums: 'beat' };
 
 let kind = 'melody';
 let phase = 'ready'; // ready, asking, recording, working, done
-let mic = null;
-let session = null; // while recording: { context, zero, limit, timing, timers }
+let session = null; // while recording: what startTake() returned
 let take = null; // { buffer, heard, bpm, isFree }: the last recording and what was found in it
 
 const isBlank = () => !state.project.tracks.some((t) => t.notes.length || t.clips.length);
 const hasTune = () => state.project.tracks.some((t) => t.type === 'synth' && t.notes.length);
-
-/* the loop if there is one, else the bar with the playhead */
-function whereToRecord() {
-  const { loop, bpb } = state.project;
-  if (loop.on && loop.b > loop.a) return { from: loop.a, beats: loop.b - loop.a };
-  return { from: Math.floor(player.position / bpb + 1e-6) * bpb, beats: Infinity };
-}
 
 /* ---- the window ---- */
 
@@ -100,30 +91,13 @@ function open(wanted) {
 
 /* ---- recording ---- */
 
-function click(context, at, isFirst) {
-  const tone = context.createOscillator();
-  const volume = context.createGain();
-  tone.frequency.value = isFirst ? 1760 : 1320;
-  volume.gain.setValueAtTime(0.25, at);
-  volume.gain.exponentialRampToValueAtTime(0.001, at + 0.05);
-  tone.connect(volume).connect(context.destination);
-  tone.start(at);
-  tone.stop(at + 0.06);
-  return tone;
-}
-
-const REFUSED = {
-  NotAllowedError:
-    'The microphone is blocked. If you just allowed it, press Record again. If not, allow it in your browser, or record yourself with another app and use that recording.',
-  NotFoundError: 'No microphone was found. Plug one in, or use a recording from another device.',
-};
-
 async function record() {
   stopPreview();
   showError();
   const timing = $('hTiming').value;
   show('asking', 'Allow the microphone if your browser asks.');
   const context = wakeAudio();
+  let mic;
   try {
     await context.resume();
     const opened = await openMicrophone(context);
@@ -132,31 +106,10 @@ async function record() {
   } catch (error) {
     console.warn(error);
     show('ready');
-    return showError(
-      REFUSED[error.name] ?? "The microphone couldn't be started. Close other apps that use it and try again.",
-    );
+    return showError(microphoneProblem(error));
   }
-  const { from, beats } = whereToRecord();
-  const beat = secondsPerBeat();
-  const isFree = timing === 'free';
-  const zero = context.currentTime + (isFree ? 0 : 0.3 + COUNT_IN * beat);
-  session = { context, timing, zero, from, limit: Math.min(LONGEST, beats * beat), timers: [] };
-  const clicks = [];
-  if (!isFree) for (let i = 0; i < COUNT_IN; i++) clicks.push(click(context, zero - (COUNT_IN - i) * beat, i === 0));
-  if (timing === 'clicks')
-    for (let i = 0; i * beat < session.limit; i++)
-      clicks.push(click(context, zero + i * beat, i % state.project.bpb === 0));
-  session.clicks = clicks;
-  if (timing === 'song') {
-    const mine = session;
-    const wait = (zero - context.currentTime - PLAY_DELAY) * 1000;
-    mine.timers.push(
-      setTimeout(() => {
-        play(from);
-        mine.zero = player.startTime; // when it really began
-      }, wait),
-    );
-  }
+  take = null;
+  session = Object.assign(startTake(context, mic, { timing, longest: LONGEST }), { isFree: timing === 'free' });
   show('recording');
   showBeat();
 }
@@ -164,50 +117,21 @@ async function record() {
 /* runs for every frame while recording */
 function showBeat() {
   if (phase !== 'recording') return;
-  const { context, zero, limit, timing } = session;
-  const time = context.currentTime - zero;
-  if (time > limit + 0.15) return finish();
-  const beat = Math.floor(time / secondsPerBeat());
-  const lit = timing === 'free' ? -1 : ((beat % 4) + 4) % 4;
-  /* the light goes out halfway, so that every beat is a flash */
-  const isFlash = time / secondsPerBeat() - beat < 0.5;
-  [...$('hBeats').children].forEach((dot, i) => dot.classList.toggle('on', i === lit && isFlash));
-  $('hBeats').hidden = timing === 'free';
-  $('humD').classList.toggle('live', time >= 0);
-  $('hLevel').firstChild.style.width = Math.min(100, Math.sqrt(mic.level()) * 160) + '%';
-  const message = time < 0 ? `Get ready… ${-beat}` : `Recording ${Math.floor(time)} s. Press Stop when you are done.`;
+  if (session.time() > session.limit + 0.15) return finish();
+  $('humD').classList.toggle('live', session.time() >= 0);
+  const message = showTake(session, { beats: $('hBeats'), level: $('hLevel'), isFree: session.isFree });
   if ($('hSay').textContent !== message) $('hSay').textContent = message;
   requestAnimationFrame(showBeat);
 }
 
-/* lets go of the microphone and returns what it heard */
-function stopRecording() {
-  for (const timer of session?.timers ?? []) clearTimeout(timer);
-  for (const tone of session?.clicks ?? []) tone.stop();
-  const recorded = mic?.stop();
-  mic = null;
-  if (player.playing) pause();
-  return recorded;
-}
-
 async function finish() {
-  const { context, timing, zero, limit } = session;
-  const { samples, rate, start } = stopRecording();
-  if (context.currentTime - zero < 0.3 || start === null) {
-    session = null;
+  const heard = session.finish();
+  session = null;
+  if (!heard) {
     show('ready');
     return showError('That was too short. Wait for the count of four, then start.');
   }
-  /* sound takes a moment to reach the ears, so people following it are late by that much */
-  const isFollowing = timing === 'clicks' || timing === 'song';
-  const late = isFollowing ? (context.outputLatency || 0) + (context.baseLatency || 0) : 0;
-  const isFree = timing === 'free';
-  const begin = isFree ? 0 : Math.max(0, zero + late - LEAD - start);
-  const end = Math.min(samples.length, Math.ceil((zero + late + limit - start + 0.1) * rate));
-  const part = samples.slice(Math.floor(begin * rate), end);
-  const buffer = new AudioBuffer({ length: Math.max(1, part.length), sampleRate: rate });
-  buffer.copyToChannel(part, 0);
-  await understand(buffer, isFree ? null : zero + late - start - begin);
+  await understand(heard.buffer, heard.zero);
 }
 
 async function openFile(file) {
@@ -354,7 +278,7 @@ function addToSong() {
 
 function close() {
   if (phase === 'recording') {
-    stopRecording();
+    session.cancel();
     session = null;
     showSetup();
     return show('ready');
@@ -387,8 +311,9 @@ export function initHumDialog() {
   listen(
     'humD',
     () => {
-      if (mic) stopRecording();
+      session?.cancel();
       session = null;
+      phase = 'ready';
       stopPreview();
     },
     'close',

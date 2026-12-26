@@ -8,6 +8,7 @@ import { player } from '../playback/player-state.js';
 import { matchTempo, previewNote, restartIfPlaying } from '../playback/player.js';
 import { moveSong, removeSong } from '../project/combine.js';
 import { commit } from '../project/history.js';
+import { dropUnusedSounds, songSources } from '../project/sounds.js';
 import { createTrack, currentTrack, nextColor, selectedItems, sourceOf, state } from '../project/state.js';
 import { NOTE_NAMES, escapeHtml } from '../util.js';
 import { updateCleanPreview } from './clean-filter.js';
@@ -62,10 +63,11 @@ const ICONS = {
 };
 const icon = (name) => `<svg class="line" viewBox="0 0 18 18" aria-hidden="true">${ICONS[name]}</svg>`;
 
+const SOUND_KINDS = { file: 'Sound file', voice: 'Your mic' };
 const RECORDING_PARTS = { drums: 'Real drums', music: 'Without drums' };
 
 function soundName(track) {
-  if (track.type === 'audio') return RECORDING_PARTS[track.part] ?? 'Recording';
+  if (track.type === 'audio') return RECORDING_PARTS[track.part] ?? SOUND_KINDS[sourceOf(track)?.kind] ?? 'Recording';
   return (track.type === 'drums' ? DRUM_KITS : INSTRUMENTS)[track.inst]?.name ?? '';
 }
 
@@ -88,7 +90,8 @@ function songHeading(source) {
 }
 
 function renderTracks() {
-  const { tracks, sources } = state.project;
+  const { tracks } = state.project;
+  const sources = songSources();
   const ownTracks = tracks.filter((t) => !sources.some((source) => source.id === t.source));
   const rows = (list) => list.map(trackRow).join('');
   const grouped = sources.length > 1 || (sources.length === 1 && ownTracks.length > 0);
@@ -97,20 +100,33 @@ function renderTracks() {
       ? sources.map((s) => songHeading(s) + rows(tracks.filter((t) => t.source === s.id))).join('') +
         (ownTracks.length ? '<div class="song"><span>Added by you</span></div>' + rows(ownTracks) : '')
       : rows(tracks)) +
-    '<button id="hum">Hum or beatbox</button><button id="add">Add track</button><button id="addD">Add drums</button><button id="addSong">Add another song</button>';
+    `<button id="addSound" title="Plays the file just as it is, on its own track">Add MP3 or sound</button>
+    <button id="recordMic" title="Records your voice or instrument on its own track">Record mic</button>
+    <button id="hum" title="Turns your voice into notes or beats">Hum or beatbox</button>
+    <button id="add">Add track</button><button id="addD">Add drums</button>
+    <button id="addSong" title="Finds the notes in a song and adds them">Turn a song into notes</button>`;
 }
+
+const nudgeText = (ms) => (ms ? `${Math.abs(ms)} ms ${ms > 0 ? 'later' : 'earlier'}` : 'On time');
+
+/* what only a sound file or a voice has */
+const soundControls = ({ keepsSpeed, nudge }) =>
+  `<label title="For a recording that sounds a little early or late">Timing <span id="nudgeSay">${nudgeText(nudge)}</span><input type="range" id="nudge" min="-300" max="300" step="5" value="${nudge}"></label>
+  <label>If the BPM changes<select id="speedy"><option value="keep">Keep its own speed</option><option value="fit"${keepsSpeed ? '' : ' selected'}>Stretch to fit</option></select></label>`;
 
 let shownTrack = null;
 
 export function renderPanels() {
   renderTracks();
   const t = currentTrack(),
+    source = sourceOf(t),
     sl = (k, n, tip) =>
       `<label title="${tip}">${n}<input type="range" id="fx-${k}" data-k="${k}" min="0" max="1" step=".01" value="${t[k]}"></label>`;
   $('fx').innerHTML =
     `<label>Name<input type="text" id="tName" maxlength="40" value="${escapeHtml(t.name)}"></label>` +
     (t.type === 'audio'
-      ? `<label>Play<select id="part">${[
+      ? (source?.kind ? soundControls(source) : '') +
+        `<label>Play<select id="part">${[
           ['', 'Whole recording'],
           ['drums', 'Just the drums'],
           ['music', 'Without the drums'],
@@ -124,7 +140,9 @@ export function renderPanels() {
     sl('tone', 'Brightness', 'Lower is more muffled') +
     sl('echo', 'Echo', 'Repeats in time with the song') +
     sl('space', 'Room', 'Like playing in a big hall') +
-    (t.type === 'audio' ? '<button id="clipM">Mute clip</button><button id="again">Find notes again</button>' : '') +
+    (t.type === 'audio'
+      ? '<button id="clipM">Mute clip</button>' + (source?.kind ? '' : '<button id="again">Find notes again</button>')
+      : '') +
     '<button id="tDel">Remove track</button>';
   $('bpm').value = Math.round(state.project.bpm * 100) / 100;
   $('key').value = state.project.key ? state.project.key.root + (state.project.key.minor ? 'm' : '') : '';
@@ -142,7 +160,8 @@ export function renderPanels() {
 }
 
 /* says which song a track is from when that isn't obvious */
-const fromSong = (track) => (state.project.sources.length > 1 && track.source ? ` (${sourceOf(track).name})` : '');
+const fromSong = (track) =>
+  songSources().length > 1 && songSources().includes(sourceOf(track)) ? ` (${sourceOf(track).name})` : '';
 
 export function renderToolbar() {
   const t = currentTrack(),
@@ -194,6 +213,8 @@ export function initPanels() {
     ]).join('');
 
   $('list').addEventListener('click', (e) => {
+    if (e.target.id === 'addSound') return emit('add-sound');
+    if (e.target.id === 'recordMic') return emit('record-voice');
     if (e.target.id === 'addSong') return emit('open-song', { add: true });
     const song = e.target.closest('[data-song]');
     if (song) return onSongButton(+song.dataset.song, e.target.dataset);
@@ -228,6 +249,11 @@ export function initPanels() {
       if (player.context) player.mixer.set(state.project.tracks);
       requestDraw();
     }
+    if (e.target.id === 'nudge') {
+      sourceOf(t).nudge = +e.target.value;
+      $('nudgeSay').textContent = nudgeText(+e.target.value);
+      requestDraw();
+    }
     if (e.target.id === 'clipG') {
       selectedItems().forEach((c) => (c.g = +e.target.value));
       requestDraw();
@@ -247,8 +273,10 @@ export function initPanels() {
       matchTempo();
       return;
     }
+    if (e.target.id === 'speedy') sourceOf(currentTrack()).keepsSpeed = e.target.value === 'keep';
     commit();
-    if (e.target.id === 'clipG') restartIfPlaying();
+    if (['clipG', 'nudge'].includes(e.target.id)) restartIfPlaying();
+    if (e.target.id === 'speedy') matchTempo();
     if (['inst', 'tName'].includes(e.target.id)) {
       const id = e.target.id;
       renderPanels();
@@ -270,6 +298,7 @@ export function initPanels() {
       if (state.project.tracks.length < 2) return showStatus('Keep at least one track.');
       const n = currentTrack().name;
       state.project.tracks = state.project.tracks.filter((t) => t.id !== state.trackId);
+      dropUnusedSounds();
       state.trackId = state.project.tracks[0].id;
       state.selection.clear();
       commit();

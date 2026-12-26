@@ -56,6 +56,15 @@ Steps 1 to 4 are slow and their result is kept, so "Find notes again" with diffe
 added song into the project's key and tempo. The recordings are too big to save with the song, so they are kept apart in
 `state.recordings`, and `playback/recording.js` stretches them to fit.
 
+## Sound files and voices
+
+A sound that should stay a sound becomes a track with one clip and a source of its own (`project/sounds.js`). A source with a
+`kind` is such a sound; one without is a song that was turned into notes. `dialogs/sound-file.js` adds files and
+`dialogs/voice-dialog.js` records. A file keeps its own speed when the tempo changes: `commit()` then recounts how many
+beats it covers. A voice is stretched instead, so that it stays in time with the song.
+
+`playback/record-take.js` does the counting in, the clicks and the timing for both this window and the humming one.
+
 ## Humming and beatboxing
 
 `dialogs/hum-dialog.js` records with `audio/microphone.js`, which keeps plain samples and the exact time they start, so

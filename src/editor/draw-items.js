@@ -85,14 +85,16 @@ export function drawNotes(track, beat, playing) {
 
 function drawWaveform(track, clip, middle, height) {
   const { peaks } = state.recordings.get(track.source);
-  const peaksPerBeat = (PEAKS_PER_SECOND * 60) / sourceOf(track).bpm;
+  const source = sourceOf(track);
+  const peaksPerBeat = (PEAKS_PER_SECOND * 60) / source.bpm;
+  const late = ((source.nudge ?? 0) / 1000) * PEAKS_PER_SECOND;
   const from = Math.max(KEYS_WIDTH, beatToX(clip.s));
   const to = Math.min(view.width, beatToX(clip.s + clip.l));
   if (to <= from) return;
   ctx.globalAlpha = clip.m ? 0.25 : 1;
   ctx.beginPath();
   for (let x = from; x < to; x++) {
-    const start = (clip.o + xToBeat(x) - clip.s) * peaksPerBeat;
+    const start = (clip.o + xToBeat(x) - clip.s) * peaksPerBeat - late;
     const first = Math.floor(start);
     const last = Math.max(first + 1, Math.floor(start + peaksPerBeat / view.zoomX));
     let loudest = 0;
