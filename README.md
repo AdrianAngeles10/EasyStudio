@@ -1,5 +1,7 @@
 # ggeasy studios
 
+![Tests](https://github.com/AdrianAngeles10/EasyStudio/actions/workflows/tests.yml/badge.svg)
+
 A music maker that runs in your browser, for people who have never made music before. You don't need to know any music
 theory: tap a few buttons to get chords, drums, a bass line and a melody that already fit together, then change whatever
 you like. You can also open a song or video of your own and turn it into notes you can edit.
