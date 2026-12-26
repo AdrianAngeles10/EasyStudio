@@ -72,13 +72,6 @@ aside {
 .tr:has(.m[aria-pressed='true']) b {
   opacity: 0.45;
 }
-aside > button {
-  margin: 8px 10px 0;
-  text-align: left;
-}
-aside > button:last-child {
-  margin-bottom: 12px;
-}
 #stage {
   display: flex;
   flex-direction: column;
@@ -328,6 +321,7 @@ aside > button:last-child {
   color: var(--soft);
 }
 #clean {
+  border-top: 3px solid var(--help);
   display: flex;
   flex-wrap: wrap;
   align-items: center;
@@ -381,6 +375,7 @@ aside > button:last-child {
   color: var(--ink);
 }
 .side {
+  border-top: 3px solid var(--help);
   width: 336px;
   background: var(--panel);
   border-left: 1px solid var(--line);
@@ -671,8 +666,12 @@ aside > button:last-child {
   border-bottom: 1px solid var(--line);
 }
 @media (max-width: 1000px) {
+  /* the panels lie over the notes, but never over the buttons that open and close them */
+  main {
+    position: relative;
+  }
   .side {
-    position: fixed;
+    position: absolute;
     right: 0;
     bottom: 0;
     top: 0;
@@ -685,9 +684,6 @@ aside > button:last-child {
   .bar button,
   .bar select {
     padding: 0 9px;
-  }
-  .bar i {
-    margin: 0 4px;
   }
   #send {
     width: 92px;
@@ -716,11 +712,6 @@ aside > button:last-child {
     border-bottom: 0;
     border-right: 1px solid var(--line);
   }
-  aside > button,
-  aside > button:last-child {
-    align-self: center;
-    margin: 0 0 0 8px;
-  }
   .song {
     flex: 0 0 170px;
     padding-top: 4px;
@@ -730,7 +721,7 @@ aside > button:last-child {
     top: 30%;
     width: 100vw;
     border: 0;
-    border-top: 1px solid var(--edge);
+    border-top: 3px solid var(--help);
   }
   #fx,
   .bar,
@@ -750,6 +741,7 @@ aside > button:last-child {
   }
 }
 svg.line {
+  margin: 0;
   fill: none;
   stroke: currentColor;
   stroke-width: 1.6;

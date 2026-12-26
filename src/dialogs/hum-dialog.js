@@ -288,7 +288,6 @@ function close() {
 
 export function initHumDialog() {
   on('hum', open);
-  listen('list', (e) => e.target.id === 'hum' && open());
   listen(
     'hSetup',
     (e) => {

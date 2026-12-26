@@ -32,7 +32,7 @@
         <button id="bOpen">Open<span class="wide"> song or video</span></button>
       </div>
       <div class="transport">
-        <button id="bPlay" aria-label="Play" title="Play or pause (Space)">
+        <button id="bPlay" class="plays" aria-label="Play" title="Play or pause (Space)">
           <svg viewBox="0 0 18 18"><path id="pIcon" d="M4 2l12 7-12 7z" /></svg>
         </button>
         <button id="bStop" aria-label="Back to start" title="Back to start">
@@ -60,32 +60,54 @@
       </div>
     </header>
     <div class="bar" id="tools" role="toolbar" aria-label="Editing tools">
-      <button data-tool="draw" title="Click to add, drag to move, right-click to erase (1)">Draw</button>
-      <button data-tool="select" title="Drag a box around notes (2)">Select</button>
-      <button data-tool="erase" title="Click or drag over notes (3)">Erase</button>
-      <button id="bOut" aria-label="Zoom out" title="Zoom out">−</button>
-      <button id="bIn" aria-label="Zoom in" title="Zoom in">+</button>
-      <i></i>
-      <button class="idea" id="bIdeas" aria-expanded="false" aria-controls="ideas">
-        Add chords<span class="wide"> and ideas</span>
+      <button id="bAdd" class="adds" popovertarget="addMenu" aria-haspopup="menu">
+        <svg class="line" viewBox="0 0 18 18" aria-hidden="true"><path d="M9 3v12M3 9h12" /></svg>Add track<svg
+          class="line"
+          viewBox="0 0 18 18"
+          aria-hidden="true"
+        >
+          <path d="M5 7l4 4 4-4" />
+        </svg>
       </button>
-      <button
-        id="bCheck"
-        aria-expanded="false"
-        aria-controls="check"
-        title="Finds wrong notes, clashes and tracks that are too loud, and fixes them"
-      >
-        What sounds off?
-      </button>
-      <button
-        id="bClean"
-        aria-expanded="false"
-        aria-controls="clean"
-        title="Find and remove notes and beats that probably aren't in the song"
-      >
-        Clean
-      </button>
-      <i class="n"></i>
+      <div id="addMenu" popover role="menu" aria-label="What to add">
+        <button role="menuitem" id="add">Instrument<small>An empty track for notes</small></button>
+        <button role="menuitem" id="addD">Drums<small>An empty track for beats</small></button>
+        <button role="menuitem" id="addSound">MP3 or sound<small>Plays the file just as it is</small></button>
+        <button role="menuitem" id="recordMic">Record mic<small>Keeps your real voice</small></button>
+        <button role="menuitem" id="hum">Hum or beatbox<small>Turns your voice into notes</small></button>
+        <button role="menuitem" id="addSong">Song into notes<small>Finds the notes in a song</small></button>
+      </div>
+      <div class="group" role="group" aria-label="What the pointer does">
+        <button data-tool="draw" title="Click to add, drag to move, right-click to erase (1)">
+          <svg class="line" viewBox="0 0 18 18" aria-hidden="true">
+            <path d="M3 15l1-4 8-8 3 3-8 8zM10.500 4.500l3 3" /></svg
+          >Draw
+        </button>
+        <button data-tool="select" title="Drag a box around notes (2)">
+          <svg class="line" viewBox="0 0 18 18" aria-hidden="true">
+            <path d="M3 6V3h3M12 3h3v3M15 12v3h-3M6 15H3v-3M8 3h2M8 15h2M3 8v2M15 8v2" /></svg
+          >Select
+        </button>
+        <button data-tool="erase" title="Click or drag over notes (3)">
+          <svg class="line" viewBox="0 0 18 18" aria-hidden="true">
+            <path d="M7 15l-4-4 8-8 4 4-8 8zM6.500 7.500l4 4M7 15h8" /></svg
+          >Erase
+        </button>
+      </div>
+      <div class="group" role="group" aria-label="Zoom">
+        <button id="bOut" aria-label="Zoom out" title="Zoom out">−</button>
+        <button id="bIn" aria-label="Zoom in" title="Zoom in">+</button>
+      </div>
+      <div class="group" role="group" aria-label="Selected notes">
+        <button id="bDup" aria-label="Duplicate" title="Duplicate after itself (Ctrl D)">
+          <svg class="line" viewBox="0 0 18 18" aria-hidden="true"><path d="M7 7h8v8H7zM11 7V3H3v8h4" /></svg>
+        </button>
+        <button id="bDel" class="removes" aria-label="Delete" title="Delete selected (Delete)">
+          <svg class="line" viewBox="0 0 18 18" aria-hidden="true">
+            <path d="M3 5h12M7 5V3h4v2M5 5l1 10h6l1-10M8 8v4M10 8v4" />
+          </svg>
+        </button>
+      </div>
       <label class="num n"
         >Key
         <select id="key"></select
@@ -93,9 +115,6 @@
       <label class="check n" title="New and dragged notes always land on a note that fits the song">
         <input type="checkbox" id="stay" checked />Stay in key</label
       >
-      <i></i>
-      <button id="bDup" title="Duplicate after itself (Ctrl D)">Duplicate</button>
-      <button id="bDel" title="Delete selected (Delete)">Delete</button>
       <button id="bMore" aria-expanded="false" aria-controls="more">More</button>
       <span id="more" hidden>
         <label class="num"
@@ -121,6 +140,30 @@
           Twice the beat lines
         </button>
       </span>
+      <div class="group helpers" role="group" aria-label="Help with the song">
+        <button
+          id="bCheck"
+          aria-expanded="false"
+          aria-controls="check"
+          title="Finds wrong notes, clashes and tracks that are too loud, and fixes them"
+        >
+          <svg class="line" viewBox="0 0 18 18" aria-hidden="true"><path d="M2 9h3l2-5 4 10 2-5h3" /></svg>What sounds
+          off?
+        </button>
+        <button
+          id="bClean"
+          aria-expanded="false"
+          aria-controls="clean"
+          title="Find and remove notes and beats that probably aren't in the song"
+        >
+          <svg class="line" viewBox="0 0 18 18" aria-hidden="true"><path d="M2 4h14l-5 6v5l-4-2v-3z" /></svg>Clean
+        </button>
+        <button id="bIdeas" aria-expanded="false" aria-controls="ideas">
+          <svg class="line" viewBox="0 0 18 18" aria-hidden="true">
+            <path d="M7 13V4l8-1.500v9M7 13a2 2 0 1 1-2-2 2 2 0 0 1 2 2zM15 11.500a2 2 0 1 1-2-2 2 2 0 0 1 2 2z" /></svg
+          >Add chords<span> and ideas</span>
+        </button>
+      </div>
     </div>
     <main>
       <aside id="list" aria-label="Tracks"></aside>

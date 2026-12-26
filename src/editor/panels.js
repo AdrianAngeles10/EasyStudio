@@ -1,7 +1,7 @@
 import { DRUM_KITS } from '../audio/drum-kits.js';
 import { INSTRUMENTS, INSTRUMENT_GROUPS } from '../audio/instruments.js';
 import { playDrum } from '../audio/synth.js';
-import { $, showStatus } from '../dom.js';
+import { $, listen, showStatus } from '../dom.js';
 import { emit } from '../events.js';
 import { wakeAudio } from '../playback/audio-engine.js';
 import { player } from '../playback/player-state.js';
@@ -95,16 +95,10 @@ function renderTracks() {
   const ownTracks = tracks.filter((t) => !sources.some((source) => source.id === t.source));
   const rows = (list) => list.map(trackRow).join('');
   const grouped = sources.length > 1 || (sources.length === 1 && ownTracks.length > 0);
-  $('list').innerHTML =
-    (grouped
-      ? sources.map((s) => songHeading(s) + rows(tracks.filter((t) => t.source === s.id))).join('') +
-        (ownTracks.length ? '<div class="song"><span>Added by you</span></div>' + rows(ownTracks) : '')
-      : rows(tracks)) +
-    `<button id="addSound" title="Plays the file just as it is, on its own track">Add MP3 or sound</button>
-    <button id="recordMic" title="Records your voice or instrument on its own track">Record mic</button>
-    <button id="hum" title="Turns your voice into notes or beats">Hum or beatbox</button>
-    <button id="add">Add track</button><button id="addD">Add drums</button>
-    <button id="addSong" title="Finds the notes in a song and adds them">Turn a song into notes</button>`;
+  $('list').innerHTML = grouped
+    ? sources.map((s) => songHeading(s) + rows(tracks.filter((t) => t.source === s.id))).join('') +
+      (ownTracks.length ? '<div class="song"><span>Added by you</span></div>' + rows(ownTracks) : '')
+    : rows(tracks);
 }
 
 const nudgeText = (ms) => (ms ? `${Math.abs(ms)} ms ${ms > 0 ? 'later' : 'earlier'}` : 'On time');
@@ -143,7 +137,7 @@ export function renderPanels() {
     (t.type === 'audio'
       ? '<button id="clipM">Mute clip</button>' + (source?.kind ? '' : '<button id="again">Find notes again</button>')
       : '') +
-    '<button id="tDel">Remove track</button>';
+    '<button id="tDel" class="removes">Remove track</button>';
   $('bpm').value = Math.round(state.project.bpm * 100) / 100;
   $('key').value = state.project.key ? state.project.key.root + (state.project.key.minor ? 'm' : '') : '';
   $('bLoop').setAttribute('aria-pressed', state.project.loop.on);
@@ -204,7 +198,56 @@ function onSongButton(id, { move, remove }) {
   restartIfPlaying();
 }
 
+function addEmptyTrack(type) {
+  const isDrums = type === 'drums';
+  const track = createTrack(isDrums ? 'Drums' : 'New track', type, isDrums ? 'punch' : 'piano', nextColor());
+  state.project.tracks.push(track);
+  state.trackId = track.id;
+  state.selection.clear();
+  commit();
+  renderPanels();
+  scrollToNotes();
+}
+
+/* "Add track": a menu right under its button */
+function initAddMenu() {
+  const menu = $('addMenu');
+  menu.addEventListener('beforetoggle', (e) => {
+    if (e.newState !== 'open') return;
+    const { left, bottom } = $('bAdd').getBoundingClientRect();
+    menu.style.left = Math.max(8, left) + 'px';
+    menu.style.top = bottom + 6 + 'px';
+  });
+  menu.addEventListener('toggle', (e) => {
+    const isOpen = e.newState === 'open';
+    $('bAdd').setAttribute('aria-expanded', isOpen);
+    if (isOpen) menu.firstElementChild.focus();
+  });
+  /* closes first, so that a window opened by the choice gets the keyboard */
+  menu.addEventListener('click', (e) => e.target.closest('button') && menu.hidePopover(), true);
+  menu.addEventListener('keydown', (e) => {
+    e.stopPropagation(); // the shortcuts of the editor have to wait
+    if (e.key === 'Escape') {
+      menu.hidePopover();
+      $('bAdd').focus();
+    }
+    const step = { ArrowDown: 1, ArrowUp: -1 }[e.key];
+    if (!step) return;
+    e.preventDefault();
+    const items = [...menu.children];
+    const at = items.indexOf(document.activeElement);
+    items[(at + step + items.length) % items.length].focus();
+  });
+  listen('add', () => addEmptyTrack('synth'));
+  listen('addD', () => addEmptyTrack('drums'));
+  listen('addSound', () => emit('add-sound'));
+  listen('recordMic', () => emit('record-voice'));
+  listen('hum', () => emit('hum'));
+  listen('addSong', () => emit('open-song', { add: true }));
+}
+
 export function initPanels() {
+  initAddMenu();
   $('key').innerHTML =
     '<option value="">Any</option>' +
     NOTE_NAMES.flatMap((k, i) => [
@@ -213,22 +256,8 @@ export function initPanels() {
     ]).join('');
 
   $('list').addEventListener('click', (e) => {
-    if (e.target.id === 'addSound') return emit('add-sound');
-    if (e.target.id === 'recordMic') return emit('record-voice');
-    if (e.target.id === 'addSong') return emit('open-song', { add: true });
     const song = e.target.closest('[data-song]');
     if (song) return onSongButton(+song.dataset.song, e.target.dataset);
-    if (e.target.id === 'add' || e.target.id === 'addD') {
-      const d = e.target.id === 'addD',
-        t = createTrack(d ? 'Drums' : 'New track', d ? 'drums' : 'synth', d ? 'punch' : 'piano', nextColor());
-      state.project.tracks.push(t);
-      state.trackId = t.id;
-      state.selection.clear();
-      commit();
-      renderPanels();
-      scrollToNotes();
-      return;
-    }
     const r = e.target.closest('.tr');
     if (!r) return;
     const t = state.project.tracks.find((x) => x.id === +r.dataset.t),

@@ -91,24 +91,23 @@ h1 svg {
 header #bExport {
   padding: 0 16px;
   font-weight: 600;
+  background: var(--ink);
+  border-color: var(--ink);
+  color: var(--on-ink);
+}
+header #bExport:hover {
+  background: #fff;
 }
 .bar {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   gap: 6px;
-  padding: 7px 10px 8px;
+  padding: 5px 10px 6px;
   overflow-x: auto;
   background: var(--panel);
   border-bottom: 1px solid var(--line);
   scrollbar-width: thin;
-}
-.bar i {
-  width: 1px;
-  height: 20px;
-  background: var(--line);
-  flex: none;
-  margin: 0 4px;
 }
 .bar .num,
 .bar .check {
@@ -125,6 +124,86 @@ header #bExport {
   width: 16px;
   height: 16px;
   margin: 0;
+}
+/* buttons of one kind share a box */
+.group {
+  display: flex;
+  flex: none;
+  gap: 3px;
+  padding: 3px;
+  border-radius: 6px;
+  background: var(--well);
+}
+.group button {
+  height: 32px;
+}
+.bar button:has(svg) {
+  display: flex;
+  align-items: center;
+}
+.bar button svg {
+  margin-right: 7px;
+}
+/* a picture without words */
+#bDup svg,
+#bDel svg {
+  margin: 0;
+}
+#bIdeas span {
+  white-space: pre;
+}
+#bAdd svg:last-child {
+  margin: 1px -4px 0 4px;
+}
+/* at the end, right above the panels they open */
+.helpers {
+  margin-left: auto;
+}
+@media (max-width: 1390px) {
+  #bIdeas span {
+    display: none;
+  }
+  .bar > button,
+  .group button {
+    padding: 0 9px;
+  }
+}
+#addMenu {
+  position: fixed;
+  inset: auto;
+  margin: 0;
+  width: 236px;
+  max-height: 80vh;
+  overflow-y: auto;
+  padding: 8px;
+  border: 1px solid var(--edge);
+  border-top: 3px solid var(--add);
+  background: var(--panel);
+  color: var(--ink);
+  box-shadow: 0 10px 30px #000a;
+}
+#addMenu:popover-open {
+  display: grid;
+  gap: 7px;
+}
+@media (max-width: 1260px) {
+  .helpers svg {
+    display: none;
+  }
+}
+#addMenu button:hover {
+  border-color: var(--add);
+}
+#addMenu button {
+  height: auto;
+  padding: 7px 12px;
+  text-align: left;
+  font-weight: 600;
+}
+#addMenu small {
+  display: block;
+  font-size: 13px;
+  font-weight: 400;
 }
 #more {
   display: contents;

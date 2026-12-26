@@ -30,7 +30,7 @@ function render() {
   const hasNotes = state.project.tracks.some((t) => t.notes.length);
   $('checkBody').innerHTML = problems.length
     ? `<p>These are suggestions. If you like how it sounds, leave it.</p>${cards.join('')}
-       ${problems.length > 1 ? '<button class="idea" id="fixAll">Fix all of them</button>' : ''}`
+       ${problems.length > 1 ? '<button class="helps" id="fixAll">Fix all of them</button>' : ''}`
     : hasNotes
       ? `<h3>Nothing sounds off</h3><p>I checked for wrong notes, clashes, tracks that are too loud or too quiet, bad timing,
          muddy low notes and tunes that are too busy.</p>`

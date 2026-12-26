@@ -1,7 +1,8 @@
 /* One rule for buttons: anything you can press is a raised key (lighter, outlined, with a lower edge). Anything flat is
    just information. A key that is switched on turns white.
-   The app itself has no color: gray surfaces split by thin lines. Color belongs to the music (tracks, notes, sections,
-   the loop), so that is what the eye goes to. */
+   Buttons that do the same kind of thing stand in one box, and a few kinds have a color of their own:
+     green plays, blue adds something, teal helps with the song, yellow loops, red removes, white finishes (export).
+   Everything else is gray. The color never says it alone: place, icon and words say it too. */
 :root {
   color-scheme: dark;
   --well: #101010;
@@ -20,6 +21,9 @@
   --loop: #e3b341;
   --bad: #e5847a;
   --good: #7fb98a;
+  --play: #8fce72;
+  --add: #7fb0ea;
+  --help: #62c4b7;
 }
 * {
   box-sizing: border-box;
@@ -115,13 +119,37 @@ button[aria-pressed='true']:hover {
 .idea:hover {
   background: #fff;
 }
-.idea[aria-pressed='false'] {
-  background: var(--key);
-  border-color: var(--key-edge);
-  color: var(--ink);
+/* the kinds of buttons that have a color */
+.plays {
+  --tone: var(--play);
 }
-.idea[aria-pressed='false']:hover {
-  background: var(--key-over);
+.adds {
+  --tone: var(--add);
+}
+.helps,
+.helpers button {
+  --tone: var(--help);
+}
+.removes {
+  --tone: var(--bad);
+}
+:is(.plays, .adds, .helps, .removes, .helpers button) {
+  background: color-mix(in srgb, var(--tone) 20%, #2b2b2b);
+  border-color: color-mix(in srgb, var(--tone) 60%, #2b2b2b);
+}
+:is(.plays, .adds, .helps, .removes, .helpers button):hover {
+  background: color-mix(in srgb, var(--tone) 34%, #2b2b2b);
+}
+:is(.plays, .adds, .helps, .removes, .helpers button) svg {
+  color: var(--tone);
+}
+.helpers button[aria-pressed='true'],
+.helpers button[aria-pressed='true']:hover {
+  background: var(--tone);
+  border-color: var(--tone);
+}
+.helpers button[aria-pressed='true'] svg {
+  color: inherit;
 }
 :focus-visible {
   outline: 2px solid var(--ink);

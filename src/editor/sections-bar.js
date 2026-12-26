@@ -40,7 +40,7 @@ const chosenSection = () => sectionList().find((s) => s.id === chosen);
 function emptyRow() {
   const { loop } = state.project;
   const fromLoop = loop.on && loop.b > loop.a;
-  const full = `<button class="idea" data-do="full">${fromLoop ? 'Make a full song from the loop' : 'Make this a full song'}</button>`;
+  const full = `<button class="helps" data-do="full">${fromLoop ? 'Make a full song from the loop' : 'Make this a full song'}</button>`;
   if (isLong() && !fromLoop)
     return `<button data-do="split">Split into sections</button><span>Then drag them around. To build a new song from one part, loop it first.</span>`;
   return `${full}<span>Adds an intro, verses, choruses and an ending.</span>`;
