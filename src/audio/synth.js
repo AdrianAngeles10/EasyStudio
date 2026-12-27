@@ -1,5 +1,6 @@
 import { DRUM_KITS } from './drum-kits.js';
 import { INSTRUMENTS } from './instruments.js';
+import { playNatural, prepareNatural } from './natural-voice.js';
 
 const noiseCache = new WeakMap();
 
@@ -79,9 +80,13 @@ const driveCurves = {},
   driveCurve = (k) =>
     (driveCurves[k] ||= Float32Array.from({ length: 1025 }, (_, i) => Math.tanh(k * (i / 512 - 1)) / Math.tanh(k)));
 
+/* gets one note ready ahead of time. Returns true if that took any work */
+export const prepareNote = (ctx, id, p) => prepareNatural(ctx, id, INSTRUMENTS[id], p);
+
 export function playNote(ctx, out, id, p, t, dur, v) {
-  const I = INSTRUMENTS[id] || INSTRUMENTS.chip,
-    f = 440 * 2 ** ((p - 69) / 12),
+  const I = INSTRUMENTS[id] || INSTRUMENTS.chip;
+  if (I.real) return playNatural(ctx, out, id, I, p, t, dur, v);
+  const f = 440 * 2 ** ((p - 69) / 12),
     g = ctx.createGain(),
     L = v * I.lv,
     own = I.parts || I.ks,

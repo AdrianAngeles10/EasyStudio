@@ -1,6 +1,9 @@
+import { NATURAL_INSTRUMENTS } from './natural-instruments.js';
+
 const pulse = (d) => Array.from({ length: 40 }, (_, i) => (2 / ((i + 1) * Math.PI)) * Math.sin((i + 1) * Math.PI * d));
 
-/* Every instrument is a short recipe, so new ones are easy to add. All times are in seconds.
+/* The synth instruments. The acoustic ones are in natural-instruments.js.
+   Every instrument is a short recipe, so new ones are easy to add. All times are in seconds.
    g group   lv level   a attack   d decay   s sustain level   r release
    Sound source, one of:
      w     strengths of the harmonics            t     a plain wave: sawtooth, square, triangle, sine
@@ -27,6 +30,8 @@ const AH = [
   ];
 
 export const INSTRUMENTS = {
+  ...NATURAL_INSTRUMENTS,
+
   chip: { g: 'Chip', name: 'Chip lead', w: pulse(0.5), lv: 0.3, a: 0.003, d: 0.25, s: 0.65, r: 0.05, vib: 1 },
   chip25: { g: 'Chip', name: 'Chip thin', w: pulse(0.25), lv: 0.36, a: 0.003, d: 0.2, s: 0.6, r: 0.05, vib: 1 },
   chip12: { g: 'Chip', name: 'Chip nasal', w: pulse(0.125), lv: 0.45, a: 0.003, d: 0.2, s: 0.55, r: 0.05 },

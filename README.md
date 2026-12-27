@@ -53,7 +53,9 @@ Everything happens on your own computer. Your songs are never uploaded, there is
 ### Edit and save
 
 - **Piano roll:** draw, drag, stretch, split and copy notes, or move whole chords up and down.
-- **100 instruments and 12 drum kits.**
+- **197 instruments and 12 drum kits.** 97 of the instruments are acoustic: pianos, guitars, violins, flutes, saxes, brass,
+  singers, bells and instruments from around the world. They are worked out by the app, not recordings, so there are no
+  sound files to download or credit.
 - **My songs:** every song saves by itself, along with older versions you can go back to.
 - **WAV export:** save the whole song, or one loop for a game.
 
@@ -171,7 +173,7 @@ Add an entry to `INSTRUMENTS` in `src/audio/instruments.js`. The comment above i
 glassbell: { g: 'Bells and mallets', name: 'Glass bell', fm: [7, 1.2], lv: 0.35, a: 0.002, d: 1.4, s: 0, r: 0.8 },
 ```
 
-It shows up in the menu by itself.
+It shows up in the menu by itself. Acoustic instruments are in `src/audio/natural-instruments.js` and work the same way.
 
 ### Add a chord progression, beat or mood
 

@@ -1,5 +1,5 @@
 import { playClip } from '../audio/recording-clip.js';
-import { playDrum, playNote } from '../audio/synth.js';
+import { playDrum, playNote, prepareNote } from '../audio/synth.js';
 import { emit } from '../events.js';
 import { currentTrack, playRange, secondsPerBeat, sourceOf, state } from '../project/state.js';
 import { wakeAudio } from './audio-engine.js';
@@ -47,10 +47,28 @@ export function scheduleClips(ctx, mx, from, to, at, push) {
     }
 }
 
+const LOOK_AHEAD = 6; // seconds
+
 const keepVoice = (v, end) => player.voices.push({ v, end });
+
+/* works out one coming note at a time, so that a busy bar doesn't have to do it all at once */
+function prepareNext(from) {
+  const to = from + LOOK_AHEAD / secondsPerBeat();
+  for (const t of state.project.tracks)
+    if (t.type !== 'drums')
+      for (const n of t.notes) if (n.s >= from && n.s < to && prepareNote(player.context, t.inst, n.p)) return;
+}
+
+/* the first notes have to be ready before the clock starts, or they would come in late */
+function prepareStart(from) {
+  for (const t of state.project.tracks)
+    if (t.type !== 'drums')
+      for (const n of t.notes) if (n.s >= from && n.s < from + 1) prepareNote(player.context, t.inst, n.p);
+}
 
 function scheduleAhead() {
   if (!player.playing) return;
+  prepareNext(player.scheduledBeat);
   const now = player.context.currentTime,
     [a, b] = playRange();
   player.voices = player.voices.filter((x) => x.end > now);
@@ -91,6 +109,7 @@ export function play(from = player.position) {
   stopPreview();
   const [a, b] = playRange();
   if (from >= b - 0.01 || (state.project.loop.on && from < a)) from = a;
+  prepareStart(from);
   player.playing = true;
   player.startBeat = player.scheduledBeat = player.position = from;
   player.startTime = player.context.currentTime + 0.06;
@@ -135,13 +154,13 @@ export function seek(b) {
   emit('transport-changed');
 }
 
-export function previewNote(p, v = 0.8) {
+export function previewNote(p, v = 0.8, seconds = 0.22) {
   wakeAudio();
   const t = currentTrack(),
     out = player.mixer.chain(t.id);
   t.type === 'drums'
     ? playDrum(player.context, out, t.inst, p, player.context.currentTime + 0.005, v)
-    : playNote(player.context, out, t.inst, p, player.context.currentTime + 0.005, 0.22, v);
+    : playNote(player.context, out, t.inst, p, player.context.currentTime + 0.005, seconds, v);
 }
 
 /* plays a few notes without adding them to the song. notes: { s, l, p, v } in beats */

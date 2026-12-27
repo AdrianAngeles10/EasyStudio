@@ -40,7 +40,8 @@ function soundMenu(t) {
 function previewSound() {
   if (currentTrack().type !== 'drums') {
     const l = currentTrack().notes;
-    return previewNote(l.length ? l[0].p : INSTRUMENTS[currentTrack().inst].g === 'Bass' ? 40 : 72);
+    const usual = /bass$/i.test(INSTRUMENTS[currentTrack().inst].g) ? 40 : 72;
+    return previewNote(l.length ? l[0].p : usual, 0.8, 0.9);
   }
   wakeAudio();
   const out = player.mixer.chain(currentTrack().id);
