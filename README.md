@@ -42,6 +42,7 @@ Everything happens on your own computer. Your songs are never uploaded, there is
 - **Separate tracks:** the melody, chords, bass and drums each get their own.
 - **Clean filter:** crosses out notes that probably don't belong, so you can listen before removing them.
 - **Keep the original:** cut up the recording, or play only its drums or only its music.
+- **Cut a song before you open it:** drag two ends on a picture of the sound. You hear the exact spot where it gets cut.
 
 ### Sheet music
 

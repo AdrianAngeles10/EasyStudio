@@ -15,9 +15,10 @@ import { createBlankSong } from '../project/ideas.js';
 import { isSongFile } from '../project/song-file.js';
 import { newSourceId } from '../project/sounds.js';
 import { state } from '../project/state.js';
-import { formatTime, parseTime } from '../util.js';
+import { formatTime } from '../util.js';
 import { isSheet } from './sheet-dialog.js';
 import { showProject } from './show-project.js';
+import { cutRange, initCutter, isCutTouched, setCut, showCutter, stopCutter } from './sound-cutter.js';
 import { placeSound, saveRecording } from './sound-file.js';
 
 const LONGEST = 300; // seconds picked by default
@@ -59,15 +60,13 @@ function openImport({ again, add } = {}) {
   $(add ? 'wAdd' : 'wNew').checked = true;
   if (again) {
     pending = { buf: recording.buf, name: recording.name, again };
-    $('from').value = '0:00';
-    $('to').value = formatTime(Math.ceil(recording.buf.duration));
   } else {
     pending = null;
     $('fName').textContent = 'Choose a file or drop it here';
     $('fInfo').textContent =
       'Use music you made or have permission to use. MP3, WAV, OGG, MP4, MOV or WebM, or a photo of sheet music, or a song file someone gave you. It stays on your computer.';
   }
-  $('from').disabled = $('to').disabled = !!again;
+  showCutter(null);
   showOptions();
   if (!$('imp').open) $('imp').showModal();
 }
@@ -75,8 +74,18 @@ function openImport({ again, add } = {}) {
 const isTrackOnly = () => !pending?.again && $('wTrack').checked;
 const isAdding = () => !pending?.again && $('wAdd').checked;
 
+/* suggests a part, until the person has picked one. Finding notes in more than that takes very long */
+function pickPart() {
+  if (!pending || pending.again || isCutTouched()) return;
+  const { duration } = pending.buf;
+  const isLong = duration > LONGEST && !isTrackOnly();
+  setCut(0, isLong ? LONGEST : duration);
+  showError(isLong ? 'This is long, so only the first 5 minutes are picked. Drag the ends to change that.' : '');
+}
+
 /* only the questions that matter for the chosen answers */
 function showOptions() {
+  pickPart();
   const hum = $('kHum').checked;
   const asIs = isTrackOnly();
   $('noteOpts').hidden = asIs;
@@ -104,27 +113,16 @@ async function readFile(file) {
     if (buf.duration < 0.5) throw new Error('Too short');
     pending = { buf, name: file.name.replace(/\.[^.]+$/, '') };
     $('fInfo').textContent = formatTime(buf.duration) + ' long. Click to choose a different file.';
-    $('from').value = '0:00';
-    $('to').value = formatTime(Math.min(LONGEST, Math.ceil(buf.duration)));
     $('opts').hidden = false;
+    showCutter(buf);
     $('impGo').disabled = false;
     $('sens').value = 50;
     showOptions();
-    if (buf.duration > LONGEST)
-      showError('This is long, so only the first 5 minutes are picked. Change the times if you want a different part.');
   } catch {
     pending = null;
     $('fInfo').textContent = 'Click to choose a different file.';
     showError("Your browser couldn't get any sound out of this file. Try an MP3, WAV or MP4 version of it.");
   }
-}
-
-/* the chosen part of the file in seconds, or null if the times make no sense */
-function chosenRange() {
-  if (pending.again) return [0, pending.buf.duration];
-  const from = parseTime($('from').value);
-  const to = Math.min(parseTime($('to').value), pending.buf.duration);
-  return to - from >= 0.5 && from >= 0 ? [from, to] : null;
 }
 
 function reportResult(tracks, bpm) {
@@ -199,9 +197,10 @@ async function findNotes([from, to]) {
   $('imp').close();
 }
 
-/* the whole file, without looking for notes */
+/* the chosen part as it is, without looking for notes */
 function addAsTrack() {
-  const { buf, name } = pending;
+  const { name } = pending;
+  const buf = trimBuffer(pending.buf, ...cutRange());
   $('imp').close();
   /* nobody opening their own file wants it mixed with the demo tune */
   if (state.project.demo && !history.past.length) showProject(createBlankSong());
@@ -212,9 +211,8 @@ function addAsTrack() {
 
 async function startImport() {
   if (!pending || busy) return;
+  stopCutter();
   if (isTrackOnly()) return addAsTrack();
-  const range = chosenRange();
-  if (!range) return showError('Check the times: "to" has to be later than "from", written like 1:30.');
   busy = true;
   stopRequested = false;
   showError('');
@@ -222,7 +220,7 @@ async function startImport() {
   $('impGo').disabled = true;
   showProgress('Getting ready…', 0.02);
   try {
-    await findNotes(range);
+    await findNotes(pending.again ? [0, pending.buf.duration] : cutRange());
   } catch (error) {
     if (!(error instanceof Cancelled)) {
       console.error(error);
@@ -251,6 +249,7 @@ function initFileDrop() {
 }
 
 export function initImportDialog() {
+  initCutter();
   listen('bOpen', () => openImport());
   on('open-song', openImport);
   listen('impGo', startImport);

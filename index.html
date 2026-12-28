@@ -282,6 +282,39 @@
           hidden
       /></label>
       <div id="opts" hidden>
+        <section id="cutter" aria-labelledby="cutT">
+          <div class="cutTop">
+            <h3 id="cutT">Pick the part to use</h3>
+            <span id="cutLen"></span>
+          </div>
+          <div class="cutBox">
+            <canvas id="cutWave" title="Click to listen from here"></canvas>
+            <div class="cutOff" id="cutBefore"></div>
+            <div class="cutOff" id="cutAfter"></div>
+            <div id="cutNow" hidden></div>
+            <button class="cutEnd" id="cutFrom" role="slider" aria-label="Start of the part"></button>
+            <button class="cutEnd" id="cutTo" role="slider" aria-label="End of the part"></button>
+          </div>
+          <p>
+            Drag the two ends to cut. You hear the sound right where it gets cut. Click the picture to listen from
+            there.
+          </p>
+          <div class="cutRow">
+            <button class="plays" id="cutPlay">Play this part</button>
+            <div class="cutTime">
+              <span>Start</span>
+              <button data-nudge="0 -1" aria-label="Start a little earlier" title="A little earlier">−</button>
+              <input type="text" id="from" inputmode="decimal" aria-label="Start time" />
+              <button data-nudge="0 1" aria-label="Start a little later" title="A little later">+</button>
+            </div>
+            <div class="cutTime">
+              <span>End</span>
+              <button data-nudge="1 -1" aria-label="End a little earlier" title="A little earlier">−</button>
+              <input type="text" id="to" inputmode="decimal" aria-label="End time" />
+              <button data-nudge="1 1" aria-label="End a little later" title="A little later">+</button>
+            </div>
+          </div>
+        </section>
         <fieldset id="where">
           <legend>What do you want to do?</legend>
           <label class="pick"
@@ -351,10 +384,6 @@
             <div class="row"><label for="sens" style="font-weight: 600">How many notes to pick up</label></div>
             <input type="range" id="sens" min="0" max="100" value="50" />
             <div class="ends"><span>Only the clear ones</span><span>Every little one</span></div>
-            <div class="row">
-              <label>Use from <input type="text" id="from" inputmode="numeric" value="0:00" /></label
-              ><label>to <input type="text" id="to" inputmode="numeric" /></label>
-            </div>
             <div class="row" id="lWrap">
               <label><input type="checkbox" id="lineUp" checked /> Line everything up with the beat</label>
             </div>

@@ -6,7 +6,7 @@ import { createDemo } from '../src/project/demo.js';
 import { commit, history, redo, resetHistory, undo } from '../src/project/history.js';
 import { createNote, createTrack, mergeDuplicates, songEnd, state } from '../src/project/state.js';
 import { upgradeProject } from '../src/project/upgrade.js';
-import { TRACK_COLORS } from '../src/util.js';
+import { TRACK_COLORS, formatCut, parseTime } from '../src/util.js';
 import { SAMPLE_RATE, clicks, fakePitches, never, quiet } from './helpers.js';
 
 beforeEach(() => {
@@ -80,4 +80,12 @@ test('songs saved with an earlier look get the new track colors, and other color
     project.tracks.map((t) => t.color),
     [TRACK_COLORS[0], TRACK_COLORS[3], '#123456'],
   );
+});
+
+test('cut times read back as what was written', () => {
+  assert.equal(formatCut(0), '0:00.0');
+  assert.equal(formatCut(65.3), '1:05.3');
+  assert.equal(formatCut(9.956), '0:09.96');
+  assert.equal(formatCut(59.999), '1:00.0');
+  for (const s of [0.01, 12.34, 60, 119.99, 754.5]) assert.ok(Math.abs(parseTime(formatCut(s)) - s) < 1e-9);
 });
