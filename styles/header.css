@@ -145,6 +145,8 @@ header #bExport:hover {
   margin-right: 7px;
 }
 /* a picture without words */
+#bOut svg,
+#bIn svg,
 #bDup svg,
 #bDel svg {
   margin: 0;

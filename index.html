@@ -105,8 +105,16 @@
         </button>
       </div>
       <div class="group" role="group" aria-label="Zoom">
-        <button id="bOut" aria-label="Zoom out" title="Zoom out">−</button>
-        <button id="bIn" aria-label="Zoom in" title="Zoom in">+</button>
+        <button id="bOut" aria-label="Zoom out" title="Zoom out: see more of the song">
+          <svg class="line" viewBox="0 0 18 18" aria-hidden="true">
+            <path d="M12.500 7.500a5 5 0 1 1-10 0 5 5 0 0 1 10 0zM11.200 11.200L16 16M5.500 7.500h4" />
+          </svg>
+        </button>
+        <button id="bIn" aria-label="Zoom in" title="Zoom in: see the notes up close">
+          <svg class="line" viewBox="0 0 18 18" aria-hidden="true">
+            <path d="M12.500 7.500a5 5 0 1 1-10 0 5 5 0 0 1 10 0zM11.200 11.200L16 16M5.500 7.500h4M7.500 5.500v4" />
+          </svg>
+        </button>
       </div>
       <div class="group" role="group" aria-label="Selected notes">
         <button id="bDup" aria-label="Duplicate" title="Duplicate after itself (Ctrl D)">
