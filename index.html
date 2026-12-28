@@ -56,7 +56,7 @@
             /></svg
           ><span class="wide2">Sheet music</span>
         </button>
-        <button id="bExport">Export<span class="wide"> WAV</span></button>
+        <button id="bExport">Export</button>
       </div>
     </header>
     <div class="bar" id="tools" role="toolbar" aria-label="Editing tools">
@@ -273,12 +273,12 @@
       <label id="drop"
         ><b id="fName">Choose a file or drop it here</b
         ><span id="fInfo"
-          >Use music you made or have permission to use. MP3, WAV, OGG, MP4, MOV or WebM, or a photo of sheet music. It
-          stays on your computer.</span
+          >Use music you made or have permission to use. MP3, WAV, OGG, MP4, MOV or WebM, or a photo of sheet music, or
+          a song file someone gave you. It stays on your computer.</span
         ><input
           type="file"
           id="file"
-          accept="audio/*,video/*,image/*,.pdf,.mp3,.wav,.ogg,.m4a,.flac,.mp4,.mov,.webm"
+          accept="audio/*,video/*,image/*,.txt,.pdf,.mp3,.wav,.ogg,.m4a,.flac,.mp4,.mov,.webm"
           hidden
       /></label>
       <div id="opts" hidden>
@@ -530,6 +530,9 @@
         <button class="main" id="sOpen">Open a song or video<small>Get its notes and change them</small></button>
         <button class="idea" id="sSheet">Open sheet music<small>A photo or screenshot becomes notes</small></button>
         <button class="idea" id="sHum">Hum a tune<small>Record yourself and it becomes notes</small></button>
+        <button class="idea" id="sShared">
+          Open a song file<small>Keep working on a song someone gave you</small>
+        </button>
         <button class="idea" id="sLucky">Surprise me<small>A new song in a random mood</small></button>
         <button id="sBlank">Start empty<small>Add chords, beats and melodies yourself</small></button>
       </div>
@@ -558,21 +561,53 @@
       <ul class="saved" id="versions"></ul>
       <h3>All songs</h3>
       <ul class="saved" id="songList"></ul>
-      <div class="row foot"><button id="gNo">Close</button></div>
+      <div class="row foot">
+        <button id="gOpenFile">Open a song file</button><button id="gShare">Save this song to share</button
+        ><button id="gNo">Close</button>
+      </div>
+    </dialog>
+    <input type="file" id="songFile" accept=".txt,text/plain" hidden />
+    <dialog id="songFileProblem" aria-labelledby="songFileT">
+      <h2 id="songFileT">That file didn't open</h2>
+      <p id="songFileSay"></p>
+      <div class="row foot"><button class="main" id="songFileOk">OK</button></div>
     </dialog>
     <dialog id="exp" aria-labelledby="expT">
-      <h2 id="expT">Export WAV</h2>
+      <h2 id="expT">Export</h2>
       <fieldset style="margin: 0">
         <legend hidden>What to export</legend>
         <label class="pick"
-          ><input type="radio" name="what" id="wSong" value="song" checked />Whole song<small id="songLen"></small
+          ><input type="radio" name="what" id="wSong" value="song" checked />Whole song as sound (WAV)<small
+            id="songLen"
+          ></small
         ></label>
         <label class="pick"
-          ><input type="radio" name="what" id="wLoop" value="loop" />Loop section, seamless<small id="loopLen"></small
+          ><input type="radio" name="what" id="wLoop" value="loop" />Loop as sound (WAV)<small id="loopLen"></small
         ></label>
+        <label class="pick"
+          ><input type="radio" name="what" id="wFile" value="file" />Song file to share<small
+            >Someone else can open it here and change it</small
+          ></label
+        >
       </fieldset>
       <div class="row">
         <label>File name <input type="text" id="fname" style="width: 220px" /></label>
+      </div>
+      <div id="share" hidden>
+        <h3>What's in the file</h3>
+        <ul id="shareList"></ul>
+        <label class="check" id="shareSoundsRow"
+          ><input type="checkbox" id="shareSounds" />
+          <span
+            >Also put in my recorded sounds: <b id="shareNames"></b>. Anyone with the file can hear them, so only share
+            sounds you have permission to share.</span
+          ></label
+        >
+        <p>
+          <span id="shareLeft"></span> The app doesn't add your name, email, location, the date or older versions. A
+          song or track can be named after a file you opened, so check the names above and change any you don't want to
+          share. Nothing is sent anywhere: you decide who gets the file.
+        </p>
       </div>
       <p id="expMsg" role="status" style="color: var(--soft); margin: 14px 0 0"></p>
       <div class="row" style="justify-content: flex-end">

@@ -1,12 +1,15 @@
 import { createMixer } from '../audio/mixer.js';
 import { encodeWav } from '../audio/wav.js';
 import { $, listen } from '../dom.js';
+import { on } from '../events.js';
 import { player } from '../playback/player-state.js';
 import { pause, scheduleClips, scheduleNotes } from '../playback/player.js';
 import { prepareRecordings } from '../playback/recording.js';
+import { SongFileError } from '../project/song-file.js';
 import { secondsPerBeat, songEnd, state } from '../project/state.js';
 import { formatTime } from '../util.js';
 import { cleanName, saveFile, savingProblem } from './save-file.js';
+import { makeSongFile, showSongFile } from './song-file-dialog.js';
 
 let making = false;
 
@@ -31,22 +34,36 @@ async function renderSong(loop) {
   return encodeWav(ch, sr);
 }
 
+/* the list of what is inside only matters for a song file */
+function showChoice() {
+  const isFile = $('wFile').checked;
+  $('share').hidden = !isFile;
+  $('expMsg').textContent = '';
+  if (isFile) showSongFile();
+}
+
+function openExport({ share = false } = {}) {
+  if (player.playing) pause();
+  const L = state.project.loop,
+    ok = L.on && L.b - L.a >= 0.25;
+  $('songLen').textContent = formatTime(songEnd() * secondsPerBeat() + 2) + ', with the last notes ringing out';
+  $('loopLen').textContent = ok
+    ? `Bars ${+(L.a / state.project.bpb + 1).toFixed(2)} to ${+(L.b / state.project.bpb).toFixed(2)}, repeats with no gap`
+    : 'Add a loop first: drag along the top of the ruler';
+  $('wLoop').disabled = !ok;
+  $('wLoop').checked = ok;
+  $('wSong').checked = !ok;
+  $('fname').value = state.project.name;
+  $('wFile').checked = share;
+  $('shareSounds').checked = false;
+  showChoice();
+  $('exp').showModal();
+}
+
 export function initExportDialog() {
-  listen('bExport', () => {
-    if (player.playing) pause();
-    const L = state.project.loop,
-      ok = L.on && L.b - L.a >= 0.25;
-    $('songLen').textContent = formatTime(songEnd() * secondsPerBeat() + 2) + ', with the last notes ringing out';
-    $('loopLen').textContent = ok
-      ? `Bars ${+(L.a / state.project.bpb + 1).toFixed(2)} to ${+(L.b / state.project.bpb).toFixed(2)}, repeats with no gap`
-      : 'Add a loop first: drag along the top of the ruler';
-    $('wLoop').disabled = !ok;
-    $('wLoop').checked = ok;
-    $('wSong').checked = !$('wLoop').checked;
-    $('fname').value = state.project.name;
-    $('expMsg').textContent = '';
-    $('exp').showModal();
-  });
+  listen('bExport', () => openExport());
+  on('share-song', () => openExport({ share: true }));
+  for (const id of ['wSong', 'wLoop', 'wFile']) listen(id, showChoice, 'change');
 
   listen('expNo', () => $('exp').close());
 
@@ -57,11 +74,15 @@ export function initExportDialog() {
     m.textContent = 'Making the file…';
     $('expGo').disabled = true;
     try {
-      const data = await renderSong($('wLoop').checked);
-      m.textContent = await saveFile(data, cleanName($('fname').value), 'wav');
+      const isFile = $('wFile').checked;
+      const data = isFile ? await makeSongFile() : await renderSong($('wLoop').checked);
+      m.textContent = await saveFile(data, cleanName($('fname').value), isFile ? 'txt' : 'wav');
     } catch (e) {
       console.error(e);
-      m.textContent = savingProblem(e, "The file couldn't be made. Try exporting a shorter section.");
+      m.textContent = savingProblem(
+        e,
+        e instanceof SongFileError ? e.message : "The file couldn't be made. Try exporting a shorter section.",
+      );
     }
     making = false;
     $('expGo').disabled = false;

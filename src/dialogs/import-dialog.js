@@ -12,6 +12,7 @@ import { buildProject } from '../project/build-project.js';
 import { addSong, replaceSong } from '../project/combine.js';
 import { commit, history } from '../project/history.js';
 import { createBlankSong } from '../project/ideas.js';
+import { isSongFile } from '../project/song-file.js';
 import { newSourceId } from '../project/sounds.js';
 import { state } from '../project/state.js';
 import { formatTime, parseTime } from '../util.js';
@@ -64,7 +65,7 @@ function openImport({ again, add } = {}) {
     pending = null;
     $('fName').textContent = 'Choose a file or drop it here';
     $('fInfo').textContent =
-      'Use music you made or have permission to use. MP3, WAV, OGG, MP4, MOV or WebM, or a photo of sheet music. It stays on your computer.';
+      'Use music you made or have permission to use. MP3, WAV, OGG, MP4, MOV or WebM, or a photo of sheet music, or a song file someone gave you. It stays on your computer.';
   }
   $('from').disabled = $('to').disabled = !!again;
   showOptions();
@@ -87,6 +88,7 @@ function showOptions() {
 
 async function readFile(file) {
   if (!file || busy) return;
+  if (isSongFile(file)) return emit('open-song-file', file);
   if (isSheet(file)) {
     const add = $('imp').open && isAdding();
     $('imp').close();

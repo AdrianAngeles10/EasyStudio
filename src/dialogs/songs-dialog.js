@@ -1,5 +1,6 @@
 /* "My songs": every song kept in this browser, and the older versions of the one that is open. */
 import { $, listen, showStatus } from '../dom.js';
+import { emit } from '../events.js';
 import { commit, history } from '../project/history.js';
 import { copySong, deleteSong, listSongs, readSong, readVersions, saveNow, saveVersion } from '../project/library.js';
 import { state } from '../project/state.js';
@@ -89,6 +90,10 @@ async function onListClick(e) {
 
 export function initSongsDialog() {
   listen('bSongs', open);
+  listen('gShare', () => {
+    $('songs').close();
+    emit('share-song');
+  });
   listen('gNo', () => $('songs').close());
   listen('songList', onListClick);
   listen('versions', (e) => e.target.dataset.back && goBack(versions[e.target.dataset.back]));

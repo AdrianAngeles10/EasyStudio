@@ -432,3 +432,32 @@ fieldset.three {
     break-inside: avoid;
   }
 }
+
+/* what is inside a song file */
+#shareList {
+  margin: 6px 0 12px;
+  padding: 10px 12px;
+  max-height: 170px;
+  overflow-y: auto;
+  list-style: none;
+  background: var(--well);
+  border: 1px solid var(--line);
+  border-radius: 4px;
+  font-size: 14px;
+  overflow-wrap: anywhere;
+}
+#shareSoundsRow {
+  align-items: flex-start;
+  white-space: normal;
+}
+#shareSounds {
+  flex: none;
+  margin-top: 1px;
+}
+#exp .pick:has(#wFile) {
+  grid-column: 1 / -1;
+}
+#share p {
+  margin: 12px 0 0;
+  font-size: 14px;
+}

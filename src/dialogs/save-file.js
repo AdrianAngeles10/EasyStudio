@@ -18,7 +18,7 @@ export const cleanName = (name) =>
   name
     .replace(/[\\/:*?"<>|]+/g, '-')
     .trim()
-    .replace(/(\.(wav|zip|png))+$/i, '') || 'song';
+    .replace(/(\.(wav|zip|png|txt))+$/i, '') || 'song';
 
 /* returns what to tell the person */
 export async function saveFile(data, name, ending) {

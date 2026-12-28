@@ -58,6 +58,7 @@ Everything happens on your own computer. Your songs are never uploaded, there is
   sound files to download or credit.
 - **My songs:** every song saves by itself, along with older versions you can go back to.
 - **WAV export:** save the whole song, or one loop for a game.
+- **Song files to share:** save a song as one `.txt` file, send it to a friend, and they can open it and keep working on it.
 
 ## How to run it
 
@@ -101,7 +102,7 @@ After a minute or two, GitHub shows the address of your site. Anyone with the li
 3. Click the **Drums** track and tap some squares.
 4. Press **Make this a full song**, then drag the sections into the order you want.
 5. Press **What sounds off?** to check it.
-6. Press **Export WAV** to save it as a sound file.
+6. Press **Export** to save it as a sound file, or as a song file to share.
 
 ## Shortcuts
 
@@ -119,7 +120,12 @@ After a minute or two, GitHub shows the address of your site. Anyone with the li
 ## Good to know
 
 - **Songs are saved in the browser you use.** They don't follow you to another device, and clearing the browser's data
-  deletes them. Export anything you care about.
+  deletes them. Export anything you care about: a song file
+  can be opened again later, here or on another computer.
+- **What a song file contains:** the notes, sounds, settings, and the names of the song and its tracks. The app shows you the
+  list before saving. It doesn't add your name, email, location, the date or older versions. Songs and
+  tracks can be named after a file you opened, so check the names first.
+  Recordings of your voice and other sounds are only included if you tick the box, and parts you cut away are left out.
 - **Turning a song into notes is a best guess.** In tests on 40 generated songs it found about 78% of the notes, and about
   84% of the notes it wrote were right. Real songs, especially ones with vocals, will be messier.
 - **Reading sheet music is a best guess too.** On 60 clean, computer-made pages it found over 99% of the notes.

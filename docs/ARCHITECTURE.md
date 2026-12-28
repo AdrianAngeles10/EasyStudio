@@ -56,6 +56,13 @@ Steps 1 to 4 are slow and their result is kept, so "Find notes again" with diffe
 added song into the project's key and tempo. The recordings are too big to save with the song, so they are kept apart in
 `state.recordings`, and `playback/recording.js` stretches them to fit.
 
+## Song files to share
+
+`project/song-file.js` turns a song into a text file and back. `cleanSong()` holds the list of everything a song may
+contain. Saving and opening both go through it, so a new field on tracks or notes is left out of files until it is added
+there. That keeps private things in, and keeps a file from a stranger from bringing in anything but music.
+`trimSound()` removes the parts of a recording that were cut away. `dialogs/song-file-dialog.js` does the rest.
+
 ## Sound files and voices
 
 A sound that should stay a sound becomes a track with one clip and a source of its own (`project/sounds.js`). A source with a
