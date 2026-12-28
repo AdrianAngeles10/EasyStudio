@@ -40,6 +40,7 @@ import { state } from '../project/state.js';
 import { NOTE_NAMES, escapeHtml } from '../util.js';
 import { renderPanels } from './panels.js';
 import { requestDraw, scrollToNotes, view } from './view.js';
+import { symbol } from './symbols.js';
 
 const TABS = { chords: 'Chords', beat: 'Beat', bass: 'Bass', melody: 'Melody', mood: 'Mood' };
 const CHORD_PAGES = { fit: 'Fits', color: 'Colorful', all: 'Any chord', rows: 'In a row' };
@@ -230,7 +231,9 @@ function chosenTrack(kind) {
 function render() {
   if ($('ideas').hidden) return;
   $('tabs').innerHTML = Object.entries(TABS)
-    .map(([id, name]) => `<button role="tab" data-tab="${id}" aria-selected="${id === tab}">${name}</button>`)
+    .map(
+      ([id, name]) => `<button role="tab" data-tab="${id}" aria-selected="${id === tab}">${symbol(id)}${name}</button>`,
+    )
     .join('');
   const { scrollTop } = $('ideaBody');
   $('ideaBody').innerHTML = pages[tab]();

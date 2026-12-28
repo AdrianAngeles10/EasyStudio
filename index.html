@@ -70,12 +70,22 @@
         </svg>
       </button>
       <div id="addMenu" popover role="menu" aria-label="What to add">
-        <button role="menuitem" id="add">Instrument<small>An empty track for notes</small></button>
-        <button role="menuitem" id="addD">Drums<small>An empty track for beats</small></button>
-        <button role="menuitem" id="addSound">MP3 or sound<small>Plays the file just as it is</small></button>
-        <button role="menuitem" id="recordMic">Record mic<small>Keeps your real voice</small></button>
-        <button role="menuitem" id="hum">Hum or beatbox<small>Turns your voice into notes</small></button>
-        <button role="menuitem" id="addSong">Song into notes<small>Finds the notes in a song</small></button>
+        <button role="menuitem" id="add" data-symbol="instrument">
+          Instrument<small>An empty track for notes</small>
+        </button>
+        <button role="menuitem" id="addD" data-symbol="drums">Drums<small>An empty track for beats</small></button>
+        <button role="menuitem" id="addSound" data-symbol="sound">
+          MP3 or sound<small>Plays the file just as it is</small>
+        </button>
+        <button role="menuitem" id="recordMic" data-symbol="voice">
+          Record mic<small>Keeps your real voice</small>
+        </button>
+        <button role="menuitem" id="hum" data-symbol="hum">
+          Hum or beatbox<small>Turns your voice into notes</small>
+        </button>
+        <button role="menuitem" id="addSong" data-symbol="song">
+          Song into notes<small>Finds the notes in a song</small>
+        </button>
       </div>
       <div class="group" role="group" aria-label="What the pointer does">
         <button data-tool="draw" title="Click to add, drag to move, right-click to erase (1)">

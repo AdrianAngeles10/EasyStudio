@@ -12,6 +12,7 @@ import { dropUnusedSounds, songSources } from '../project/sounds.js';
 import { createTrack, currentTrack, nextColor, selectedItems, sourceOf, state } from '../project/state.js';
 import { NOTE_NAMES, escapeHtml } from '../util.js';
 import { updateCleanPreview } from './clean-filter.js';
+import { symbol, symbolFor } from './symbols.js';
 import { requestDraw, scrollToNotes } from './view.js';
 
 function selectTrack(id) {
@@ -75,7 +76,7 @@ function soundName(track) {
 function trackRow(track) {
   const name = escapeHtml(track.name);
   return `<div class="tr" data-t="${track.id}" style="--c:${track.color}" aria-current="${track.id === state.trackId}">
-    <b></b><button class="nm">${name}<small>${escapeHtml(soundName(track))}</small></button>
+    <b></b>${symbol(symbolFor(track, sourceOf(track)))}<button class="nm">${name}<small>${escapeHtml(soundName(track))}</small></button>
     <button class="m" aria-pressed="${track.mute}" title="${track.mute ? 'Turn on' : 'Turn off'}" aria-label="Mute ${name}">${icon(track.mute ? 'muted' : 'sound')}</button>
     <button class="s" aria-pressed="${track.solo}" title="Hear only this" aria-label="Hear only ${name}">${icon('alone')}</button>
   </div>`;
@@ -213,6 +214,7 @@ function addEmptyTrack(type) {
 /* "Add track": a menu right under its button */
 function initAddMenu() {
   const menu = $('addMenu');
+  for (const item of menu.children) item.insertAdjacentHTML('afterbegin', symbol(item.dataset.symbol));
   menu.addEventListener('beforetoggle', (e) => {
     if (e.newState !== 'open') return;
     const { left, bottom } = $('bAdd').getBoundingClientRect();

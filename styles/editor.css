@@ -1,7 +1,7 @@
 main {
   flex: 1;
   display: grid;
-  grid-template-columns: 220px minmax(0, 1fr) auto;
+  grid-template-columns: 236px minmax(0, 1fr) auto;
   min-height: 0;
 }
 aside {
@@ -14,7 +14,7 @@ aside {
 /* a strip per track, with its color down the side */
 .tr {
   display: grid;
-  grid-template-columns: 4px minmax(0, 1fr) 30px 30px;
+  grid-template-columns: 4px 20px minmax(0, 1fr) 30px 30px;
   column-gap: 5px;
   align-items: center;
   min-height: 52px;
@@ -33,13 +33,19 @@ aside {
   align-self: stretch;
   background: var(--c);
 }
+.tr > .symbol {
+  width: 20px;
+  height: 20px;
+  margin-left: 4px;
+  color: var(--c);
+}
 .tr .nm {
   all: unset;
   cursor: pointer;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
-  padding-left: 7px;
+  padding-left: 4px;
   font-weight: 600;
 }
 .tr .nm:focus-visible {
@@ -68,6 +74,7 @@ aside {
   border-color: var(--loop);
   color: var(--on-ink);
 }
+.tr:has(.m[aria-pressed='true']) .symbol,
 .tr:has(.m[aria-pressed='true']) .nm,
 .tr:has(.m[aria-pressed='true']) b {
   opacity: 0.45;
@@ -406,9 +413,19 @@ aside {
 #tabs {
   padding: 0 12px 12px;
 }
+/* the symbol sits above its word */
+#tabs button {
+  height: auto;
+  display: grid;
+  justify-items: center;
+  gap: 2px;
+  padding: 6px 4px 5px;
+}
 #tabs button,
 .pages button {
   flex: 1 1 auto;
+}
+.pages button {
   padding: 0 6px;
 }
 #tabs button[aria-selected='true'],
@@ -689,10 +706,10 @@ aside {
     width: 92px;
   }
   main {
-    grid-template-columns: 172px minmax(0, 1fr) auto;
+    grid-template-columns: 184px minmax(0, 1fr) auto;
   }
   .tr {
-    grid-template-columns: 4px minmax(0, 1fr) 27px 27px;
+    grid-template-columns: 4px 18px minmax(0, 1fr) 27px 27px;
   }
 }
 @media (max-width: 560px) {
@@ -708,7 +725,7 @@ aside {
     border-bottom: 1px solid var(--line);
   }
   .tr {
-    flex: 0 0 176px;
+    flex: 0 0 188px;
     border-bottom: 0;
     border-right: 1px solid var(--line);
   }
@@ -756,4 +773,15 @@ svg.line {
 #fx label:has(#speedy),
 #fx label:has(#part) {
   min-width: 150px;
+}
+.symbol .full {
+  fill: currentColor;
+}
+.symbol .bare {
+  stroke: none;
+}
+#tabs .symbol {
+  width: 20px;
+  height: 20px;
+  margin: 0;
 }
