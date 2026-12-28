@@ -1,4 +1,4 @@
-# ggeasy studios
+# ezstudios studios
 
 ![Tests](https://github.com/AdrianAngeles10/EasyStudio/actions/workflows/tests.yml/badge.svg)
 
