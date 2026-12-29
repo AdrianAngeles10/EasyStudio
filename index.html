@@ -5,7 +5,7 @@
     <title>ggeasy studios</title>
     <meta
       name="description"
-      content="Make music in the browser with no experience. Open your own songs or videos and it writes out the melody, chords, bass and drums on a piano roll. Open a photo of sheet music, or print your own song as sheet music. Combine several songs, add chords, progressions, beats, bass lines and melodies with one click, pick from 100 instruments and 12 drum kits, clean out stray notes, and export a WAV. Dark, quiet studio look."
+      content="Make music in the browser with no experience. Open your own songs or videos and it writes out the melody, chords, bass and drums on a piano roll. Open a photo of sheet music, or print your own song as sheet music. Combine several songs, add chords, progressions, beats, bass lines and melodies with one click, pick from 100 instruments and 12 drum kits, clean out stray notes, and export a WAV. Friendly buttons, each with an icon and a word."
     />
     <meta name="viewport" content="width=device-width,initial-scale=1" />
     <link rel="icon" href="icon.svg" type="image/svg+xml" />
@@ -21,53 +21,80 @@
       <div class="file">
         <h1>
           <svg viewBox="0 0 24 20" aria-hidden="true">
-            <path fill="#6d9fd6" d="M0 14h9v5H0z" />
-            <path fill="#dba14f" d="M7.500 7.500h9v5h-9z" />
-            <path fill="#d4727b" d="M15 1h9v5h-9z" /></svg
+            <path fill="#74b9e8" d="M0 14h9v5H0z" />
+            <path fill="#f2b64c" d="M7.500 7.500h9v5h-9z" />
+            <path fill="#f07f6e" d="M15 1h9v5h-9z" /></svg
           >ggeasy studios
         </h1>
-        <button id="bImport" title="Import a song, video, sheet music or song file, or start a new song">Import</button>
-        <button id="bSongs" title="Open another song or go back to an older version">
-          <span class="wide2">My </span>saved songs
+        <button
+          id="bImport"
+          class="cap sky"
+          title="Import a song, video, sheet music or song file, or start a new song"
+        >
+          <svg class="line" viewBox="0 0 18 18" aria-hidden="true">
+            <path d="M9 2v8M5.800 7L9 10.200 12.200 7M3 11v4h12v-4" /></svg
+          ><span>Import</span>
+        </button>
+        <button
+          id="bSongs"
+          class="cap sky"
+          aria-label="My saved songs"
+          title="My saved songs: open another one or go back to an older version"
+        >
+          <svg class="line" viewBox="0 0 18 18" aria-hidden="true">
+            <path d="M2.500 14.500v-11h4.500l1.500 2h7v9z" /></svg
+          ><span>Saved songs</span>
         </button>
       </div>
       <div class="transport">
-        <button id="bPlay" class="plays" aria-label="Play" title="Play or pause (Space)">
-          <svg viewBox="0 0 18 18"><path id="pIcon" d="M4 2l12 7-12 7z" /></svg>
+        <button id="bPlay" class="cap plays" aria-label="Play" title="Play or pause (Space)">
+          <svg viewBox="0 0 18 18" aria-hidden="true"><path id="pIcon" d="M4 2l12 7-12 7z" /></svg
+          ><span id="pSay">Play</span>
         </button>
-        <button id="bStop" aria-label="Back to start" title="Back to start">
-          <svg viewBox="0 0 18 18"><path d="M3 3h12v12H3z" /></svg>
+        <button id="bStop" class="cap" aria-label="Back to start" title="Back to start">
+          <svg viewBox="0 0 18 18" aria-hidden="true"><path d="M4 3h2.500v12H4zM15 3v12L7 9z" /></svg
+          ><span>To start</span>
         </button>
-        <button id="bLoop" aria-pressed="false" title="Repeat one part of the song">Loop</button>
-        <span id="pos">1.1</span>
-        <label class="num">BPM <input type="number" id="bpm" min="30" max="300" step="0.01" /></label>
+        <button id="bLoop" class="cap loops" aria-pressed="false" title="Repeat one part of the song">
+          <svg class="line" viewBox="0 0 18 18" aria-hidden="true">
+            <path
+              d="M3 8.500V8a3 3 0 0 1 3-3h8M11.500 2.500L14 5l-2.500 2.500M15 9.500v.5a3 3 0 0 1-3 3H4M6.500 15.500L4 13l2.500-2.500"
+            /></svg
+          ><span>Loop</span>
+        </button>
+        <span class="read"><span id="pos">1.1</span><small>Bar</small></span>
+        <label class="read" title="Beats per minute: a bigger number is faster"
+          ><input type="number" id="bpm" min="30" max="300" step="0.01" /><small>Speed (BPM)</small></label
+        >
       </div>
       <div class="finish">
-        <button id="bUndo" title="Undo (Ctrl Z)" aria-label="Undo">
-          <svg viewBox="0 0 18 18"><path d="M7 2v4h4a5 5 0 0 1 0 10H5v-2h6a3 3 0 0 0 0-6H7v4L1 7z" /></svg>
+        <button id="bUndo" class="cap" title="Undo (Ctrl Z)">
+          <svg aria-hidden="true" viewBox="0 0 18 18">
+            <path d="M7 2v4h4a5 5 0 0 1 0 10H5v-2h6a3 3 0 0 0 0-6H7v4L1 7z" /></svg
+          ><span>Undo</span>
         </button>
-        <button id="bRedo" title="Redo (Ctrl Shift Z)" aria-label="Redo">
-          <svg viewBox="0 0 18 18"><path d="M11 2v4H7a5 5 0 0 0 0 10h6v-2H7a3 3 0 0 1 0-6h4v4l6-5z" /></svg>
+        <button id="bRedo" class="cap" title="Redo (Ctrl Shift Z)">
+          <svg aria-hidden="true" viewBox="0 0 18 18">
+            <path d="M11 2v4H7a5 5 0 0 0 0 10h6v-2H7a3 3 0 0 1 0-6h4v4l6-5z" /></svg
+          ><span>Redo</span>
         </button>
-        <button id="bScore" title="See, print or save this song as sheet music" aria-label="Sheet music">
+        <button id="bScore" class="cap" title="See, print or save this song as sheet music">
           <svg viewBox="0 0 18 18" aria-hidden="true">
             <path
               d="M6 3l10-2v11.500a2.800 2.300 0 1 1-1.800-2.100V5.300L7.800 6.600v7.900A2.800 2.300 0 1 1 6 12.400z"
             /></svg
-          ><span class="wide2">Sheet music</span>
+          ><span>Sheet music</span>
         </button>
-        <button id="bExport">Export</button>
+        <button id="bExport" class="cap finishes" title="Save the finished song">
+          <svg class="line" viewBox="0 0 18 18" aria-hidden="true">
+            <path d="M9 11V2.500M5.800 5.500L9 2.300l3.200 3.200M3 10v5h12v-5" /></svg
+          ><span>Export</span>
+        </button>
       </div>
     </header>
     <div class="bar" id="tools" role="toolbar" aria-label="Editing tools">
-      <button id="bAdd" class="adds" popovertarget="addMenu" aria-haspopup="menu">
-        <svg class="line" viewBox="0 0 18 18" aria-hidden="true"><path d="M9 3v12M3 9h12" /></svg>Add track<svg
-          class="line"
-          viewBox="0 0 18 18"
-          aria-hidden="true"
-        >
-          <path d="M5 7l4 4 4-4" />
-        </svg>
+      <button id="bAdd" class="cap adds" popovertarget="addMenu" aria-haspopup="menu">
+        <svg class="line" viewBox="0 0 18 18" aria-hidden="true"><path d="M9 3v12M3 9h12" /></svg><span>Add track</span>
       </button>
       <div id="addMenu" popover role="menu" aria-label="What to add">
         <button role="menuitem" id="add" data-symbol="instrument">
@@ -88,52 +115,59 @@
         </button>
       </div>
       <div class="group" role="group" aria-label="What the pointer does">
-        <button data-tool="draw" title="Click to add, drag to move, right-click to erase (1)">
+        <button class="cap" data-tool="draw" title="Click to add, drag to move, right-click to erase (1)">
           <svg class="line" viewBox="0 0 18 18" aria-hidden="true">
             <path d="M3 15l1-4 8-8 3 3-8 8zM10.500 4.500l3 3" /></svg
-          >Draw
+          ><span>Draw</span>
         </button>
-        <button data-tool="select" title="Drag a box around notes (2)">
+        <button class="cap" data-tool="select" title="Drag a box around notes (2)">
           <svg class="line" viewBox="0 0 18 18" aria-hidden="true">
             <path d="M3 6V3h3M12 3h3v3M15 12v3h-3M6 15H3v-3M8 3h2M8 15h2M3 8v2M15 8v2" /></svg
-          >Select
+          ><span>Select</span>
         </button>
-        <button data-tool="erase" title="Click or drag over notes (3)">
+        <button class="cap" data-tool="erase" title="Click or drag over notes (3)">
           <svg class="line" viewBox="0 0 18 18" aria-hidden="true">
             <path d="M7 15l-4-4 8-8 4 4-8 8zM6.500 7.500l4 4M7 15h8" /></svg
-          >Erase
+          ><span>Erase</span>
         </button>
       </div>
       <div class="group" role="group" aria-label="Zoom">
-        <button id="bOut" aria-label="Zoom out" title="Zoom out: see more of the song">
+        <button id="bOut" class="cap" title="Zoom out: see more of the song">
           <svg class="line" viewBox="0 0 18 18" aria-hidden="true">
-            <path d="M12.500 7.500a5 5 0 1 1-10 0 5 5 0 0 1 10 0zM11.200 11.200L16 16M5.500 7.500h4" />
-          </svg>
+            <path d="M12.500 7.500a5 5 0 1 1-10 0 5 5 0 0 1 10 0zM11.200 11.200L16 16M5.500 7.500h4" /></svg
+          ><span>Zoom out</span>
         </button>
-        <button id="bIn" aria-label="Zoom in" title="Zoom in: see the notes up close">
+        <button id="bIn" class="cap" title="Zoom in: see the notes up close">
           <svg class="line" viewBox="0 0 18 18" aria-hidden="true">
-            <path d="M12.500 7.500a5 5 0 1 1-10 0 5 5 0 0 1 10 0zM11.200 11.200L16 16M5.500 7.500h4M7.500 5.500v4" />
-          </svg>
+            <path
+              d="M12.500 7.500a5 5 0 1 1-10 0 5 5 0 0 1 10 0zM11.200 11.200L16 16M5.500 7.500h4M7.500 5.500v4"
+            /></svg
+          ><span>Zoom in</span>
         </button>
       </div>
       <div class="group" role="group" aria-label="Selected notes">
-        <button id="bDup" aria-label="Duplicate" title="Duplicate after itself (Ctrl D)">
-          <svg class="line" viewBox="0 0 18 18" aria-hidden="true"><path d="M7 7h8v8H7zM11 7V3H3v8h4" /></svg>
+        <button id="bDup" class="cap" title="Copy the selected notes and put them after themselves (Ctrl D)">
+          <svg class="line" viewBox="0 0 18 18" aria-hidden="true"><path d="M7 7h8v8H7zM11 7V3H3v8h4" /></svg
+          ><span>Duplicate</span>
         </button>
-        <button id="bDel" class="removes" aria-label="Delete" title="Delete selected (Delete)">
+        <button id="bDel" class="cap coral" title="Delete the selected notes (Delete)">
           <svg class="line" viewBox="0 0 18 18" aria-hidden="true">
-            <path d="M3 5h12M7 5V3h4v2M5 5l1 10h6l1-10M8 8v4M10 8v4" />
-          </svg>
+            <path d="M3 5h12M7 5V3h4v2M5 5l1 10h6l1-10M8 8v4M10 8v4" /></svg
+          ><span>Delete</span>
         </button>
       </div>
-      <label class="num n"
-        >Key
-        <select id="key"></select
-      ></label>
+      <label class="field n"
+        ><select id="key"></select
+        ><small>Key</small></label
+      >
       <label class="check n" title="New and dragged notes always land on a note that fits the song">
         <input type="checkbox" id="stay" checked />Stay in key</label
       >
-      <button id="bMore" aria-expanded="false" aria-controls="more">More</button>
+      <button id="bMore" class="cap" aria-expanded="false" aria-controls="more" title="More tools">
+        <svg viewBox="0 0 18 18" aria-hidden="true">
+          <path d="M3 7.200h3.200v3.600H3zM7.400 7.200h3.200v3.600H7.400zM11.800 7.200H15v3.600h-3.200z" /></svg
+        ><span>More</span>
+      </button>
       <span id="more" hidden>
         <label class="num"
           >Snap to
@@ -161,25 +195,34 @@
       <div class="group helpers" role="group" aria-label="Help with the song">
         <button
           id="bCheck"
+          class="cap"
           aria-expanded="false"
           aria-controls="check"
           title="Finds wrong notes, clashes and tracks that are too loud, and fixes them"
         >
-          <svg class="line" viewBox="0 0 18 18" aria-hidden="true"><path d="M2 9h3l2-5 4 10 2-5h3" /></svg>What sounds
-          off?
+          <svg class="line" viewBox="0 0 18 18" aria-hidden="true"><path d="M2 9h3l2-5 4 10 2-5h3" /></svg
+          ><span>What sounds off?</span>
         </button>
         <button
           id="bClean"
+          class="cap"
           aria-expanded="false"
           aria-controls="clean"
           title="Find and remove notes and beats that probably aren't in the song"
         >
-          <svg class="line" viewBox="0 0 18 18" aria-hidden="true"><path d="M2 4h14l-5 6v5l-4-2v-3z" /></svg>Clean
+          <svg class="line" viewBox="0 0 18 18" aria-hidden="true"><path d="M2 4h14l-5 6v5l-4-2v-3z" /></svg
+          ><span>Clean</span>
         </button>
-        <button id="bIdeas" aria-expanded="false" aria-controls="ideas">
+        <button
+          id="bIdeas"
+          class="cap"
+          aria-expanded="false"
+          aria-controls="ideas"
+          title="Add chords, beats, bass lines, melodies and moods"
+        >
           <svg class="line" viewBox="0 0 18 18" aria-hidden="true">
             <path d="M7 13V4l8-1.500v9M7 13a2 2 0 1 1-2-2 2 2 0 0 1 2 2zM15 11.500a2 2 0 1 1-2-2 2 2 0 0 1 2 2z" /></svg
-          >Add chords<span> and ideas</span>
+          ><span>Add chords</span>
         </button>
       </div>
     </div>

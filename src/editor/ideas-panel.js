@@ -177,7 +177,7 @@ const chordPages = {
       : `<p>Pick a genre to see the chords it uses.</p>
     ${GENRE_GROUPS.map(
       (group) =>
-        `<h3>${group.name}</h3><div class="genres">${group.genres
+        `<h3>${group.name}</h3><div class="genres" data-group="${group.name}">${group.genres
           .map(({ id, name }) => `<button data-genre="${id}">${name}</button>`)
           .join('')}</div>`,
     ).join('')}`,
@@ -290,7 +290,8 @@ function render() {
   if ($('ideas').hidden) return;
   $('tabs').innerHTML = Object.entries(TABS)
     .map(
-      ([id, name]) => `<button role="tab" data-tab="${id}" aria-selected="${id === tab}">${symbol(id)}${name}</button>`,
+      ([id, name]) =>
+        `<button class="cap" role="tab" data-tab="${id}" aria-selected="${id === tab}">${symbol(id)}<span>${name}</span></button>`,
     )
     .join('');
   const { scrollTop } = $('ideaBody');

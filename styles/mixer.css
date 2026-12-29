@@ -27,7 +27,7 @@
   stroke-width: 3;
 }
 .knob .rail {
-  stroke: #0d0d0d;
+  stroke: #0b0b0b;
 }
 .knob .amount {
   stroke: var(--c, var(--add));
@@ -115,7 +115,7 @@
   display: grid;
   grid-template-columns: minmax(0, auto) 116px minmax(330px, 1fr);
   grid-template-rows: minmax(0, 1fr);
-  border-top: 1px solid #000;
+  border-top: 1px solid #0b0b0b;
 }
 #strips {
   display: flex;
@@ -123,8 +123,8 @@
 }
 #mainStrip {
   display: flex;
-  border-left: 3px solid #000;
-  border-right: 3px solid #000;
+  border-left: 3px solid #0b0b0b;
+  border-right: 3px solid #0b0b0b;
 }
 .strip {
   flex: 0 0 138px;
@@ -134,7 +134,7 @@
   gap: 7px;
   padding: 0 5px 8px;
   background: var(--panel);
-  border-right: 1px solid #000;
+  border-right: 1px solid #0b0b0b;
   border-top: 4px solid var(--c, var(--soft));
   cursor: pointer;
 }
@@ -143,7 +143,7 @@
   border-right: 0;
 }
 .strip[aria-current='true'] {
-  background: #2e2e2e;
+  background: var(--lift);
 }
 .strip .stripName,
 .strip .stripFx {
@@ -201,11 +201,11 @@
 }
 .stripFx span {
   padding: 0 4px;
-  border-radius: 2px;
-  background: color-mix(in srgb, var(--add) 34%, #1a1a1a);
+  border-radius: 7px;
+  background: color-mix(in srgb, var(--add) 34%, #191919);
 }
 .stripFx .off {
-  background: #333;
+  background: var(--key);
   color: var(--soft);
   text-decoration: line-through;
 }
@@ -243,16 +243,16 @@
   width: 26px;
   height: 16px;
   margin: 0 0 0 -11px;
-  border: 1px solid #000;
+  border: 1px solid #0b0b0b;
   border-radius: 3px;
-  background: linear-gradient(#5a5a5a, #494949 6px, #e9e7e3 6px 8px, #494949 8px, #3a3a3a);
+  background: linear-gradient(#5a5a5a, #494949 6px, #f1efea 6px 8px, #494949 8px, #3a3a3a);
 }
 .fader input::-moz-range-thumb {
   width: 26px;
   height: 16px;
-  border: 1px solid #000;
+  border: 1px solid #0b0b0b;
   border-radius: 3px;
-  background: linear-gradient(#5a5a5a, #494949 6px, #e9e7e3 6px 8px, #494949 8px, #3a3a3a);
+  background: linear-gradient(#5a5a5a, #494949 6px, #f1efea 6px 8px, #494949 8px, #3a3a3a);
 }
 .meter {
   position: relative;
@@ -262,7 +262,7 @@
 .meter i {
   position: absolute;
   inset: 1px;
-  background: linear-gradient(#e5574a 0 6%, #e3b341 6% 22%, #6fbf59 22%);
+  background: linear-gradient(#f07f6e 0 6%, #f2b64c 6% 22%, #8fce7e 22%);
   clip-path: inset(100% 0 0 0);
 }
 .volSay {
@@ -274,12 +274,10 @@
   display: flex;
   gap: 6px;
 }
-.stripKeys button {
-  width: 34px;
-  height: 28px;
-  padding: 0;
-  display: grid;
-  place-items: center;
+.stripKeys .cap {
+  min-width: 46px;
+  height: 42px;
+  padding: 0 4px;
 }
 #rack {
   overflow-y: auto;
@@ -331,8 +329,8 @@
   flex: 0 0 auto;
   width: 232px;
   background: var(--lift);
-  border: 1px solid #000;
-  border-top: 1px solid #555;
+  border: 1px solid #0b0b0b;
+  border-top: 1px solid var(--edge);
   border-radius: 4px;
 }
 .effect header {
@@ -340,7 +338,7 @@
   align-items: center;
   gap: 4px;
   padding: 5px 6px;
-  border-bottom: 1px solid #000;
+  border-bottom: 1px solid #0b0b0b;
 }
 .effect header b {
   flex: 1;
@@ -384,7 +382,7 @@
   }
   #rack {
     grid-column: 1 / -1;
-    border-top: 3px solid #000;
+    border-top: 3px solid #0b0b0b;
     overflow: visible;
   }
   .effect {
@@ -392,7 +390,6 @@
   }
 }
 @media (pointer: coarse) {
-  .stripKeys button,
   .effect header button {
     width: 36px;
     height: 36px;

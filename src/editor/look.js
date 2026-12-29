@@ -1,4 +1,4 @@
-/* The colors of everything drawn on a canvas. They match styles/base.css: grays for the app, color for the music. */
+/* The colors of everything drawn on a canvas. They match styles/base.css: black and gray for the app, bright colors for the music. */
 export const LOOK = {
   well: '#101010',
   ground: '#171717',
@@ -8,8 +8,8 @@ export const LOOK = {
   gridFaint: '#ffffff0a',
   gridBeat: '#ffffff14',
   gridBar: '#565656',
-  ink: '#e9e7e3',
-  soft: '#a8a5a0',
+  ink: '#f1efea',
+  soft: '#aeaba6',
   onColor: '#141414',
   keyWhite: '#a9a6a0', // dimmed, so that the keys don't outshine the notes
   keyBlack: '#1d1d1d',
@@ -17,7 +17,7 @@ export const LOOK = {
   clip: '#2c2c2c',
   clipSelected: '#3d3d3d',
   picked: '#ffffff',
-  loop: '#e3b341',
-  loopWash: '#e3b3410f',
-  boxWash: '#e9e7e31f',
+  loop: '#f2b64c',
+  loopWash: '#f2b64c0f',
+  boxWash: '#f1efea1f',
 };

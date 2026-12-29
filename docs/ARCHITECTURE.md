@@ -123,7 +123,7 @@ changed are dropped when another song opens. Recordings are stored once and shar
 
 ## The look
 
-The app is gray and split by thin lines; color is kept for the music. `styles/base.css` holds the colors for the page and
+The app is black and gray with five bright colors, and each color has one job: sky adds or opens, leaf plays, marigold loops, lilac helps and coral removes. The main buttons have an icon with a word under it (the class `cap`). `styles/base.css` holds the colors for the page and
 `src/editor/look.js` the matching ones for the canvases. Track colors are `TRACK_COLORS` in `src/util.js`. When they
 change, add the old list to `src/project/upgrade.js` so that saved songs follow.
 

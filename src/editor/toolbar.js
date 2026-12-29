@@ -20,6 +20,7 @@ import { requestDraw, view, zoomTime } from './view.js';
 /* the play button shows what pressing it will do */
 export function showPlaying(playing) {
   $('pIcon').setAttribute('d', playing ? 'M4 3h4v12H4zM11 3h4v12h-4z' : 'M4 2l12 7-12 7z');
+  $('pSay').textContent = playing ? 'Pause' : 'Play';
   $('bPlay').setAttribute('aria-label', playing ? 'Pause' : 'Play');
 }
 
@@ -89,7 +90,7 @@ export function initToolbar() {
     const open = $('more').hidden;
     $('more').hidden = !open;
     $('bMore').setAttribute('aria-expanded', open);
-    $('bMore').textContent = open ? 'Less' : 'More';
+    $('bMore').querySelector('span').textContent = open ? 'Less' : 'More';
   });
 
   listen('stay', (e) => (state.stayInKey = e.target.checked), 'change');

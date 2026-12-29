@@ -6,6 +6,7 @@ const RENAMED = { gnome: 'squeak', candy: 'bouncy', holiday: 'bells' };
 const OLD_COLORS = [
   ['#ff7d9c', '#63e0b4', '#ffd95a', '#7cc8ff', '#ff9f5a', '#c9a2ff', '#b8e466', '#f7c6b0'],
   ['#7aa2ff', '#ffb35c', '#ffd447', '#ff7f9f', '#5fd0e6', '#b79bff', '#ff8a5c', '#b9c4de'],
+  ['#6d9fd6', '#dba14f', '#cfc060', '#d4727b', '#5fae9f', '#a18bcb', '#cf8258', '#a7abae'],
 ];
 export const FIRST_SOURCE = 1e9; // the id given to the one recording older projects could have
 

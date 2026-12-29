@@ -57,8 +57,8 @@ function strip(track) {
     <button class="stripFx" data-focus="${track.id}-fx" title="Show the effects of ${name}">${effectNames(track.fx)}</button>
     ${fader(track.id, name, track.vol)}
     <div class="stripKeys">
-      <button data-do="mute" data-focus="${track.id}-mute" aria-pressed="${track.mute}" title="${track.mute ? 'Turn on' : 'Turn off'}" aria-label="Mute ${name}">${icon(track.mute ? 'muted' : 'sound')}</button>
-      <button data-do="solo" data-focus="${track.id}-solo" aria-pressed="${track.solo}" title="Hear only this" aria-label="Hear only ${name}">${icon('alone')}</button>
+      <button class="cap m" data-do="mute" data-focus="${track.id}-mute" aria-pressed="${track.mute}" title="${track.mute ? 'Turn on' : 'Turn off'}" aria-label="Mute ${name}">${icon(track.mute ? 'muted' : 'sound')}<span>${track.mute ? 'Muted' : 'Mute'}</span></button>
+      <button class="cap s" data-do="solo" data-focus="${track.id}-solo" aria-pressed="${track.solo}" title="Hear only this" aria-label="Hear only ${name}">${icon('alone')}<span>Solo</span></button>
     </div>
   </div>`;
 }

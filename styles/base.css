@@ -1,29 +1,28 @@
-/* One rule for buttons: anything you can press is a raised key (lighter, outlined, with a lower edge). Anything flat is
-   just information. A key that is switched on turns white.
-   Buttons that do the same kind of thing stand in one box, and a few kinds have a color of their own:
-     green plays, blue adds something, teal helps with the song, yellow loops, red removes, white finishes (export).
-   Everything else is gray. The color never says it alone: place, icon and words say it too. */
+/* The app is black and gray, with five bright colors that each have one job, everywhere:
+     sky adds or opens something, leaf plays, marigold loops, lilac helps with the song, coral removes. Cream finishes.
+   The same five color the tracks. A color never says it alone: the place, the icon and the word say it too.
+   Anything you can press is a raised key. The main ones carry an icon with a word under it (.cap). */
 :root {
   color-scheme: dark;
   --well: #101010;
   --bg: #171717;
   --panel: #1e1e1e;
   --lift: #2c2c2c;
-  --key: #383838;
-  --key-over: #484848;
-  --key-edge: #626262;
+  --key: #343434;
+  --key-over: #444;
+  --key-edge: #565656;
   --key-under: #0b0b0b;
   --line: #333;
   --edge: #4a4a4a;
-  --ink: #e9e7e3;
-  --soft: #a8a5a0;
+  --ink: #f1efea;
+  --soft: #aeaba6;
   --on-ink: #141414;
-  --loop: #e3b341;
-  --bad: #e5847a;
-  --good: #7fb98a;
-  --play: #8fce72;
-  --add: #7fb0ea;
-  --help: #62c4b7;
+  --loop: #f2b64c;
+  --bad: #f07f6e;
+  --good: #8fce7e;
+  --play: #8fce7e;
+  --add: #74b9e8;
+  --help: #b9a1ec;
 }
 * {
   box-sizing: border-box;
@@ -56,7 +55,7 @@ select,
 .num {
   height: 34px;
   border: 1px solid var(--key-edge);
-  border-radius: 4px;
+  border-radius: 9px;
   padding: 0 12px;
   cursor: pointer;
   white-space: nowrap;
@@ -130,26 +129,56 @@ button[aria-pressed='true']:hover {
 .helpers button {
   --tone: var(--help);
 }
-.removes {
+.loops {
+  --tone: var(--loop);
+}
+.sky {
+  --tone: var(--add);
+}
+.coral {
   --tone: var(--bad);
 }
-:is(.plays, .adds, .helps, .removes, .helpers button) {
-  background: color-mix(in srgb, var(--tone) 20%, #2b2b2b);
-  border-color: color-mix(in srgb, var(--tone) 60%, #2b2b2b);
+/* the ones people need most are filled in, the others only have a colored icon */
+:is(.plays, .adds, .helps),
+:is(.plays, .adds, .helps):hover {
+  background: var(--tone);
+  border-color: var(--tone);
+  color: var(--on-ink);
+  font-weight: 600;
 }
-:is(.plays, .adds, .helps, .removes, .helpers button):hover {
-  background: color-mix(in srgb, var(--tone) 34%, #2b2b2b);
+:is(.plays, .adds, .helps):hover {
+  background: color-mix(in srgb, var(--tone) 80%, #fff);
 }
-:is(.plays, .adds, .helps, .removes, .helpers button) svg {
+:is(.sky, .coral, .loops, .helpers button) svg {
   color: var(--tone);
 }
-.helpers button[aria-pressed='true'],
-.helpers button[aria-pressed='true']:hover {
+:is(.loops, .helpers button)[aria-pressed='true'],
+:is(.loops, .helpers button)[aria-pressed='true']:hover {
   background: var(--tone);
   border-color: var(--tone);
 }
-.helpers button[aria-pressed='true'] svg {
-  color: inherit;
+[aria-pressed='true'] svg {
+  color: inherit !important;
+}
+/* an icon with its word under it */
+.cap {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  min-width: 50px;
+  height: 46px;
+  padding: 0 7px;
+  font-size: 11.5px;
+  font-weight: 500;
+  line-height: 1.1;
+}
+.cap svg {
+  width: 18px;
+  height: 18px;
+  margin: 0;
+  flex: none;
 }
 :focus-visible {
   outline: 2px solid var(--ink);
@@ -158,14 +187,14 @@ button[aria-pressed='true']:hover {
 input[type='number'],
 input[type='text'] {
   border: 1px solid var(--line);
-  border-radius: 2px;
+  border-radius: 7px;
   background: var(--well);
   height: 34px;
   padding: 0 8px;
 }
 input[type='checkbox'],
 input[type='radio'] {
-  accent-color: var(--ink);
+  accent-color: var(--add);
 }
 /* sliders look like the faders on a mixing desk: a thin slot and a cap with a line across it */
 input[type='range'] {
@@ -193,17 +222,17 @@ input[type='range']::-webkit-slider-thumb {
   margin-top: -9px;
   border: 0;
   border-radius: 1px;
-  background: linear-gradient(90deg, #a8a5a0 5px, #4a4a4a 5px 7px, #a8a5a0 7px);
+  background: linear-gradient(90deg, #a8a5a0 5px, #3a3a3a 5px 7px, #a8a5a0 7px);
 }
 input[type='range']::-moz-range-thumb {
   width: 12px;
   height: 20px;
   border: 0;
   border-radius: 1px;
-  background: linear-gradient(90deg, #a8a5a0 5px, #4a4a4a 5px 7px, #a8a5a0 7px);
+  background: linear-gradient(90deg, #a8a5a0 5px, #3a3a3a 5px 7px, #a8a5a0 7px);
 }
 input[type='range']:hover::-webkit-slider-thumb {
-  background: linear-gradient(90deg, #e9e7e3 5px, #4a4a4a 5px 7px, #e9e7e3 7px);
+  background: linear-gradient(90deg, #f1efea 5px, #3a3a3a 5px 7px, #f1efea 7px);
 }
 canvas {
   display: block;
@@ -216,7 +245,7 @@ canvas {
   display: none !important;
 }
 @media (pointer: coarse) {
-  button,
+  button:not(.cap),
   select,
   .button,
   .num,

@@ -79,9 +79,9 @@ function trackRow(track) {
   const name = escapeHtml(track.name);
   return `<div class="tr" data-t="${track.id}" style="--c:${track.color}" aria-current="${track.id === state.trackId}">
     <b></b>${symbol(symbolFor(track, sourceOf(track)))}<button class="nm">${name}<small>${escapeHtml(soundName(track))}</small></button>
-    <button class="m" aria-pressed="${track.mute}" title="${track.mute ? 'Turn on' : 'Turn off'}" aria-label="Mute ${name}">${icon(track.mute ? 'muted' : 'sound')}</button>
-    <button class="s" aria-pressed="${track.solo}" title="Hear only this" aria-label="Hear only ${name}">${icon('alone')}</button>
-    <button class="del" title="Remove this track" aria-label="Remove ${name}">${icon('trash')}</button>
+    <button class="cap m" aria-pressed="${track.mute}" title="${track.mute ? 'Turn on' : 'Turn off'}" aria-label="Mute ${name}">${icon(track.mute ? 'muted' : 'sound')}<span>${track.mute ? 'Muted' : 'Mute'}</span></button>
+    <button class="cap s" aria-pressed="${track.solo}" title="Hear only this" aria-label="Hear only ${name}">${icon('alone')}<span>Solo</span></button>
+    <button class="cap del" title="Remove this track" aria-label="Remove ${name}">${icon('trash')}<span>Delete</span></button>
   </div>`;
 }
 
@@ -136,11 +136,10 @@ export function renderPanels() {
     `<div class="knobs" style="--c:${t.color}">${Object.keys(TRACK_KNOBS)
       .map((k) => trackKnob(t, k, 'bar'))
       .join('')}</div>` +
-    `<button id="bMixer" aria-expanded="false" aria-controls="mixer" title="All tracks side by side, with effects (M)"><svg class="line" viewBox="0 0 18 18" aria-hidden="true"><path d="M4 2v5M4 11v5M9 2v2M9 8v8M14 2v8M14 14v2M2 9h4M7 6h4M12 12h4" /></svg>Mixer${t.fx?.length ? `<span class="count">${t.fx.length}</span>` : ''}</button>` +
+    `<button id="bMixer" class="cap" aria-expanded="false" aria-controls="mixer" title="All tracks side by side, with effects (M)"><svg class="line" viewBox="0 0 18 18" aria-hidden="true"><path d="M4 2v5M4 11v5M9 2v2M9 8v8M14 2v8M14 14v2M2 9h4M7 6h4M12 12h4" /></svg><span>Mixer</span>${t.fx?.length ? `<span class="count">${t.fx.length}</span>` : ''}</button>` +
     (t.type === 'audio'
       ? '<button id="clipM">Mute clip</button>' + (source?.kind ? '' : '<button id="again">Find notes again</button>')
-      : '') +
-    '<button id="tDel" class="removes">Remove track</button>';
+      : '');
   $('bpm').value = Math.round(state.project.bpm * 100) / 100;
   $('key').value = state.project.key ? state.project.key.root + (state.project.key.minor ? 'm' : '') : '';
   $('bLoop').setAttribute('aria-pressed', state.project.loop.on);
@@ -350,6 +349,5 @@ export function initPanels() {
       renderToolbar();
     }
     if (e.target.id === 'again') emit('open-song', { again: currentTrack().source });
-    if (e.target.id === 'tDel') removeTrack(state.trackId);
   });
 }
