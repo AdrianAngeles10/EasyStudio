@@ -6,6 +6,9 @@ const MIDDLE = STRIP_HEIGHT / 2; // where the third line of the staff is
 const SAME_TIME = SPACE * 1.3; // notes closer than this are played together
 const LENGTHS = [4, 2, 1, 0.5, 0.25, 0.125, 0.0625]; // in beats, for the kinds of note the reader knows
 const EPS = 1e-3;
+/* the numbers and round letters of chord names look a little like notes, far outside the staff */
+const DOUBTFUL = 0.55;
+const FAR = 7; // steps from the middle line
 
 /* white keys counted from the lowest C: how high the middle line is for each clef */
 const MIDDLE_LINE = { G: 34, G8: 27, F: 22 };
@@ -153,12 +156,48 @@ function timeStaff(columns, expected) {
   return { ...best, fits: true, isRepaired: true };
 }
 
+/* The staves of one bar as a single row of columns. A melody can wander from one staff to the other in the middle of a
+   bar, and then neither staff adds up by itself. Returns true if the bar does add up like this, and times it */
+function timeTogether(staves, alone, expected) {
+  if (!expected || staves.length < 2) return false;
+  const parts = staves.filter((_, i) => alone[i] && !alone[i].isRest);
+  if (parts.length < 2) return false;
+  const all = columnsOf(parts.flat().flatMap((column) => column.events));
+
+  /* staves that add up by themselves, without guessing, and agree about the notes above each other are right already */
+  const startOf = new Map();
+  staves.forEach((columns, i) => {
+    if (alone[i] && !alone[i].isRest) columns.forEach(({ events }, c) => events.forEach((e) => startOf.set(e, alone[i].starts[c]))); // prettier-ignore
+  });
+  const isAgreed = all.every(({ events }) =>
+    events.every((e) => Math.abs(startOf.get(e) - startOf.get(events[0])) < EPS),
+  );
+  if (isAgreed && alone.every((t) => !t || t.isRest || (t.fits && !t.isRepaired))) return false;
+
+  const events = all.flatMap((column) => column.events);
+  const before = events.map((e) => e.l);
+  for (const e of events) e.l = e.choices[0].l;
+  const timed = timeStaff(all, expected);
+  /* guessing is only better than what the staves say by themselves when they don't add up either */
+  const isGuess = timed.isRepaired && isAgreed && alone.every((t) => !t || t.fits);
+  if (!timed.fits || isGuess) {
+    events.forEach((e, i) => (e.l = before[i]));
+    return false;
+  }
+  all.forEach((column, c) => column.events.forEach((e) => (e.s = timed.starts[c])));
+  staves.forEach((columns, i) => {
+    if (alone[i]?.isRest) for (const { events } of columns) for (const e of events) e.s = 0;
+  });
+  return true;
+}
+
 const snap = (beat) => Math.round(beat * 8) / 8;
 
 /* times a bar on all staves together. staves: the columns of each one */
 function timeBar(staves, expected) {
   for (const columns of staves) for (const { events } of columns) for (const e of events) e.l = e.choices[0].l;
   const alone = staves.map((columns) => timeStaff(columns, expected));
+  if (timeTogether(staves, alone, expected)) return { length: expected, fits: true, isAgreed: true };
   const sure = alone.filter((t) => t?.fits && !t.isRest);
   const all = columnsOf(staves.flat().flatMap((column) => column.events));
   const together = walk(all, (e) => e.l);
@@ -250,7 +289,10 @@ function readRow(staves) {
     staff.times = symbols.filter((s) => s.kind === 'time');
     /* the dots of a clef can look like notes */
     const start = staff.clefs[0]?.x < SPACE * 8 ? staff.clefs[0].x + SPACE * 1.4 : 0;
-    staff.heads = symbols.filter((s) => s.kind === 'note' && s.x > start).map((s) => ({ ...s, step: stepOf(s) }));
+    staff.heads = symbols
+      .filter((s) => s.kind === 'note' && s.x > start)
+      .map((s) => ({ ...s, step: stepOf(s) }))
+      .filter((s) => !(s.sure < DOUBTFUL && Math.abs(s.step) > FAR));
     pairSigns(
       symbols.filter((s) => s.kind[0] === 'a'),
       staff.heads,

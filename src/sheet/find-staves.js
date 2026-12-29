@@ -276,31 +276,34 @@ function evenOut(all) {
   const curve = gentleCurve(all);
   const near = all.filter((p) => Math.abs(p.middle - curve(p.x)) < 3);
   const points = near.length > all.length * 0.4 ? near : all;
-  const at = (x, key) => {
-    /* a straight line through the points nearby, ignoring the odd one out */
+  /* a straight line through some points */
+  const fit = (list, key) => {
+    const mx = list.reduce((sum, p) => sum + p.x, 0) / list.length;
+    const my = list.reduce((sum, p) => sum + p[key], 0) / list.length;
+    let up = 0;
+    let down = 1e-9;
+    for (const p of list) {
+      up += (p.x - mx) * (p[key] - my);
+      down += (p.x - mx) ** 2;
+    }
+    return (v) => my + (up / down) * (v - mx);
+  };
+  /* the size changes slowly, so the whole staff has a say in it */
+  const spaceAt = fit(points, 'space');
+  const middleAt = (x) => {
+    /* only the points nearby, ignoring the odd one out */
     let near = points.filter((p) => Math.abs(p.x - x) <= 45);
     if (near.length < 4) near = points;
-    const fit = (list) => {
-      const mx = list.reduce((s, p) => s + p.x, 0) / list.length;
-      const my = list.reduce((s, p) => s + p[key], 0) / list.length;
-      let up = 0;
-      let down = 1e-9;
-      for (const p of list) {
-        up += (p.x - mx) * (p[key] - my);
-        down += (p.x - mx) ** 2;
-      }
-      return (v) => my + (up / down) * (v - mx);
-    };
-    let line = fit(near);
-    const kept = near.filter((p) => Math.abs(p[key] - line(p.x)) < 1);
-    if (kept.length > 3) line = fit(kept);
+    let line = fit(near, 'middle');
+    const kept = near.filter((p) => Math.abs(p.middle - line(p.x)) < 1);
+    if (kept.length > 3) line = fit(kept, 'middle');
     return line(x);
   };
   const first = points[0].x;
   const last = points[points.length - 1].x;
   const samples = [];
   for (let x = first; ; x = Math.min(last, x + 20)) {
-    samples.push({ x, middle: at(x, 'middle'), space: at(x, 'space') });
+    samples.push({ x, middle: middleAt(x), space: spaceAt(x) });
     if (x >= last) break;
   }
   return (x) => {
@@ -314,6 +317,56 @@ function evenOut(all) {
       middle: a.middle + (b.middle - a.middle) * t + (x - inside) * slope,
       space: a.space + (b.space - a.space) * t,
     };
+  };
+}
+
+/* Corrects the size and height of a whole staff at once. Following it from place to place leaves a small error, and a few
+   percent put a note high above the staff on the wrong step. The right size is where its five lines are blackest. In a
+   photo one end can be bigger than the other, so both ends are measured */
+function measure(lines, { from, to, at }) {
+  const places = [];
+  for (let x = Math.ceil(from); x <= to; x += 3) {
+    const { middle } = at(x);
+    places.push({ x: Math.min(lines.width - 1, x), middle, t: (x - from) / (to - from) });
+  }
+  const [left, right] = [at(from).space, at(to).space];
+  /* how much to change: the height at both ends in pixels, and the size at both ends in percent */
+  const best = { up: [0, 0], size: [0, 0] };
+  const spaceAt = (t, { size }) => left * (1 + size[0] / 100) * (1 - t) + right * (1 + size[1] / 100) * t;
+  const blackness = (change) => {
+    let sum = 0;
+    for (const { x, middle, t } of places) {
+      const space = spaceAt(t, change);
+      for (let line = -2; line <= 2; line++) {
+        const y = middle + change.up[0] * (1 - t) + change.up[1] * t + line * space;
+        const row = Math.floor(y);
+        if (row < 0 || row + 1 >= lines.height) continue;
+        const i = row * lines.width + x;
+        sum += lines.data[i] * (row + 1 - y) + lines.data[i + lines.width] * (y - row);
+      }
+    }
+    return sum;
+  };
+  let most = blackness(best);
+  for (const [key, step, reach] of [
+    ['up', 0.25, 6],
+    ['size', 1, 8],
+    ['up', 0.25, 4],
+    ['size', 0.5, 6],
+    ['up', 0.125, 4],
+    ['size', 0.5, 4],
+  ]) {
+    const [a, b] = best[key];
+    for (let i = -reach; i <= reach; i++)
+      for (let k = -reach; k <= reach; k++) {
+        const change = { ...best, [key]: [a + i * step, b + k * step] };
+        const sum = blackness(change);
+        if (sum > most) [most, best[key]] = [sum, change[key]];
+      }
+  }
+  return (x) => {
+    const t = Math.max(0, Math.min(1, (x - from) / (to - from)));
+    return { middle: at(x).middle + best.up[0] * (1 - t) + best.up[1] * t, space: spaceAt(t, best) };
   };
 }
 
@@ -347,7 +400,7 @@ function traceStaves(page) {
     if (to - from < WORK_SPACE * 8) continue;
     const clear = points.filter((p) => p.score > 0.6).length / ((to - from) / STEP + 1);
     if (clear < 0.6) continue;
-    staves.push({ from, to, at: evenOut(points) });
+    staves.push({ from, to, at: measure(lines, { from, to, at: evenOut(points) }) });
   }
   /* leftovers inside a staff that was found twice, or text that looked like lines */
   const longest = Math.max(0, ...staves.map((s) => s.to - s.from));
@@ -389,10 +442,14 @@ function isJoined(page, upper, lower) {
   return false;
 }
 
-function cutStrip(page, staff) {
-  const first = staff.from - WORK_SPACE * 2.5;
-  const length = staff.to - staff.from + WORK_SPACE * 4;
-  const space = staff.at((staff.from + staff.to) / 2).space;
+/* Staves that are played together are cut out with the same start and the same scale from left to right. Measuring each
+   by itself is never exact, and a few percent are enough to move a note into another bar. */
+function cutStrip(page, staff, together) {
+  const from = Math.min(...together.map((s) => s.from));
+  const to = Math.max(...together.map((s) => s.to));
+  const first = from - WORK_SPACE * 2.5;
+  const length = to - from + WORK_SPACE * 4;
+  const space = median(together.map((s) => s.at((s.from + s.to) / 2).space));
   const width = Math.ceil(((length / space) * SPACE) / 16) * 16;
   const strip = plane(width, STRIP_HEIGHT);
   for (let x = 0; x < width; x++) {
@@ -440,19 +497,23 @@ export function findStaves(pixels) {
   const { page, space, traced } = best;
   const size = median(traced.map((s) => s.at((s.from + s.to) / 2).space)) || 0;
   let system = 0;
-  const staves = traced
+  const found = traced
     .filter((s) => Math.abs(s.at((s.from + s.to) / 2).space / size - 1) < 0.3)
     .map((staff, i, all) => {
       if (i && !isJoined(page, all[i - 1], staff)) system++;
-      const { strip, toPage } = cutStrip(page, staff);
-      return {
-        system,
-        strip,
-        toPage: (x, y) => {
-          const [px, py] = toPage(x, y);
-          return [px / page.width, py / page.height];
-        },
-      };
+      return { staff, system };
     });
+  const staves = found.map(({ staff, system }) => {
+    const together = found.filter((other) => other.system === system).map((other) => other.staff);
+    const { strip, toPage } = cutStrip(page, staff, together);
+    return {
+      system,
+      strip,
+      toPage: (x, y) => {
+        const [px, py] = toPage(x, y);
+        return [px / page.width, py / page.height];
+      },
+    };
+  });
   return { staves, space: (space * pixels.width) / ink.width };
 }

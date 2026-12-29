@@ -218,3 +218,35 @@ test('names typed by people cannot break the picture', () => {
   const { svg } = drawPicture(writeScore(song, song.tracks), 100);
   assert.doesNotMatch(svg(10), /<script|<b>/);
 });
+
+test('a hand that moves to the other staff keeps the time', () => {
+  const time = { ...sign('time', 60), time: '4/4' };
+  /* the left hand plays eight eighths: five on its own staff and three on the upper one, under a melody */
+  const { parts, bars } = readScore(
+    page(
+      [sign('cG', 20, -2), time, note(100, 6, 2), note(140, 5, 1), note(200, -1, 3), note(220, 3, 3), note(240, -1, 3)],
+      [sign('cF', 20, 2), time, note(100, -3, 3), note(120, 4, 3), note(140, 6, 3), note(160, 4, 3), note(180, 6, 3)],
+    ),
+  );
+  assert.ok(bars[0].fits);
+  assert.deepEqual(parts[0].map((n) => n.s), [0, 1, 2.5, 3, 3.5]); // prettier-ignore
+  assert.deepEqual(parts[1].map((n) => n.s), [0, 0.5, 1, 1.5, 2]); // prettier-ignore
+});
+
+test('staves that play together are cut out with one scale, so that their bars line up', () => {
+  /* the lines of the lower staff are a little closer together */
+  const upper = paper([100], { space: 7.4 });
+  const lower = paper([240], { space: 7 });
+  const both = { ...upper, data: upper.data.map((v, i) => Math.min(v, lower.data[i])) };
+  for (let y = 100; y < 268; y++)
+    for (const x of [60, 61, 62]) both.data.fill(20, (y * 900 + x) * 4, (y * 900 + x) * 4 + 3);
+  const { staves } = findStaves(both);
+  assert.deepEqual(staves.map((staff) => staff.system), [0, 0]); // prettier-ignore
+  for (const x of [50, 400, 800]) assert.equal(staves[0].toPage(x, 72)[0], staves[1].toPage(x, 72)[0]);
+});
+
+test('faint notes far outside the staff are chord names', () => {
+  const ghost = { ...note(140, 10, 0), sure: 0.45 };
+  const { parts } = readScore(page([sign('cG', 20, -2), { ...note(100, 10, 2), sure: 0.9 }, ghost, note(180, 0, 2)]));
+  assert.equal(parts[0].length, 2);
+});
