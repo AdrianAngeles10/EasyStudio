@@ -56,6 +56,13 @@ Steps 1 to 4 are slow and their result is kept, so "Find notes again" with diffe
 added song into the project's key and tempo. The recordings are too big to save with the song, so they are kept apart in
 `state.recordings`, and `playback/recording.js` stretches them to fit.
 
+## Mixer and effects
+
+`audio/effects.js` has a recipe for every effect: its knobs, and how to build it from Web Audio nodes. The mixer screen and
+the song files read the same recipes, so a new effect only has to be added there. `createRack()` connects a track's effects
+in order and only rebuilds them when one is added, removed or moved. `audio/mixer.js` joins the tracks, for playing and for
+export alike. `editor/mixer-panel.js` draws the strips and the rack, and `editor/knob.js` the knobs.
+
 ## Song files to share
 
 `project/song-file.js` turns a song into a text file and back. `cleanSong()` holds the list of everything a song may

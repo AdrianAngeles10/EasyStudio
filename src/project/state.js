@@ -38,6 +38,8 @@ export const createTrack = (name, type, inst, color, notes = [], more = {}) => (
   tone: 1,
   echo: 0,
   space: 0.1,
+  pan: 0, // -1 is left, 1 is right
+  fx: [], // the effects, in order. See audio/effects.js
   mute: false,
   solo: false,
   notes,

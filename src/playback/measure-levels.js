@@ -1,5 +1,6 @@
 /* Listens to each track by itself, faster than real time, to find out how loud it really is. The volume sliders alone
    don't say, because some instruments are much louder than others. */
+import { createRack } from '../audio/effects.js';
 import { toneToCutoff, volumeToGain } from '../audio/mixer.js';
 import { playDrum, playNote } from '../audio/synth.js';
 import { isAudible, secondsPerBeat, state } from '../project/state.js';
@@ -24,12 +25,15 @@ async function measure(track) {
   const ctx = new OfflineAudioContext(1, Math.ceil(BEATS * beat * RATE), RATE);
   const input = ctx.createGain();
   const tone = ctx.createBiquadFilter();
+  const rack = createRack(ctx);
   const ear = ctx.createBiquadFilter(); // ears hear low notes as quieter than they are
   input.gain.value = volumeToGain(track.vol);
   tone.frequency.value = toneToCutoff(track.tone);
   ear.type = 'highpass';
   ear.frequency.value = 150;
-  input.connect(tone).connect(ear).connect(ctx.destination);
+  rack.set(track.fx, state.project.bpm);
+  input.connect(tone).connect(rack.input);
+  rack.output.connect(ear).connect(ctx.destination);
   for (const n of track.notes) {
     if (n.s < from || n.s >= from + BEATS) continue;
     const at = (n.s - from) * beat;

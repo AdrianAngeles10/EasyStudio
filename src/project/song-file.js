@@ -4,6 +4,7 @@
    added to projects later stay on this computer. Opening goes through the same list, because a file from someone else
    could contain anything. */
 import { DRUM_KITS, DRUM_NAMES } from '../audio/drum-kits.js';
+import { EFFECTS, cleanEffects } from '../audio/effects.js';
 import { INSTRUMENTS } from '../audio/instruments.js';
 import { keyName } from '../music/theory.js';
 import { TRACK_COLORS, clamp, formatTime } from '../util.js';
@@ -71,6 +72,8 @@ function cleanTrack(track, at) {
     tone: number(track.tone, 0, 1, 1),
     echo: number(track.echo, 0, 1, 0),
     space: number(track.space, 0, 1, 0.1),
+    pan: number(track.pan, -1, 1, 0),
+    fx: cleanEffects(track.fx),
     mute: track.mute === true,
     solo: track.solo === true,
     notes: [],
@@ -152,6 +155,8 @@ export function cleanSong(raw, keeps = () => true) {
       name: SECTION_NAMES.includes(section.name) ? section.name : 'Verse',
       l: number(section.l, 0.25, LONGEST_SONG, 16),
     }));
+  if (raw.main && typeof raw.main === 'object')
+    song.main = { vol: number(raw.main.vol, 0, 1, 0.7), fx: cleanEffects(raw.main.fx) };
   if (raw.rearranged === true) song.rearranged = true;
   return { song, sourceIds };
 }
@@ -208,10 +213,11 @@ const count = (n, word) => `${n} ${word}${n === 1 ? '' : 's'}`;
 
 /* what is in the file, in words: one line each */
 export function describeSong(song) {
+  const effects = (fx) => fx.map(({ type }) => ', ' + EFFECTS[type].name).join('');
   const about = (track) => {
-    if (track.type === 'audio') return 'recorded sound';
+    if (track.type === 'audio') return 'recorded sound' + effects(track.fx);
     const sound = (track.type === 'drums' ? DRUM_KITS : INSTRUMENTS)[track.inst].name;
-    return `${sound}, ${count(track.notes.length, track.type === 'drums' ? 'hit' : 'note')}`;
+    return `${sound}, ${count(track.notes.length, track.type === 'drums' ? 'hit' : 'note')}${effects(track.fx)}`;
   };
   return [
     'Song name: ' + song.name,

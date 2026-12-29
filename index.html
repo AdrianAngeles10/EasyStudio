@@ -12,6 +12,7 @@
     <link rel="stylesheet" href="styles/base.css" />
     <link rel="stylesheet" href="styles/header.css" />
     <link rel="stylesheet" href="styles/editor.css" />
+    <link rel="stylesheet" href="styles/mixer.css" />
     <link rel="stylesheet" href="styles/dialogs.css" />
   </head>
   <body>
@@ -265,6 +266,17 @@
           <button id="kNo">Close</button>
         </header>
         <div id="checkBody" class="body" aria-live="polite"></div>
+      </section>
+      <section id="mixer" tabindex="-1" aria-labelledby="mixerT" hidden>
+        <header>
+          <h2 id="mixerT">Mixer</h2>
+          <button id="mixerNo">Close</button>
+        </header>
+        <div class="desk">
+          <div id="strips"></div>
+          <div id="mainStrip"></div>
+          <div id="rack"></div>
+        </div>
       </section>
     </main>
     <div id="say" role="status"></div>

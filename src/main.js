@@ -16,6 +16,8 @@ import { initCheckup } from './editor/checkup.js';
 import { startDrawing } from './editor/drawing.js';
 import { initDrumGrid } from './editor/drum-grid.js';
 import { initIdeas } from './editor/ideas-panel.js';
+import { initKnobs } from './editor/knob.js';
+import { initMixer } from './editor/mixer-panel.js';
 import { initPanels, renderPanels } from './editor/panels.js';
 import { initPointer } from './editor/pointer.js';
 import { initSections } from './editor/sections-bar.js';
@@ -43,7 +45,7 @@ on('project-changed', () => {
   $('bUndo').disabled = !history.past.length;
   $('bRedo').disabled = !history.future.length;
   saveSoon();
-  player.mixer?.set(state.project.tracks);
+  player.mixer?.set(state.project);
   requestDraw();
 });
 
@@ -96,6 +98,8 @@ startSaving(() =>
   showStatus("This song couldn't be saved: the browser is out of space. Delete songs you don't need in My songs."),
 );
 initPanels(); // first, because showing the demo needs the key menu to be filled
+initKnobs();
+initMixer();
 startWithDemo();
 initSaving();
 initToolbar();

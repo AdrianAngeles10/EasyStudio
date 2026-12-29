@@ -12,10 +12,11 @@ import { dropUnusedSounds, songSources } from '../project/sounds.js';
 import { createTrack, currentTrack, nextColor, selectedItems, sourceOf, state } from '../project/state.js';
 import { NOTE_NAMES, escapeHtml } from '../util.js';
 import { updateCleanPreview } from './clean-filter.js';
+import { TRACK_KNOBS, trackKnob } from './knob.js';
 import { symbol, symbolFor } from './symbols.js';
 import { requestDraw, scrollToNotes } from './view.js';
 
-function selectTrack(id) {
+export function selectTrack(id) {
   if (state.trackId === id) return;
   const was = currentTrack().type;
   state.trackId = id;
@@ -63,7 +64,7 @@ const ICONS = {
   /* headphones */
   alone: '<path d="M3 11V9a6 6 0 0 1 12 0v2M3 11h2.500v4H4a1 1 0 0 1-1-1zM15 11h-2.500v4H14a1 1 0 0 0 1-1z" />',
 };
-const icon = (name) => `<svg class="line" viewBox="0 0 18 18" aria-hidden="true">${ICONS[name]}</svg>`;
+export const icon = (name) => `<svg class="line" viewBox="0 0 18 18" aria-hidden="true">${ICONS[name]}</svg>`;
 
 const SOUND_KINDS = { file: 'Sound file', voice: 'Your mic' };
 const RECORDING_PARTS = { drums: 'Real drums', music: 'Without drums' };
@@ -115,9 +116,7 @@ let shownTrack = null;
 export function renderPanels() {
   renderTracks();
   const t = currentTrack(),
-    source = sourceOf(t),
-    sl = (k, n, tip) =>
-      `<label title="${tip}">${n}<input type="range" id="fx-${k}" data-k="${k}" min="0" max="1" step=".01" value="${t[k]}"></label>`;
+    source = sourceOf(t);
   $('fx').innerHTML =
     `<label>Name<input type="text" id="tName" maxlength="40" value="${escapeHtml(t.name)}"></label>` +
     (t.type === 'audio'
@@ -132,10 +131,10 @@ export function renderPanels() {
             '',
           )}</select></label><label>Clip volume<input type="range" id="clipG" min="0" max="1.5" step=".01" value="1"></label>`
       : `<label>Sound<select id="inst">${soundMenu(t)}</select></label>`) +
-    sl('vol', 'Volume', 'How loud this track is') +
-    sl('tone', 'Brightness', 'Lower is more muffled') +
-    sl('echo', 'Echo', 'Repeats in time with the song') +
-    sl('space', 'Room', 'Like playing in a big hall') +
+    `<div class="knobs" style="--c:${t.color}">${Object.keys(TRACK_KNOBS)
+      .map((k) => trackKnob(t, k, 'bar'))
+      .join('')}</div>` +
+    `<button id="bMixer" aria-expanded="false" aria-controls="mixer" title="All tracks side by side, with effects (M)"><svg class="line" viewBox="0 0 18 18" aria-hidden="true"><path d="M4 2v5M4 11v5M9 2v2M9 8v8M14 2v8M14 14v2M2 9h4M7 6h4M12 12h4" /></svg>Mixer${t.fx?.length ? `<span class="count">${t.fx.length}</span>` : ''}</button>` +
     (t.type === 'audio'
       ? '<button id="clipM">Mute clip</button>' + (source?.kind ? '' : '<button id="again">Find notes again</button>')
       : '') +
@@ -150,6 +149,7 @@ export function renderPanels() {
     .forEach((b) => b.setAttribute('aria-pressed', b.dataset.tool === state.tool));
   renderToolbar();
   updateCleanPreview();
+  emit('panels-shown');
   if (state.trackId === shownTrack) return;
   shownTrack = state.trackId;
   emit('track-selected');
@@ -278,7 +278,8 @@ export function initPanels() {
       k = e.target.dataset.k;
     if (k) {
       t[k] = +e.target.value;
-      if (player.context) player.mixer.set(state.project.tracks);
+      emit('knob-turned', { track: t, k });
+      if (player.context) player.mixer.set(state.project);
       requestDraw();
     }
     if (e.target.id === 'nudge') {

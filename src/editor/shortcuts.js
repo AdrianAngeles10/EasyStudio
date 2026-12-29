@@ -11,6 +11,7 @@ import {
   pasteItems,
   splitAtPlayhead,
 } from './edits.js';
+import { toggleMixer } from './mixer-panel.js';
 import { renderPanels, renderToolbar } from './panels.js';
 import { requestDraw, view } from './view.js';
 
@@ -48,6 +49,7 @@ export function initShortcuts() {
     else if (k === 'arrowleft') nudgeSelected(0, -s);
     else if (k === 'arrowright') nudgeSelected(0, s);
     else if (!c && k === 's') splitAtPlayhead();
+    else if (!c && k === 'm') toggleMixer();
     else if (!c && '123'.includes(k)) {
       state.tool = ['draw', 'select', 'erase'][+k - 1];
       renderPanels();
