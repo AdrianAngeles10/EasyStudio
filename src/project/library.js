@@ -1,5 +1,5 @@
 /* Every song the person has made, kept in this browser. project.song says which one the open project is, and because it
-   is part of the project, undoing past "New" goes back to saving the right song.
+   is part of the project, undoing past the start of a new song goes back to saving the right song.
 
    Records: 'songs'        a list of { id, name, saved, beats, bpm, fresh }
             'song:ID'      the project

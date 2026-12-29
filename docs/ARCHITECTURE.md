@@ -118,7 +118,7 @@ the right octave. The recording itself is not kept.
 ## Saving
 
 `project/library.js` keeps each song and its versions in IndexedDB. Which song a project belongs to is stored in the
-project itself (`project.song`), so undoing past "New" goes back to saving the right one. Ready-made songs that nobody
+project itself (`project.song`), so undoing past the start of a new song goes back to saving the right one. Ready-made songs that nobody
 changed are dropped when another song opens. Recordings are stored once and shared by every song and version using them.
 
 ## The look

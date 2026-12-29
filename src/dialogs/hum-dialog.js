@@ -143,7 +143,7 @@ async function openFile(file) {
     const buffer = await wakeAudio().decodeAudioData(await file.arrayBuffer());
     if (buffer.duration > LONGEST_FILE) {
       show('ready');
-      return showError('That is over three minutes long. Use Open song or video for whole songs.');
+      return showError('That is over three minutes long. Use Import for whole songs.');
     }
     await understand(buffer, null);
   } catch (error) {

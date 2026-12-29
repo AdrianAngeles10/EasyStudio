@@ -26,11 +26,10 @@
             <path fill="#d4727b" d="M15 1h9v5h-9z" /></svg
           >ggeasy studios
         </h1>
-        <button id="bNew" title="Start a new song">New</button>
+        <button id="bImport" title="Import a song, video, sheet music or song file, or start a new song">Import</button>
         <button id="bSongs" title="Open another song or go back to an older version">
-          <span class="wide2">My </span>songs
+          <span class="wide2">My </span>saved songs
         </button>
-        <button id="bOpen">Open<span class="wide"> song or video</span></button>
       </div>
       <div class="transport">
         <button id="bPlay" class="plays" aria-label="Play" title="Play or pause (Space)">
@@ -331,7 +330,7 @@
           <legend>What do you want to do?</legend>
           <label class="pick"
             ><input type="radio" name="where" id="wNew" value="new" checked />Start a new project<small
-              >This one stays in My songs</small
+              >This one stays in My saved songs</small
             ></label
           >
           <label class="pick"
@@ -528,7 +527,7 @@
           <legend>Where should it go?</legend>
           <label class="pick"
             ><input type="radio" name="shWhere" id="shNew" checked />A new song<small
-              >This one stays in My songs</small
+              >This one stays in My saved songs</small
             ></label
           >
           <label class="pick"
@@ -567,6 +566,7 @@
     <dialog id="start" aria-labelledby="startT">
       <h2 id="startT" tabindex="-1" autofocus>Make some music</h2>
       <p>No experience needed. Pick a way to start.</p>
+      <h3>Import something</h3>
       <div class="ways">
         <button class="main" id="sOpen">Open a song or video<small>Get its notes and change them</small></button>
         <button class="idea" id="sSheet">Open sheet music<small>A photo or screenshot becomes notes</small></button>
@@ -574,15 +574,18 @@
         <button class="idea" id="sShared">
           Open a song file<small>Keep working on a song someone gave you</small>
         </button>
+      </div>
+      <h3>Or start a new song</h3>
+      <div class="ways two">
         <button class="idea" id="sLucky">Surprise me<small>A new song in a random mood</small></button>
         <button id="sBlank">Start empty<small>Add chords, beats and melodies yourself</small></button>
       </div>
-      <h3>Or start from a mood</h3>
+      <h3>Or pick a mood</h3>
       <div class="moods" id="moods"></div>
       <div class="row" style="justify-content: flex-end"><button id="sNo">Close</button></div>
     </dialog>
     <dialog id="songs" aria-labelledby="songsT">
-      <h2 id="songsT" tabindex="-1" autofocus>My songs</h2>
+      <h2 id="songsT" tabindex="-1" autofocus>My saved songs</h2>
       <p>Songs save by themselves, in this browser only.</p>
       <h3>This song</h3>
       <div class="row">

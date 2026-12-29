@@ -57,7 +57,7 @@ Everything happens on your own computer. Your songs are never uploaded, there is
 - **197 instruments and 12 drum kits.** 97 of the instruments are acoustic: pianos, guitars, violins, flutes, saxes, brass,
   singers, bells and instruments from around the world. They are worked out by the app, not recordings, so there are no
   sound files to download or credit.
-- **My songs:** every song saves by itself, along with older versions you can go back to.
+- **My saved songs:** every song saves by itself, along with older versions you can go back to.
 - **Mixer:** every track side by side with round knobs, faders, left/right and level meters. Each track, and the whole song,
   can have up to 8 effects in any order: EQ, compressor, distortion, lo-fi, filter, chorus, phaser, tremolo, delay and
   reverb. Ready-made sounds like Warm, Big hall and Crunchy set them up with one press.

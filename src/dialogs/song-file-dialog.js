@@ -88,7 +88,7 @@ async function openSongFile(file) {
     showStatus(
       hasRoom
         ? `${song.name} is open. Your changes are saved in your own copy.`
-        : `${song.name} is open, but the browser is out of space to keep its sounds. Delete songs you don't need in My songs.`,
+        : `${song.name} is open, but the browser is out of space to keep its sounds. Delete songs you don't need in My saved songs.`,
     );
   } catch (error) {
     if (!(error instanceof SongFileError)) console.error(error);

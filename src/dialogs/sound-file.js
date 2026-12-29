@@ -36,7 +36,7 @@ export async function placeSound(buf, options) {
   matchTempo();
   if (!(await saveRecording(id, { buf, name: options.name })))
     showStatus(
-      `${track.name} is in, but the browser is out of space to keep it. Delete songs you don't need in My songs, then add it again.`,
+      `${track.name} is in, but the browser is out of space to keep it. Delete songs you don't need in My saved songs, then add it again.`,
     );
   return track;
 }

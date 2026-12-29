@@ -10,7 +10,7 @@ import { reserveIds, state } from '../project/state.js';
 import { upgradeProject } from '../project/upgrade.js';
 
 /**
- * Replaces the open project, which stays in My songs. Undo brings it back.
+ * Replaces the open project, which stays in My saved songs. Undo brings it back.
  * @param options.fresh  a ready-made song, not worth keeping unless the person changes it
  */
 export function showProject(project, { fresh = false } = {}) {

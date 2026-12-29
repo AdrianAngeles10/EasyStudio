@@ -20,7 +20,7 @@ export function initStartDialog() {
   $('moods').innerHTML = STARTERS.map(
     (s, i) => `<button data-mood="${i}">${s.name}<small>${s.bpm} BPM, ${s.beat.toLowerCase()} beat</small></button>`,
   ).join('');
-  listen('bNew', openStart);
+  listen('bImport', openStart);
   listen('sNo', () => $('start').close());
   listen('sOpen', () => {
     $('start').close();

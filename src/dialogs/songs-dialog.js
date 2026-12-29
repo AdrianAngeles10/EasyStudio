@@ -1,4 +1,4 @@
-/* "My songs": every song kept in this browser, and the older versions of the one that is open. */
+/* "My saved songs": every song kept in this browser, and the older versions of the one that is open. */
 import { $, listen, showStatus } from '../dom.js';
 import { emit } from '../events.js';
 import { commit, history } from '../project/history.js';

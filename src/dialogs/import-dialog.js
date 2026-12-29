@@ -46,7 +46,7 @@ function openImport({ again, add } = {}) {
   if (again && !recording) return showStatus('The recording is no longer loaded. Open the file again.');
   if (again && state.project.rearranged)
     return showStatus(
-      'This song has been rearranged. To find its notes again, go back to an older version in My songs.',
+      'This song has been rearranged. To find its notes again, go back to an older version in My saved songs.',
     );
   showError('');
   if (player.playing) pause();
@@ -250,7 +250,6 @@ function initFileDrop() {
 
 export function initImportDialog() {
   initCutter();
-  listen('bOpen', () => openImport());
   on('open-song', openImport);
   listen('impGo', startImport);
   listen('impNo', () => {

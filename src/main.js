@@ -95,7 +95,9 @@ async function restoreLastSession() {
 }
 
 startSaving(() =>
-  showStatus("This song couldn't be saved: the browser is out of space. Delete songs you don't need in My songs."),
+  showStatus(
+    "This song couldn't be saved: the browser is out of space. Delete songs you don't need in My saved songs.",
+  ),
 );
 initPanels(); // first, because showing the demo needs the key menu to be filled
 initKnobs();
