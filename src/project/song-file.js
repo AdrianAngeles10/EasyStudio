@@ -233,7 +233,7 @@ export const writeSongFile = (song, sounds = {}) =>
   [
     FIRST_LINE,
     '',
-    'To open it: go to ggeasy studios, press "Import", then "Open a song file", and choose this file.',
+    'To open it: go to ggeasy studios, press "Import", then "Shared song", and choose this file.',
     '',
     ...describeSong(song),
     '',

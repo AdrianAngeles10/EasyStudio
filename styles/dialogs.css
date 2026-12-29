@@ -142,49 +142,35 @@ legend {
   margin: -6px 0 16px;
   color: var(--soft);
 }
-.ways {
+.tiles {
   display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: 8px;
 }
-.ways button {
-  display: flex;
-  justify-content: space-between;
-  align-items: baseline;
-  gap: 4px 20px;
-  flex-wrap: wrap;
-  width: 100%;
+.tiles.two {
+  grid-template-columns: 1fr 1fr;
+}
+.tiles button {
+  display: grid;
+  justify-items: center;
+  gap: 8px;
   height: auto;
-  padding: 11px 14px;
+  padding: 15px 6px 12px;
   background: var(--key);
   border-color: var(--key-edge);
   color: var(--ink);
-  white-space: normal;
-  text-align: left;
-  font-size: 17px;
+  font-size: 15px;
   font-weight: 600;
+  white-space: normal;
 }
-.ways button:hover {
+.tiles button:hover {
   background: var(--key-over);
 }
-.ways small,
-.moods small {
-  font-size: 13px;
-  font-weight: 400;
-}
-.moods {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
-  gap: 8px;
-}
-.moods button {
-  height: auto;
-  padding: 9px 12px;
-  text-align: left;
-  white-space: normal;
-  font-weight: 600;
-}
-.moods small {
-  display: block;
+.tiles .symbol {
+  width: 34px;
+  height: 34px;
+  margin: 0;
+  stroke-width: 1.2;
 }
 #start h3 {
   font-size: 15px;
@@ -595,17 +581,8 @@ fieldset.three {
     flex: 1;
   }
 }
-@media (min-width: 561px) {
-  .ways.two {
+@media (max-width: 560px) {
+  .tiles {
     grid-template-columns: 1fr 1fr;
-  }
-  .ways.two button {
-    flex-direction: column;
-    align-items: flex-start;
-    justify-content: center;
-    gap: 0;
-  }
-  .ways.two small {
-    text-align: left;
   }
 }

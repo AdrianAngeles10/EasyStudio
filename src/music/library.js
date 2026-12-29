@@ -184,6 +184,7 @@ export const MOODS = [
 export const STARTERS = [
   {
     name: 'Happy',
+    symbol: 'mood',
     bpm: 118,
     minor: false,
     chords: 'Happy pop',
@@ -198,6 +199,7 @@ export const STARTERS = [
   },
   {
     name: 'Chill',
+    symbol: 'cup',
     bpm: 80,
     minor: false,
     chords: 'Lo-fi',
@@ -212,6 +214,7 @@ export const STARTERS = [
   },
   {
     name: 'Epic',
+    symbol: 'mountain',
     bpm: 100,
     minor: true,
     chords: 'Epic',
@@ -226,6 +229,7 @@ export const STARTERS = [
   },
   {
     name: 'Boss fight',
+    symbol: 'skull',
     bpm: 160,
     minor: true,
     chords: 'Boss fight',
@@ -240,6 +244,7 @@ export const STARTERS = [
   },
   {
     name: 'Spooky',
+    symbol: 'ghost',
     bpm: 88,
     minor: true,
     chords: 'Mystery',
@@ -254,6 +259,7 @@ export const STARTERS = [
   },
   {
     name: 'Sneaky',
+    symbol: 'mask',
     bpm: 124,
     minor: true,
     chords: 'Sneaky',
@@ -268,6 +274,7 @@ export const STARTERS = [
   },
   {
     name: 'Party',
+    symbol: 'balloon',
     bpm: 126,
     minor: false,
     chords: 'Emotional',
@@ -282,6 +289,7 @@ export const STARTERS = [
   },
   {
     name: 'Retro game',
+    symbol: 'gamepad',
     bpm: 140,
     minor: false,
     chords: 'Adventure',

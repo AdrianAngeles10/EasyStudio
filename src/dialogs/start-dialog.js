@@ -1,6 +1,7 @@
 /* The first screen: open a song, start from a mood, or start empty. */
 import { $, listen, showStatus } from '../dom.js';
 import { setIdeasOpen } from '../editor/ideas-panel.js';
+import { symbol } from '../editor/symbols.js';
 import { emit } from '../events.js';
 import { STARTERS } from '../music/library.js';
 import { createBlankSong, createStarter } from '../project/ideas.js';
@@ -18,8 +19,11 @@ function startMood(starter) {
 
 export function initStartDialog() {
   $('moods').innerHTML = STARTERS.map(
-    (s, i) => `<button data-mood="${i}">${s.name}<small>${s.bpm} BPM, ${s.beat.toLowerCase()} beat</small></button>`,
+    (s, i) =>
+      `<button data-mood="${i}" data-symbol="${s.symbol}" title="${s.bpm} BPM, ${s.beat.toLowerCase()} beat">${s.name}</button>`,
   ).join('');
+  for (const tile of $('start').querySelectorAll('[data-symbol]'))
+    tile.insertAdjacentHTML('afterbegin', symbol(tile.dataset.symbol));
   listen('bImport', openStart);
   listen('sNo', () => $('start').close());
   listen('sOpen', () => {

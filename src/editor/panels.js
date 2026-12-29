@@ -61,6 +61,7 @@ const ICONS = {
   /* a speaker, and the same speaker crossed out */
   sound: '<path d="M2 7h3l4-4v12l-4-4H2zM11 6a4 4 0 0 1 0 6M13 3.500a7 7 0 0 1 0 11" />',
   muted: '<path d="M2 7h3l4-4v12l-4-4H2zM11.500 6.500l5 5M16.500 6.500l-5 5" />',
+  trash: '<path d="M3 5h12M7 5V3h4v2M5 5l1 10h6l1-10M8 8v4M10 8v4" />',
   /* headphones */
   alone: '<path d="M3 11V9a6 6 0 0 1 12 0v2M3 11h2.500v4H4a1 1 0 0 1-1-1zM15 11h-2.500v4H14a1 1 0 0 0 1-1z" />',
 };
@@ -80,6 +81,7 @@ function trackRow(track) {
     <b></b>${symbol(symbolFor(track, sourceOf(track)))}<button class="nm">${name}<small>${escapeHtml(soundName(track))}</small></button>
     <button class="m" aria-pressed="${track.mute}" title="${track.mute ? 'Turn on' : 'Turn off'}" aria-label="Mute ${name}">${icon(track.mute ? 'muted' : 'sound')}</button>
     <button class="s" aria-pressed="${track.solo}" title="Hear only this" aria-label="Hear only ${name}">${icon('alone')}</button>
+    <button class="del" title="Remove this track" aria-label="Remove ${name}">${icon('trash')}</button>
   </div>`;
 }
 
@@ -200,6 +202,26 @@ function onSongButton(id, { move, remove }) {
   restartIfPlaying();
 }
 
+function removeTrack(id) {
+  const { tracks } = state.project;
+  if (tracks.length < 2) return showStatus('Keep at least one track.');
+  const at = tracks.findIndex((t) => t.id === id);
+  const { name } = tracks[at];
+  state.project.tracks = tracks.filter((t) => t.id !== id);
+  dropUnusedSounds();
+  if (state.trackId === id) {
+    /* the one that moves into its place */
+    state.trackId = (tracks[at + 1] ?? tracks[at - 1]).id;
+    state.selection.clear();
+    scrollToNotes();
+  }
+  commit();
+  restartIfPlaying();
+  renderPanels();
+  requestDraw();
+  showStatus(name + ' removed. Undo brings it back.');
+}
+
 function addEmptyTrack(type) {
   const isDrums = type === 'drums';
   const track = createTrack(isDrums ? 'Drums' : 'New track', type, isDrums ? 'punch' : 'piano', nextColor());
@@ -263,6 +285,7 @@ export function initPanels() {
     if (song) return onSongButton(+song.dataset.song, e.target.dataset);
     const r = e.target.closest('.tr');
     if (!r) return;
+    if (e.target.closest('.del')) return removeTrack(+r.dataset.t);
     const t = state.project.tracks.find((x) => x.id === +r.dataset.t),
       b = e.target.closest('.m,.s');
     if (b) {
@@ -327,18 +350,6 @@ export function initPanels() {
       renderToolbar();
     }
     if (e.target.id === 'again') emit('open-song', { again: currentTrack().source });
-    if (e.target.id === 'tDel') {
-      if (state.project.tracks.length < 2) return showStatus('Keep at least one track.');
-      const n = currentTrack().name;
-      state.project.tracks = state.project.tracks.filter((t) => t.id !== state.trackId);
-      dropUnusedSounds();
-      state.trackId = state.project.tracks[0].id;
-      state.selection.clear();
-      commit();
-      restartIfPlaying();
-      renderPanels();
-      scrollToNotes();
-      showStatus(n + ' removed. Undo brings it back.');
-    }
+    if (e.target.id === 'tDel') removeTrack(state.trackId);
   });
 }

@@ -567,21 +567,21 @@
       <h2 id="startT" tabindex="-1" autofocus>Make some music</h2>
       <p>No experience needed. Pick a way to start.</p>
       <h3>Import something</h3>
-      <div class="ways">
-        <button class="main" id="sOpen">Open a song or video<small>Get its notes and change them</small></button>
-        <button class="idea" id="sSheet">Open sheet music<small>A photo or screenshot becomes notes</small></button>
-        <button class="idea" id="sHum">Hum a tune<small>Record yourself and it becomes notes</small></button>
-        <button class="idea" id="sShared">
-          Open a song file<small>Keep working on a song someone gave you</small>
+      <div class="tiles">
+        <button id="sOpen" data-symbol="video" title="Get its notes and change them">Song or video</button>
+        <button id="sSheet" data-symbol="song" title="A photo or screenshot becomes notes">Sheet music</button>
+        <button id="sHum" data-symbol="hum" title="Record yourself and it becomes notes">Hum a tune</button>
+        <button id="sShared" data-symbol="people" title="Keep working on a song file someone gave you">
+          Shared song
         </button>
       </div>
       <h3>Or start a new song</h3>
-      <div class="ways two">
-        <button class="idea" id="sLucky">Surprise me<small>A new song in a random mood</small></button>
-        <button id="sBlank">Start empty<small>Add chords, beats and melodies yourself</small></button>
+      <div class="tiles two">
+        <button id="sLucky" data-symbol="dice" title="A new song in a random mood">Surprise me</button>
+        <button id="sBlank" data-symbol="empty" title="Add chords, beats and melodies yourself">Start empty</button>
       </div>
       <h3>Or pick a mood</h3>
-      <div class="moods" id="moods"></div>
+      <div class="tiles" id="moods"></div>
       <div class="row" style="justify-content: flex-end"><button id="sNo">Close</button></div>
     </dialog>
     <dialog id="songs" aria-labelledby="songsT">
@@ -606,7 +606,7 @@
       <h3>All songs</h3>
       <ul class="saved" id="songList"></ul>
       <div class="row foot">
-        <button id="gOpenFile">Open a song file</button><button id="gShare">Save this song to share</button
+        <button id="gOpenFile">Open a shared song</button><button id="gShare">Save this song to share</button
         ><button id="gNo">Close</button>
       </div>
     </dialog>
