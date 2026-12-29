@@ -1,8 +1,10 @@
 /* The "Add ideas" panel: chords, beats, bass lines and melodies that always fit the song. */
 import { $, listen, showStatus } from '../dom.js';
+import { INSTRUMENTS } from '../audio/instruments.js';
 import { emit, on } from '../events.js';
 import { placeChords, progressionChords, writeBeat, writeChords } from '../music/compose.js';
 import { chordBefore } from '../music/find-chords.js';
+import { GENRES, GENRE_GROUPS, genreChords } from '../music/genres.js';
 import {
   BASS_STYLES,
   BEATS,
@@ -39,11 +41,12 @@ import { applyMood } from '../project/moods.js';
 import { state } from '../project/state.js';
 import { NOTE_NAMES, escapeHtml } from '../util.js';
 import { renderPanels } from './panels.js';
-import { requestDraw, scrollToNotes, view } from './view.js';
 import { symbol } from './symbols.js';
+import { setSpeed } from './toolbar.js';
+import { requestDraw, scrollToNotes, view } from './view.js';
 
 const TABS = { chords: 'Chords', beat: 'Beat', bass: 'Bass', melody: 'Melody', mood: 'Mood' };
-const CHORD_PAGES = { fit: 'Fits', color: 'Colorful', all: 'Any chord', rows: 'In a row' };
+const CHORD_PAGES = { fit: 'Fits', genres: 'Genres', color: 'Colorful', all: 'Any', rows: 'In a row' };
 const TURNS = [
   ['auto', 'Let the app choose'],
   ['0', 'The main note'],
@@ -51,18 +54,22 @@ const TURNS = [
   ['2', 'The 3rd note'],
   ['3', 'The 4th note'],
 ];
+/* in bars, because a bar isn't four beats in every song */
 const LENGTHS = [
-  [2, 'Half a bar'],
-  [4, '1 bar'],
-  [8, '2 bars'],
+  [0.5, 'Half a bar'],
+  [1, '1 bar'],
+  [2, '2 bars'],
 ];
 
 let tab = 'chords';
 let chordStyle = 'held';
-let chordLength = 4;
+let chordLength = 1; // in bars
 let chordPage = 'fit';
 let anyRoot = null; // the note chosen under Any chord. null means the key's own
 let showRare = false;
+let genre = null; // the one that is open under Genres
+let genreList = 'rows'; // 'rows' for chords in a row, 'single' for one at a time
+let genreSound = true; // does the Chords track change to the sound of the genre?
 let bottomNote = 'auto';
 let justListen = false;
 let keepSounds = false;
@@ -112,6 +119,44 @@ function withBottom(chord) {
   return +bottomNote < chordTones(chord).length ? { ...chord, turn: +bottomNote } : { ...chord, turn: 0 };
 }
 
+/* simple genres use few chords, so theirs are filled up with others in the same style */
+function moreFor({ progressions }, key) {
+  const fitting = chordsInKey(key);
+  const usesPower = progressions.filter((p) => p.chords.some((c) => c.endsWith('5'))).length > progressions.length / 3;
+  return [
+    ...(usesPower ? fitting.map(({ root }) => ({ root, quality: 'power' })) : []),
+    ...fitting,
+    ...RICH_CHORDS[mode(key)].map((numeral) => readNumeral(numeral, key)),
+  ];
+}
+
+/* asks about the speed only when the song is far from what is usual */
+function genreSpeed({ bpm: [low, high] }) {
+  const { bpm } = state.project;
+  const usual = Math.round((low + high) / 2 / 5) * 5;
+  return `<p>Usually ${low} to ${high} BPM. Your song is at ${Math.round(bpm)}.
+    ${bpm < low || bpm > high ? `<button id="genreSpeed" data-bpm="${usual}">Change to ${usual}</button>` : ''}</p>`;
+}
+
+function genrePage(key) {
+  const rows = genre.progressions.map((p, i) =>
+    row(p.name, progressionChords(p, key).map(chordName).join('  '), i, true),
+  );
+  const single = genreChords(genre, (p) => progressionChords(p, key), moreFor(genre, key));
+  const choice = (id, name) => `<button data-list="${id}" aria-pressed="${id === genreList}">${name}</button>`;
+  return `<div class="genreTop"><button id="allGenres">◀ All genres</button><h3>${genre.name}</h3></div>
+    ${genreSpeed(genre)}
+    <label class="check"><input type="checkbox" id="genreSound"${genreSound ? ' checked' : ''} />Use its usual sound: ${INSTRUMENTS[genre.inst].name}</label>
+    <div class="where">${choice('rows', 'Chords in a row')}${choice('single', 'One at a time')}</div>
+    ${
+      genreList === 'rows'
+        ? rows.join('')
+        : `<p>Tap them in any order.</p><div class="chords">${single
+            .map((c) => chordButton(c, QUALITIES[c.quality].feel))
+            .join('')}</div>`
+    }`;
+}
+
 /* the parts of the Chords tab */
 const chordPages = {
   fit(key) {
@@ -126,6 +171,16 @@ const chordPages = {
         .map((c) => chordButton(c, c.feel))
         .join('')}</div>`;
   },
+  genres: (key) =>
+    genre
+      ? genrePage(key)
+      : `<p>Pick a genre to see the chords it uses.</p>
+    ${GENRE_GROUPS.map(
+      (group) =>
+        `<h3>${group.name}</h3><div class="genres">${group.genres
+          .map(({ id, name }) => `<button data-genre="${id}">${name}</button>`)
+          .join('')}</div>`,
+    ).join('')}`,
   color: (key) => `<h3>Richer chords</h3>
     <p>The same chords with an extra note or a twist. They fit anywhere in your song.</p>
     <div class="chords">${RICH_CHORDS[mode(key)]
@@ -169,18 +224,21 @@ const pages = {
     const parts = Object.entries(CHORD_PAGES)
       .map(([id, name]) => `<button data-page="${id}" aria-pressed="${id === chordPage}">${name}</button>`)
       .join('');
-    const what = chordPage === 'rows' ? 'They start' : justListen ? 'You are only listening. It would go' : 'It goes';
+    const inRow = chordPage === 'rows' || (chordPage === 'genres' && genre && genreList === 'rows');
+    if (chordPage === 'genres' && !genre) return `<div class="pages">${parts}</div>${chordPages.genres()}`;
+    const usual = chordPage === 'genres' ? genre.style : null;
+    const what = inRow ? 'They start at' : justListen ? 'You are only listening. It would go in at' : 'It goes in at';
     return `<div class="pages">${parts}</div>
       <div class="fixed">
-        <p>${what} in at <b id="nextBar">bar ${Math.floor(insertBeat() / state.project.bpb) + 1}</b>.</p>
+        <p>${what} <b id="nextBar">bar ${Math.floor(insertBeat() / state.project.bpb) + 1}</b>.</p>
         ${
-          chordPage === 'rows'
+          inRow
             ? ''
             : `<label class="check"><input type="checkbox" id="justListen"${justListen ? ' checked' : ''} />Just listen, don't add</label>`
         }
         <div class="two">
           <label>How to play them<select id="iStyle">${options(
-            CHORD_STYLES.map((s) => [s.id, s.name]),
+            CHORD_STYLES.map((s) => [s.id, s.name + (s.id === usual ? ` (usual for ${genre.name})` : '')]),
             chordStyle,
           )}</select></label>
           <label>Each chord lasts<select id="iLength">${options(LENGTHS, chordLength)}</select></label>
@@ -250,6 +308,8 @@ export function setIdeasOpen(open) {
 
 /* ---- adding ---- */
 
+const chordBeats = () => chordLength * state.project.bpb;
+
 /* chords start on the bar the playhead is in */
 const insertBeat = () => Math.floor(playheadBeat() / state.project.bpb + 1e-6) * state.project.bpb;
 
@@ -265,6 +325,7 @@ function show(track, message) {
 
 function insertChords(chords, message) {
   const track = addChords(chords, chordStyle);
+  if (chordPage === 'genres' && genre && genreSound) track.inst = genre.inst;
   const last = chords[chords.length - 1];
   const wasPlaying = player.playing;
   /* move on to the next free bar, so that tapping one chord after another builds a song */
@@ -277,16 +338,25 @@ function insertChords(chords, message) {
 }
 
 function hearChords(chords) {
-  previewNotes(writeChords(placeChords(chords, 0, Math.min(chordLength, 4)), chordStyle), 'synth', chordInstrument());
+  previewNotes(
+    writeChords(placeChords(chords, 0, Math.min(chordBeats(), state.project.bpb)), chordStyle),
+    'synth',
+    chordInstrument(),
+  );
 }
 
-const chordInstrument = () =>
-  state.project.tracks.find((t) => t.role === 'chords' && t.type === 'synth' && t.idea)?.inst ?? 'piano';
+function chordInstrument() {
+  if (chordPage === 'genres' && genre && genreSound) return genre.inst;
+  return state.project.tracks.find((t) => t.role === 'chords' && t.type === 'synth' && t.idea)?.inst ?? 'piano';
+}
+
+/* the ready-made rows on the page that is open */
+const shownRows = () => (chordPage === 'genres' ? genre.progressions : PROGRESSIONS);
 
 const drumKit = () => state.project.tracks.find((t) => t.role === 'drums' && t.type === 'drums')?.inst ?? 'punch';
 
 const hear = {
-  chords: (i) => hearChords(progressionChords(PROGRESSIONS[i], songKey())),
+  chords: (i) => hearChords(progressionChords(shownRows()[i], songKey())),
   beat: (i) => previewNotes(writeBeat(BEATS[i], 0, 2), 'drums', drumKit()),
 };
 
@@ -301,8 +371,9 @@ const newSeed = () => Math.floor(Math.random() * 2 ** 31);
 const add = {
   chords(i) {
     const start = insertBeat();
-    const chords = placeChords(progressionChords(PROGRESSIONS[i], songKey()), start, chordLength);
-    insertChords(chords, `${PROGRESSIONS[i].name} added. Add it again to repeat it, or press play to listen.`);
+    const progression = shownRows()[i];
+    const chords = placeChords(progressionChords(progression, songKey()), start, chordBeats());
+    insertChords(chords, `${progression.name} added. Add it again to repeat it, or press play to listen.`);
     if (!player.playing) play(start);
   },
   beat(i) {
@@ -353,7 +424,18 @@ async function changeMood(id) {
 function onClick(e) {
   const button = e.target.closest('button');
   if (!button) return;
-  const { chord, page, root: noteRoot, hear: heard, add: added, mood, hum, where } = button.dataset;
+  const {
+    chord,
+    page,
+    root: noteRoot,
+    hear: heard,
+    add: added,
+    mood,
+    hum,
+    where,
+    genre: genreId,
+    list,
+  } = button.dataset;
   if (hum) emit('hum', hum);
   else if (where) {
     wantsNew = where === 'new';
@@ -364,6 +446,17 @@ function onClick(e) {
     stopPreview();
     render();
     $('ideaBody').scrollTop = 0;
+  } else if (genreId || button.id === 'allGenres') {
+    genre = GENRES.find(({ id }) => id === genreId) ?? null;
+    stopPreview();
+    render();
+    $('ideaBody').scrollTop = 0;
+  } else if (list) {
+    genreList = list;
+    render();
+  } else if (button.id === 'genreSpeed') {
+    setSpeed(+button.dataset.bpm);
+    showStatus(`The song is now at ${button.dataset.bpm} BPM. Undo changes it back.`);
   } else if (button.id === 'moreChords') {
     showRare = !showRare;
     render();
@@ -375,7 +468,7 @@ function onClick(e) {
     const chosen = { root: +root, quality, ...(turn && { turn: +turn }) };
     if (!player.playing || justListen) hearChords([chosen]);
     if (justListen) return showStatus(`${chordName(chosen)}. Nothing was added.`);
-    const placed = placeChords([chosen], insertBeat(), chordLength);
+    const placed = placeChords([chosen], insertBeat(), chordBeats());
     insertChords(placed, `${chordName(chosen)} added. Tap the next chord, or press play from the start to listen.`);
   } else if (heard !== undefined) hear[tab](+heard);
   else if (added !== undefined) {
@@ -408,6 +501,7 @@ export function initIdeas() {
         bottomNote = e.target.value;
         render();
       }
+      if (e.target.id === 'genreSound') genreSound = e.target.checked;
       if (e.target.id === 'keepSounds') keepSounds = e.target.checked;
       if (e.target.id === 'iLength') chordLength = +e.target.value;
     },

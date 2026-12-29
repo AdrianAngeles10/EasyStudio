@@ -21,6 +21,7 @@ import {
   STARTERS,
   SURPRISE_CHORDS,
 } from '../src/music/library.js';
+import { GENRES, GENRE_GROUPS, genreChords } from '../src/music/genres.js';
 import {
   QUALITIES,
   chordName,
@@ -76,7 +77,7 @@ test('every written part stays in range, in time and in the key', () => {
     const inTime = (n) => n.s >= 8 && n.s < 24 && n.l > 0 && n.v > 0 && n.v <= 1;
     for (const { id } of CHORD_STYLES) {
       const notes = writeChords(chords, id);
-      assert.ok(notes.length && notes.every((n) => inTime(n) && n.p >= 50 && n.p <= 86), id);
+      assert.ok(notes.length && notes.every((n) => inTime(n) && n.p >= 40 && n.p <= 86), id);
       assert.ok(
         notes.every((n) => scaleOf(key).includes(n.p % 12)),
         id,
@@ -139,7 +140,7 @@ test('the next note up or down stays in the key', () => {
 
 test('every numeral in the library is a chord the app knows, in every key', () => {
   const all = [
-    ...PROGRESSIONS.map((p) => [p.mode, p.chords]),
+    ...[...PROGRESSIONS, ...GENRES.flatMap((g) => g.progressions)].map((p) => [p.mode, p.chords]),
     ...Object.entries(RICH_CHORDS),
     ...Object.entries(SURPRISE_CHORDS).map(([mode, list]) => [mode, list.flatMap((c) => [c.chord, c.then])]),
   ];
@@ -149,7 +150,7 @@ test('every numeral in the library is a chord the app knows, in every key', () =
         const chord = readNumeral(numeral, { root, minor: mode === 'minor' });
         assert.ok(QUALITIES[chord.quality], numeral);
         const notes = voiceChord(chord);
-        assert.ok(notes[0] >= 48 && notes.at(-1) <= 84, numeral);
+        assert.ok(notes[0] >= 48 && notes.at(-1) <= 86, numeral);
         assert.ok(nameChord(notes), numeral);
       }
 });
@@ -206,4 +207,46 @@ test('rare chords never take the name of a common one', () => {
   assert.equal(chordName(nameChord([64, 67, 72])), 'C');
   const names = Object.values(QUALITIES).map((q) => q.suffix);
   assert.equal(new Set(names).size, names.length);
+});
+
+test('every genre has plenty of chords, a rhythm and a sound', () => {
+  assert.ok(GENRES.length >= 40 && GENRE_GROUPS.every((group) => group.genres.length > 3));
+  for (const field of ['id', 'name']) assert.equal(new Set(GENRES.map((g) => g[field])).size, GENRES.length);
+  for (const genre of GENRES) {
+    assert.ok(CHORD_STYLES.some(({ id }) => id === genre.style) && INSTRUMENTS[genre.inst], genre.id);
+    assert.ok(genre.bpm[0] < genre.bpm[1] && genre.progressions.length >= 6, genre.id);
+    for (const key of [C, A_MINOR]) {
+      const chords = genreChords(genre, (p) => progressionChords(p, key), [
+        ...chordsInKey(key),
+        ...RICH_CHORDS[key.minor ? 'minor' : 'major'].map((n) => readNumeral(n, key)),
+      ]);
+      assert.ok(chords.length >= 16, genre.id);
+      assert.equal(new Set(chords.map(chordName)).size, chords.length, genre.id);
+    }
+  }
+});
+
+test('a rhythm carries on from one chord to the next', () => {
+  const starts = (length) => {
+    const chords = placeChords(['ii7', 'V7'].map((n) => readNumeral(n, C)), 8, length); // prettier-ignore
+    return [...new Set(writeChords(chords, 'bossa').filter((n) => n.p >= 53).map((n) => n.s - 8))]; // prettier-ignore
+  };
+  assert.deepEqual(starts(4), [0, 1.5, 3, 5, 6.5]);
+  /* even a chord that falls between two hits is played */
+  for (const { id } of CHORD_STYLES) {
+    const chords = placeChords(chordsInKey(C), 0, 0.25);
+    const notes = writeChords(chords, id);
+    for (const { s } of chords) assert.ok(id === 'bounce' || notes.some((n) => n.s >= s - 1e-6 && n.s < s + 0.25), id);
+  }
+});
+
+test('rhythms stay inside bars of three beats', () => {
+  for (const { id } of CHORD_STYLES) {
+    const chords = placeChords(chordsInKey(C).slice(0, 4), 0, 3);
+    const notes = writeChords(chords, id);
+    for (const { s } of chords) {
+      const inBar = notes.filter((n) => n.s >= s - 1e-6 && n.s < s + 3 - 1e-6);
+      assert.ok(inBar.length && inBar.every((n) => n.s + n.l <= s + 3.1), id);
+    }
+  }
 });

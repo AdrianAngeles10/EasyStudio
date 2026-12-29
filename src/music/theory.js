@@ -57,6 +57,22 @@ const ENDINGS = {
   9: ['dom9', 'min9'],
   6: ['six', 'min6'],
   m7b5: ['halfdim', 'halfdim'],
+  maj7: ['maj7', 'minmaj7'],
+  add9: ['add9', 'minadd9'],
+  5: ['power', 'power'],
+  b5: ['flat5', 'flat5'],
+  11: ['dom11', 'min11'],
+  13: ['dom13', 'min13'],
+  '6/9': ['sixnine', 'min69'],
+  '7sus4': ['sevensus', 'sevensus'],
+  '9sus4': ['ninesus', 'ninesus'],
+  '7b5': ['dom7b5', 'dom7b5'],
+  '7#5': ['dom7s5', 'dom7s5'],
+  '7b9': ['dom7b9', 'dom7b9'],
+  '7#9': ['dom7s9', 'dom7s9'],
+  '7#11': ['dom7s11', 'dom7s11'],
+  '7b13': ['dom7b13', 'dom7b13'],
+  'maj7#11': ['maj7s11', 'maj7s11'],
 };
 
 const wrap = (n) => ((n % 12) + 12) % 12;
@@ -113,7 +129,7 @@ export function chordsInKey(key) {
   });
 }
 
-/* reads "vi", "V7", "Imaj7" or "bVII" in a key. Capitals are major, small letters minor */
+/* reads "vi", "V7", "Imaj7", "V7#9" or "bVII" in a key. Capitals are major, small letters minor */
 export function readNumeral(text, key) {
   const [, shift, numeral, ending] = text.match(/^([b#]?)([ivIV]+)(.*)$/);
   const step = (key.minor ? MINOR : MAJOR)[NUMERALS.indexOf(numeral.toLowerCase())];

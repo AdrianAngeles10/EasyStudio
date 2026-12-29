@@ -439,7 +439,7 @@ aside {
   flex: 1 1 auto;
 }
 .pages button {
-  padding: 0 6px;
+  padding: 0 5px;
 }
 #tabs button[aria-selected='true'],
 .pages button[aria-pressed='true'] {
@@ -794,4 +794,35 @@ svg.line {
   width: 20px;
   height: 20px;
   margin: 0;
+}
+
+/* chords by genre */
+.genres {
+  display: grid;
+  grid-template-columns: 1fr 1fr 1fr;
+  gap: 6px;
+  margin-bottom: 16px;
+}
+.genres button {
+  height: auto;
+  min-height: 40px;
+  padding: 5px 6px;
+  white-space: normal;
+  line-height: 1.2;
+}
+.genreTop {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 10px;
+}
+#ideaBody .genreTop h3 {
+  margin: 0;
+  font-size: 17px;
+}
+#ideaBody .check:has(#genreSound) {
+  margin-bottom: 12px;
+}
+#genreSpeed {
+  margin: 6px 0 0;
 }

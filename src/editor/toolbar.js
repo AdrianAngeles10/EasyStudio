@@ -23,6 +23,17 @@ export function showPlaying(playing) {
   $('bPlay').setAttribute('aria-label', playing ? 'Pause' : 'Play');
 }
 
+export function setSpeed(bpm) {
+  const beat = playheadBeat();
+  const was = player.playing;
+  if (was) pause();
+  state.project.bpm = bpm;
+  $('bpm').value = bpm;
+  player.position = beat;
+  commit();
+  matchTempo().then(() => was && play(beat));
+}
+
 export function initToolbar() {
   $('tools').addEventListener('click', (e) => {
     const b = e.target.closest('[data-tool]');
@@ -128,15 +139,9 @@ export function initToolbar() {
   listen(
     'bpm',
     (e) => {
-      const h = playheadBeat(),
-        v = clamp(+e.target.value || state.project.bpm, 30, 300),
-        was = player.playing;
-      if (was) pause();
-      state.project.bpm = v;
-      e.target.value = v;
-      player.position = h;
-      commit();
-      matchTempo().then(() => was && play(h));
+      const bpm = clamp(+e.target.value || state.project.bpm, 30, 300);
+      e.target.value = bpm;
+      setSpeed(bpm);
     },
     'change',
   );

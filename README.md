@@ -20,6 +20,8 @@ Everything happens on your own computer. Your songs are never uploaded, there is
 
 - **Start from a mood:** pick one, such as Chill or Boss fight, and get a whole song to change.
 - **Chords:** see which chords go well next, or choose from 40 kinds of chord on any note and 26 ready-made progressions.
+- **Chords by genre:** 41 genres, from pop, jazz, bossa nova and country to city pop, flamenco and shoegaze. Each has its own
+  chords and its usual sound, and its usual rhythm if you want it.
 - **Beats, bass lines and melodies:** add one with a click, or several, each on its own track. Bass lines and melodies follow
   your chords.
 - **Record your mic:** sing, rap or play along with your song. The sound itself goes on its own track.

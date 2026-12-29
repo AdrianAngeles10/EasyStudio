@@ -40,15 +40,19 @@ export function findChords(tracks, key, from, to, bar = 4) {
   return out;
 }
 
-/* the chord sounding just before a beat, or null if it is quiet there. The Chords track knows best */
-export function chordBefore(tracks, key, beat) {
+/* the chord sounding just before a beat, or null if it is quiet there. The Chords track knows best. Some rhythms rest
+   before the next chord, so it looks back a whole bar if it has to */
+export const chordBefore = (tracks, key, beat) =>
+  chordWithin(tracks, key, beat, 2) ?? chordWithin(tracks, key, beat, 4);
+
+function chordWithin(tracks, key, beat, reach) {
   const synths = tracks.filter((t) => t.type === 'synth');
-  const from = Math.max(0, beat - 2);
+  const from = Math.max(0, beat - reach);
   const isHeard = (n) => n.s < beat - 0.05 && n.s + n.l > from + 0.05;
   const chordTracks = synths.filter((t) => t.role === 'chords' && t.notes.some(isHeard));
   const heard = (chordTracks.length ? chordTracks : synths).flatMap((t) => t.notes.filter(isHeard));
   if (!heard.length) return null;
   return (
-    nameChord(heard.map((n) => n.p)) ?? findChords(chordTracks.length ? chordTracks : synths, key, from, beat, 2)[0]
+    nameChord(heard.map((n) => n.p)) ?? findChords(chordTracks.length ? chordTracks : synths, key, from, beat, reach)[0]
   );
 }

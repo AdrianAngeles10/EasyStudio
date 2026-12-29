@@ -1,6 +1,7 @@
 /* Writes parts from chords. Everything returns plain notes: { s start, l length, p pitch or drum row, v loudness }, in
    beats. A chord here also has s and l, saying when it sounds. */
-import { chordTones, readNumeral, relativeKey, scaleOf, voiceChord } from './theory.js';
+import { CHORD_STYLES } from './library.js';
+import { QUALITIES, chordTones, readNumeral, relativeKey, scaleOf, voiceChord } from './theory.js';
 
 const note = (s, l, p, v) => ({ s, l, p, v });
 
@@ -34,13 +35,45 @@ function every(chord, step, add) {
   for (let i = 0; i * step < chord.l - 1e-6; i++) add(chord.s + i * step, chord.l - i * step, i);
 }
 
+/* plays a chord to a rhythm from CHORD_STYLES. The rhythm goes on from one chord to the next, as a player's hand does,
+   counted from the first chord */
+function playRhythm(chord, pitches, { every: cycle, hits, spread = 0 }, first, add) {
+  /* in a waltz the rhythm begins again with every chord, or it would drift away from the bars */
+  if (chord.l % 2) first = chord.s;
+  const from = chord.s - first;
+  const root = 40 + ((chord.root - 40 + 48) % 12);
+  const parts = {
+    root: [root],
+    fifth: [root + (QUALITIES[chord.quality].notes.find((step) => step >= 6 && step <= 8) ?? 0) - (root > 45 ? 12 : 0)],
+    low: [pitches[0]],
+  };
+  const order = [...pitches, pitches[0] + 12];
+  const inside = [];
+  for (let start = Math.floor(from / cycle) * cycle; start < from + chord.l; start += cycle)
+    for (const hit of hits) {
+      const at = start + hit[0];
+      if (at >= from - 1e-6 && at < from + chord.l - 0.05) inside.push([at, ...hit.slice(1)]);
+    }
+  /* a short chord can fall between two hits */
+  if (!inside.length) inside.push([from, chord.l * 0.9, 0.6]);
+  for (const [at, length, loudness, part] of inside) {
+    const notes = part === undefined ? pitches : (parts[part] ?? [order[part % order.length]]);
+    notes.forEach((p, i) => {
+      const late = i * spread;
+      add(note(first + at + late, Math.min(length, from + chord.l - at) - late, p, loudness));
+    });
+  }
+}
+
 export function writeChords(chords, style) {
   const out = [];
+  const rhythm = CHORD_STYLES.find((s) => s.id === style && s.hits);
   let before = null;
   for (const chord of chords) {
     const pitches = (before = voiceChord(chord, before));
     const strike = (s, l, v) => pitches.forEach((p) => out.push(note(s, l, p, v)));
-    if (style === 'pulse') every(chord, 1, (s, _, i) => strike(s, 0.8, i % 4 ? 0.55 : 0.68));
+    if (rhythm) playRhythm(chord, pitches, rhythm, chords[0].s, (n) => out.push(n));
+    else if (style === 'pulse') every(chord, 1, (s, _, i) => strike(s, 0.8, i % 4 ? 0.55 : 0.68));
     else if (style === 'bounce') every(chord, 1, (s) => strike(s + 0.5, 0.35, 0.62));
     else if (style === 'roll') {
       const order = [...pitches, pitches[0] + 12];

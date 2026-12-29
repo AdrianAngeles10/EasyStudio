@@ -44,7 +44,7 @@ Steps 1 to 4 are slow and their result is kept, so "Find notes again" with diffe
 ## How ideas are made
 
 1. `music/library.js` lists progressions, beats, bass lines and melody styles as plain data.
-2. `music/compose.js` turns one of them into notes. Bass lines and melodies need to know the chords, so they follow the
+2. `music/compose.js` turns one of them into notes. Chords by genre are in `music/genres.js`, one line for each row. Bass lines and melodies need to know the chords, so they follow the
    Chords track, or `music/find-chords.js` works the chords out from the other notes.
 3. `project/ideas.js` decides which track gets the notes. An idea replaces the selected track if it is the same kind.
    Otherwise it goes on an empty track of its kind or a new one, so music that isn't selected is never replaced unless
