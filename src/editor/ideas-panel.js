@@ -202,7 +202,7 @@ const chordPages = {
       ).join('')}</div>
       <label class="line">Note at the bottom<select id="iTurn">${options(TURNS, bottomNote)}</select></label>
       <h3>Pick a kind of chord</h3>
-      <p>The ones with a green bar fit your key, ${keyName(key)}.</p>
+      <p>The ones with a green dot fit your key, ${keyName(key)}.</p>
       <div class="chords">${kinds(root, key, false)}</div>
       <button id="moreChords" aria-expanded="${showRare}">${showRare ? 'Fewer chords' : 'More chords'}</button>
       ${

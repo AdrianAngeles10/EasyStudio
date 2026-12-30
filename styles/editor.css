@@ -560,7 +560,7 @@ aside {
   margin: 10px 0 14px;
 }
 .chords .fits {
-  border-bottom: 3px solid var(--good);
+  --tone: var(--good);
 }
 .roots {
   grid-template-columns: repeat(6, 1fr);
@@ -800,11 +800,15 @@ svg.line {
   margin-bottom: 16px;
 }
 .genres button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
   height: auto;
   min-height: 40px;
   padding: 5px 6px;
   white-space: normal;
   line-height: 1.2;
+  text-align: left;
 }
 .genreTop {
   display: flex;
@@ -861,17 +865,24 @@ svg.line {
 #tabs button[aria-selected='true'] svg {
   color: inherit;
 }
-#ideas .chords button {
-  border-top: 3px solid var(--tone);
+/* a little dot carries the color */
+.chords button > span::before,
+.genres button::before,
+.feels button::before {
+  content: '';
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  margin-right: 6px;
+  border-radius: 50%;
+  background: var(--tone);
+  flex: none;
+  vertical-align: 0.1em;
 }
-#ideas .chords button:hover,
-.feels button:hover,
-.genres button:hover {
-  background: color-mix(in srgb, var(--tone) 30%, var(--key));
-}
-.genres button,
-.feels button {
-  border-left: 4px solid var(--tone);
+.chords.four button > span::before {
+  width: 7px;
+  height: 7px;
+  margin-right: 4px;
 }
 [data-group='Popular'],
 [data-mood='happier'] {
