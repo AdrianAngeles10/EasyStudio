@@ -35,7 +35,30 @@ export function setSpeed(bpm) {
   matchTempo().then(() => was && play(beat));
 }
 
+export function renameProject(name) {
+  state.project.name = name.trim() || 'My song';
+  $('projectName').value = state.project.name;
+  commit();
+  renderPanels();
+}
+
+function initProjectName() {
+  const box = $('projectName');
+  listen('projectName', () => renameProject(box.value), 'change');
+  listen('projectName', () => box.select(), 'focus');
+  listen(
+    'projectName',
+    (e) => {
+      if (e.key === 'Escape') box.value = state.project.name;
+      if (e.key === 'Escape' || e.key === 'Enter') box.blur();
+    },
+    'keydown',
+  );
+}
+
 export function initToolbar() {
+  initProjectName();
+
   $('tools').addEventListener('click', (e) => {
     const b = e.target.closest('[data-tool]');
     if (b) {

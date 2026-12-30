@@ -140,6 +140,7 @@ export function renderPanels() {
     (t.type === 'audio'
       ? '<button id="clipM">Mute clip</button>' + (source?.kind ? '' : '<button id="again">Find notes again</button>')
       : '');
+  showName();
   $('bpm').value = Math.round(state.project.bpm * 100) / 100;
   $('key').value = state.project.key ? state.project.key.root + (state.project.key.minor ? 'm' : '') : '';
   $('bLoop').setAttribute('aria-pressed', state.project.loop.on);
@@ -159,6 +160,13 @@ export function renderPanels() {
 /* says which song a track is from when that isn't obvious */
 const fromSong = (track) =>
   songSources().length > 1 && songSources().includes(sourceOf(track)) ? ` (${sourceOf(track).name})` : '';
+
+/* the project's name, at the top and in the browser tab. Never changes it under someone who is typing */
+function showName() {
+  const box = $('projectName');
+  if (box !== document.activeElement) box.value = state.project.name;
+  document.title = `${state.project.name} - ggeasy studios`;
+}
 
 export function renderToolbar() {
   const t = currentTrack(),
