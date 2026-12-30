@@ -6,7 +6,7 @@ import { createDemo } from '../src/project/demo.js';
 import { commit, history, redo, resetHistory, undo } from '../src/project/history.js';
 import { createNote, createTrack, mergeDuplicates, songEnd, state } from '../src/project/state.js';
 import { upgradeProject } from '../src/project/upgrade.js';
-import { TRACK_COLORS, formatCut, parseTime } from '../src/util.js';
+import { TRACK_COLORS, formatCut, parseTime, withoutEnding } from '../src/util.js';
 import { SAMPLE_RATE, clicks, fakePitches, never, quiet } from './helpers.js';
 
 beforeEach(() => {
@@ -88,4 +88,10 @@ test('cut times read back as what was written', () => {
   assert.equal(formatCut(9.956), '0:09.96');
   assert.equal(formatCut(59.999), '1:00.0');
   for (const s of [0.01, 12.34, 60, 119.99, 754.5]) assert.ok(Math.abs(parseTime(formatCut(s)) - s) < 1e-9);
+});
+
+test('a file name loses only its ending', () => {
+  assert.equal(withoutEnding('my song.v2.mp3'), 'my song.v2');
+  assert.equal(withoutEnding('voice memo'), 'voice memo');
+  assert.equal(withoutEnding('.mp3'), '.mp3');
 });

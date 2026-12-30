@@ -15,7 +15,7 @@ import { createBlankSong } from '../project/ideas.js';
 import { isSongFile } from '../project/song-file.js';
 import { newSourceId } from '../project/sounds.js';
 import { state } from '../project/state.js';
-import { formatTime } from '../util.js';
+import { formatTime, withoutEnding } from '../util.js';
 import { isSheet } from './sheet-dialog.js';
 import { showProject } from './show-project.js';
 import { cutRange, initCutter, isCutTouched, setCut, showCutter, stopCutter } from './sound-cutter.js';
@@ -55,7 +55,7 @@ function openImport({ again, add } = {}) {
   $('impGo').disabled = !again;
   $('drop').hidden = !!again;
   $('opts').hidden = !again;
-  $('where').hidden = !!again;
+  $('where').hidden = $('nameRow').hidden = !!again;
   $('impT').textContent = again ? 'Find notes again' : add ? 'Add another song' : 'Open a song or video';
   $(add ? 'wAdd' : 'wNew').checked = true;
   if (again) {
@@ -70,6 +70,9 @@ function openImport({ again, add } = {}) {
   showOptions();
   if (!$('imp').open) $('imp').showModal();
 }
+
+/* what the person called it, or the file's own name if they left the box empty */
+const chosenName = () => (!pending.again && $('impName').value.trim()) || pending.name;
 
 const isTrackOnly = () => !pending?.again && $('wTrack').checked;
 const isAdding = () => !pending?.again && $('wAdd').checked;
@@ -111,7 +114,8 @@ async function readFile(file) {
   try {
     const buf = await wakeAudio().decodeAudioData(await file.arrayBuffer());
     if (buf.duration < 0.5) throw new Error('Too short');
-    pending = { buf, name: file.name.replace(/\.[^.]+$/, '') };
+    pending = { buf, name: withoutEnding(file.name) };
+    $('impName').value = $('impName').placeholder = pending.name;
     $('fInfo').textContent = formatTime(buf.duration) + ' long. Click to choose a different file.';
     $('opts').hidden = false;
     showCutter(buf);
@@ -168,7 +172,7 @@ function refresh(trackId) {
 
 async function findNotes([from, to]) {
   const hum = $('kHum').checked;
-  const { again, name } = pending;
+  const { again } = pending;
   const known = state.recordings.get(again);
   const buf = again ? pending.buf : trimBuffer(pending.buf, from, to);
   /* listening is slow, so when only the options changed use what was heard last time */
@@ -176,6 +180,7 @@ async function findNotes([from, to]) {
     known?.analysis?.hum === hum ? known.analysis : await analyseSound(buf, hum, showProgress, () => stopRequested);
   showProgress('Laying them out…', 0.97);
   await new Promise((resolve) => setTimeout(resolve, 30)); // let the message appear
+  const name = chosenName(); // it can still be changed while the notes are being found
   const sourceId = again ?? newSourceId();
   const song = buildProject(analysis, {
     sourceId,
@@ -199,7 +204,7 @@ async function findNotes([from, to]) {
 
 /* the chosen part as it is, without looking for notes */
 function addAsTrack() {
-  const { name } = pending;
+  const name = chosenName();
   const buf = trimBuffer(pending.buf, ...cutRange());
   $('imp').close();
   /* nobody opening their own file wants it mixed with the demo tune */
@@ -252,6 +257,7 @@ export function initImportDialog() {
   initCutter();
   on('open-song', openImport);
   listen('impGo', startImport);
+  listen('impName', (e) => e.key === 'Enter' && !$('impGo').disabled && startImport(), 'keydown');
   listen('impNo', () => {
     if (busy) stopRequested = true;
     else $('imp').close();

@@ -611,3 +611,19 @@ fieldset.three {
 .tiles [data-mood]:nth-child(4n) {
   --tone: var(--help);
 }
+
+/* the name of something that is being opened, ready to change */
+.called {
+  display: grid;
+  gap: 6px;
+  margin: 16px 0;
+}
+.called[hidden] {
+  display: none;
+}
+.called span {
+  font-weight: 600;
+}
+.called input {
+  width: 100%;
+}

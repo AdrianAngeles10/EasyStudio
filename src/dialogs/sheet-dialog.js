@@ -11,7 +11,7 @@ import { buildSheetProject } from '../project/sheet-project.js';
 import { state } from '../project/state.js';
 import { readScore } from '../sheet/read-score.js';
 import { readSheet } from '../sheet/read-sheet.js';
-import { clamp } from '../util.js';
+import { clamp, withoutEnding } from '../util.js';
 import { showProject } from './show-project.js';
 
 const LARGEST = 4000; // pixels along the longer side
@@ -119,7 +119,10 @@ async function readFiles(list) {
           `No staff lines found in ${file.name}. Use a sharp, straight picture where the five lines are easy to see.`,
         );
       else {
-        if (!pages.length) songName = file.name.replace(/\.[^.]+$/, '');
+        if (!pages.length) {
+          songName = withoutEnding(file.name);
+          $('shName').value = $('shName').placeholder = songName;
+        }
         pages.push({ image, staves });
       }
     }
@@ -203,7 +206,12 @@ function drawPage({ image, staves }) {
 
 const chosenSpeed = () => clamp(Math.round(+$('shSpeed').value) || 100, SLOWEST, FASTEST);
 
-const build = () => buildSheetProject(result, { name: songName, bpm: chosenSpeed(), repeats: $('shRepeat').checked });
+const build = () =>
+  buildSheetProject(result, {
+    name: $('shName').value.trim() || songName,
+    bpm: chosenSpeed(),
+    repeats: $('shRepeat').checked,
+  });
 
 function hear() {
   const speed = chosenSpeed() / ($('shAdd').checked ? chosenSpeed() : state.project.bpm);
@@ -259,6 +267,7 @@ export function initSheetDialog() {
   });
   listen('shHear', hear);
   listen('shGo', finish);
+  listen('shName', (e) => e.key === 'Enter' && finish(), 'keydown');
   for (const id of ['shNew', 'shAdd']) listen(id, showPhase, 'change');
   listen('shNo', () => {
     if (busy) stopRequested = true;

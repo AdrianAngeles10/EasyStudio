@@ -87,7 +87,7 @@ async function openSongFile(file) {
     await showSaved(song);
     showStatus(
       hasRoom
-        ? `${song.name} is open. Your changes are saved in your own copy.`
+        ? `${song.name} is open. Your changes are saved in your own copy. You can rename it in Saved songs.`
         : `${song.name} is open, but the browser is out of space to keep its sounds. Delete songs you don't need in My saved songs.`,
     );
   } catch (error) {

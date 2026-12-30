@@ -20,3 +20,6 @@ export const formatTime = (s) => Math.floor(s / 60) + ':' + String(Math.floor(s 
     const p = String(v).split(':').map(Number);
     return p.some(isNaN) ? NaN : p.reduce((a, b) => a * 60 + b, 0);
   };
+
+/* the name of a file without .mp3 or the like */
+export const withoutEnding = (fileName) => fileName.replace(/(.)\.[^.]+$/, '$1');

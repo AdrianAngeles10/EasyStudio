@@ -12,6 +12,7 @@ import { commit } from '../project/history.js';
 import { addSound, newSourceId } from '../project/sounds.js';
 import { state } from '../project/state.js';
 import { recordingKey, writeRecord } from '../project/storage.js';
+import { withoutEnding } from '../util.js';
 import { isSheet } from './sheet-dialog.js';
 
 const SHORTEST = 0.05; // seconds, because a single drum hit is fine
@@ -54,7 +55,7 @@ async function addFiles(list) {
       if (buf.duration < SHORTEST) throw new Error('Too short');
       const { bpb } = state.project;
       const at = Math.floor(player.position / bpb + 1e-6) * bpb;
-      const track = await placeSound(buf, { name: file.name.replace(/\.[^.]+$/, ''), kind: 'file', at });
+      const track = await placeSound(buf, { name: withoutEnding(file.name), kind: 'file', at });
       added.push(track.name);
     } catch (error) {
       console.warn(error);
@@ -64,7 +65,7 @@ async function addFiles(list) {
   if (failed.length)
     return showStatus(`Your browser couldn't get any sound out of ${failed.join(', ')}. Try an MP3 or WAV version.`);
   showStatus(
-    `${added.join(' and ')} added as ${added.length === 1 ? 'a track' : 'tracks'}. Drag the sound to move it, or drag an end to cut it.`,
+    `${added.join(' and ')} added as ${added.length === 1 ? 'a track' : 'tracks'}. Drag the sound to move it, or drag an end to cut it. Rename it in the Name box.`,
   );
 }
 
