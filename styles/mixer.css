@@ -66,17 +66,25 @@
 .knob:is(:hover, .held, :focus-within) .knobName {
   visibility: hidden;
 }
+.knobs .knob {
+  width: 58px;
+  font-size: 11.5px;
+}
 .knobs {
   display: flex;
-  gap: 4px;
+  gap: 0;
   flex: none;
 }
-#bMixer {
-  display: flex;
-  align-items: center;
-  gap: 7px;
+#bEffects {
+  position: relative;
+}
+#bEffects svg {
+  color: var(--help);
 }
 .count {
+  position: absolute;
+  top: -6px;
+  right: -6px;
   min-width: 18px;
   padding: 0 5px;
   border-radius: 9px;
@@ -316,6 +324,28 @@
 .fxChoices small {
   display: block;
   font-weight: 400;
+}
+.fxChoices h4 {
+  grid-column: 1 / -1;
+  margin: 8px 0 0;
+  font-size: 14px;
+}
+.fxChoices h4:first-child {
+  margin-top: 0;
+}
+/* sounds that suit the instrument, for one press */
+.quick {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 10px;
+}
+.quick span {
+  flex: 1 0 100%;
+  color: var(--soft);
+}
+.quick button {
+  height: 32px;
 }
 .effects {
   list-style: none;

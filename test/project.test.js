@@ -5,6 +5,9 @@ import { buildProject } from '../src/project/build-project.js';
 import { createDemo } from '../src/project/demo.js';
 import { commit, history, redo, resetHistory, undo } from '../src/project/history.js';
 import { createNote, createTrack, mergeDuplicates, songEnd, state } from '../src/project/state.js';
+import { STARTERS } from '../src/music/library.js';
+import { createStarter } from '../src/project/ideas.js';
+import { copyTrack, moveTrack } from '../src/project/track-order.js';
 import { upgradeProject } from '../src/project/upgrade.js';
 import { TRACK_COLORS, formatCut, parseTime, withoutEnding } from '../src/util.js';
 import { SAMPLE_RATE, clicks, fakePitches, never, quiet } from './helpers.js';
@@ -94,4 +97,30 @@ test('a file name loses only its ending', () => {
   assert.equal(withoutEnding('my song.v2.mp3'), 'my song.v2');
   assert.equal(withoutEnding('voice memo'), 'voice memo');
   assert.equal(withoutEnding('.mp3'), '.mp3');
+});
+
+test('a copied track is the same but separate', () => {
+  state.project = createStarter(STARTERS[0], 3);
+  const [first] = state.project.tracks;
+  first.fx = [{ type: 'eq', low: 1, mid: 0, high: 0 }];
+  const copy = copyTrack(first.id);
+  assert.equal(state.project.tracks[1], copy);
+  assert.deepEqual(copy.notes.map(({ s, l, p, v }) => [s, l, p, v]), first.notes.map(({ s, l, p, v }) => [s, l, p, v])); // prettier-ignore
+  const ids = state.project.tracks.flatMap((track) => [track.id, ...track.notes.map((n) => n.i)]);
+  assert.equal(new Set(ids).size, ids.length);
+  copy.fx[0].low = 9;
+  copy.notes[0].p = 1;
+  assert.ok(first.fx[0].low === 1 && first.notes[0].p !== 1);
+  assert.equal(copy.name, first.name + ' 2');
+  assert.equal(copyTrack(copy.id).name, first.name + ' 3');
+});
+
+test('tracks move only between the ones they are listed with', () => {
+  const order = () => state.project.tracks.map((track) => track.id).join('');
+  state.project = { tracks: [1, 2, 3, 4, 5].map((id) => ({ id, song: id % 2 })) };
+  assert.ok(moveTrack(1, 2) && order() === '23145');
+  assert.ok(moveTrack(5, -9) && order() === '52314');
+  assert.ok(!moveTrack(5, -1) && order() === '52314');
+  assert.ok(moveTrack(5, 1, (track) => track.song) && order() === '23514');
+  assert.ok(!moveTrack(4, 1, (track) => !track.song) && order() === '23514');
 });

@@ -10,10 +10,12 @@ import { moveSong, removeSong } from '../project/combine.js';
 import { commit } from '../project/history.js';
 import { dropUnusedSounds, songSources } from '../project/sounds.js';
 import { createTrack, currentTrack, nextColor, selectedItems, sourceOf, state } from '../project/state.js';
+import { copyTrack, moveTrack } from '../project/track-order.js';
 import { NOTE_NAMES, escapeHtml } from '../util.js';
 import { updateCleanPreview } from './clean-filter.js';
 import { TRACK_KNOBS, trackKnob } from './knob.js';
 import { symbol, symbolFor } from './symbols.js';
+import { initTrackDrag } from './track-drag.js';
 import { requestDraw, scrollToNotes } from './view.js';
 
 export function selectTrack(id) {
@@ -62,6 +64,10 @@ const ICONS = {
   sound: '<path d="M2 7h3l4-4v12l-4-4H2zM11 6a4 4 0 0 1 0 6M13 3.500a7 7 0 0 1 0 11" />',
   muted: '<path d="M2 7h3l4-4v12l-4-4H2zM11.500 6.500l5 5M16.500 6.500l-5 5" />',
   trash: '<path d="M3 5h12M7 5V3h4v2M5 5l1 10h6l1-10M8 8v4M10 8v4" />',
+  /* two pages */
+  copy: '<path d="M7 7h8v8H7zM11 7V3H3v8h4" />',
+  /* six dots */
+  grip: '<path class="full" d="M6 3h2v2H6zM10 3h2v2h-2zM6 8h2v2H6zM10 8h2v2h-2zM6 13h2v2H6zM10 13h2v2h-2z" />',
   /* headphones */
   alone: '<path d="M3 11V9a6 6 0 0 1 12 0v2M3 11h2.500v4H4a1 1 0 0 1-1-1zM15 11h-2.500v4H14a1 1 0 0 0 1-1z" />',
 };
@@ -78,10 +84,11 @@ function soundName(track) {
 function trackRow(track) {
   const name = escapeHtml(track.name);
   return `<div class="tr" data-t="${track.id}" style="--c:${track.color}" aria-current="${track.id === state.trackId}">
-    <b></b>${symbol(symbolFor(track, sourceOf(track)))}<button class="nm">${name}<small>${escapeHtml(soundName(track))}</small></button>
+    <b></b><button class="grip" title="Drag to move this track" aria-label="Move ${name}. Use the arrow keys">${icon('grip')}</button>${symbol(symbolFor(track, sourceOf(track)))}<button class="nm">${name}<small>${escapeHtml(soundName(track))}</small></button>
     <button class="cap m" aria-pressed="${track.mute}" title="${track.mute ? 'Turn on' : 'Turn off'}" aria-label="Mute ${name}">${icon(track.mute ? 'muted' : 'sound')}<span>${track.mute ? 'Muted' : 'Mute'}</span></button>
     <button class="cap s" aria-pressed="${track.solo}" title="Hear only this" aria-label="Hear only ${name}">${icon('alone')}<span>Solo</span></button>
-    <button class="cap del" title="Remove this track" aria-label="Remove ${name}">${icon('trash')}<span>Delete</span></button>
+    <button class="cap quiet copy" title="Duplicate this track" aria-label="Duplicate ${name}">${icon('copy')}<span>Copy</span></button>
+    <button class="cap quiet del" title="Remove this track" aria-label="Remove ${name}">${icon('trash')}<span>Delete</span></button>
   </div>`;
 }
 
@@ -136,7 +143,8 @@ export function renderPanels() {
     `<div class="knobs" style="--c:${t.color}">${Object.keys(TRACK_KNOBS)
       .map((k) => trackKnob(t, k, 'bar'))
       .join('')}</div>` +
-    `<button id="bMixer" class="cap" aria-expanded="false" aria-controls="mixer" title="All tracks side by side, with effects (M)"><svg class="line" viewBox="0 0 18 18" aria-hidden="true"><path d="M4 2v5M4 11v5M9 2v2M9 8v8M14 2v8M14 14v2M2 9h4M7 6h4M12 12h4" /></svg><span>Mixer</span>${t.fx?.length ? `<span class="count">${t.fx.length}</span>` : ''}</button>` +
+    `<button id="bEffects" class="cap" title="Distortion, reverb, echo and more for ${escapeHtml(t.name)}">${symbol('sparkle')}<span>Effects</span>${t.fx?.length ? `<span class="count">${t.fx.length}</span>` : ''}</button>` +
+    `<button id="bMixer" class="cap" aria-expanded="false" aria-controls="mixer" title="All tracks side by side, with effects (M)"><svg class="line" viewBox="0 0 18 18" aria-hidden="true"><path d="M4 2v5M4 11v5M9 2v2M9 8v8M14 2v8M14 14v2M2 9h4M7 6h4M12 12h4" /></svg><span>Mixer</span></button>` +
     (t.type === 'audio'
       ? '<button id="clipM">Mute clip</button>' + (source?.kind ? '' : '<button id="again">Find notes again</button>')
       : '');
@@ -229,6 +237,29 @@ function removeTrack(id) {
   showStatus(name + ' removed. Undo brings it back.');
 }
 
+function duplicateTrack(id) {
+  const copy = copyTrack(id);
+  state.trackId = copy.id;
+  state.selection.clear();
+  commit();
+  restartIfPlaying();
+  renderPanels();
+  requestDraw();
+  document.querySelector(`[data-t="${copy.id}"]`)?.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+  showStatus(copy.name + ' is a copy with the same notes, sound and effects. Change anything you like.');
+}
+
+/* the tracks of one song stay under its name, so a track only moves between the ones it is listed with */
+function reorderTrack(id, steps) {
+  const songs = songSources().map((source) => source.id);
+  const songOf = (track) => (songs.includes(track.source) ? track.source : null);
+  const song = songOf(state.project.tracks.find((track) => track.id === id));
+  if (!moveTrack(id, steps, (track) => songOf(track) === song)) return;
+  commit();
+  renderPanels();
+  requestDraw();
+}
+
 function addEmptyTrack(type) {
   const isDrums = type === 'drums';
   const track = createTrack(isDrums ? 'Drums' : 'New track', type, isDrums ? 'punch' : 'piano', nextColor());
@@ -287,12 +318,14 @@ export function initPanels() {
       `<option value="${i}m">${k} minor</option>`,
     ]).join('');
 
+  initTrackDrag(reorderTrack);
   $('list').addEventListener('click', (e) => {
     const song = e.target.closest('[data-song]');
     if (song) return onSongButton(+song.dataset.song, e.target.dataset);
     const r = e.target.closest('.tr');
     if (!r) return;
     if (e.target.closest('.del')) return removeTrack(+r.dataset.t);
+    if (e.target.closest('.copy')) return duplicateTrack(+r.dataset.t);
     const t = state.project.tracks.find((x) => x.id === +r.dataset.t),
       b = e.target.closest('.m,.s');
     if (b) {

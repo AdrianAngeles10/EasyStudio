@@ -1,6 +1,8 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { EFFECTS, MOST_EFFECTS, READY_RACKS, cleanEffects, createEffect, effectsTail, readyRack } from '../src/audio/effects.js'; // prettier-ignore
+import { EFFECTS, EFFECT_KINDS, MOST_EFFECTS, cleanEffects, createEffect, effectsTail } from '../src/audio/effects.js';
+import { INSTRUMENTS } from '../src/audio/instruments.js';
+import { READY_RACKS, racksFor, readyRack } from '../src/audio/ready-racks.js';
 import { createStarter } from '../src/project/ideas.js';
 import { STARTERS } from '../src/music/library.js';
 import { cleanSong, describeSong } from '../src/project/song-file.js';
@@ -45,4 +47,28 @@ test('an export waits for long effects to end', () => {
   assert.equal(effectsTail([createEffect('reverb', { size: 4 })]), 4);
   assert.equal(effectsTail([{ ...createEffect('reverb'), off: true }]), 0);
   assert.ok(effectsTail([createEffect('delay', { repeats: 0.85 })]) > 5);
+});
+
+test('every effect can be found in the list', () => {
+  assert.deepEqual(Object.values(EFFECT_KINDS).flat().sort(), Object.keys(EFFECTS).sort());
+});
+
+test('every instrument has ready-made effects that suit it', () => {
+  const suits = (track, source) => racksFor(track, source).suits;
+  for (const inst of Object.keys(INSTRUMENTS)) {
+    const { racks } = racksFor({ type: 'synth', inst });
+    assert.ok(racks.length >= 5 && racks.every(({ id, name }) => name && readyRack(id).length), inst);
+  }
+  assert.equal(suits({ type: 'synth', inst: 'finger' }), 'a bass');
+  assert.equal(suits({ type: 'synth', inst: 'piano' }), 'keys');
+  assert.equal(suits({ type: 'synth', inst: 'harp' }), 'this instrument');
+  assert.equal(suits({ type: 'drums' }), 'drums');
+  assert.equal(suits({ type: 'audio' }, { kind: 'voice' }), 'a voice');
+  assert.equal(suits({ type: 'audio' }), 'a recording');
+  assert.equal(suits(), 'the whole song');
+});
+
+test('an export waits for the echoes on both sides', () => {
+  const both = { time: 4, repeats: 0.5 };
+  assert.ok(effectsTail([createEffect('pingpong', both)]) > effectsTail([createEffect('delay', both)]));
 });

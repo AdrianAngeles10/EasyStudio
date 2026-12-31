@@ -2,106 +2,30 @@
    A track keeps its effects as a list, in the order the sound goes through them:
      track.fx = [{ type: 'reverb', size: 2.5, mix: 0.3, off: true }, ...]   (off only when it is switched off) */
 import { clamp } from '../util.js';
+import {
+  LONGEST_DELAY,
+  REPEATS,
+  blend,
+  curveOf,
+  decibels,
+  filter,
+  gain,
+  hertz,
+  knob,
+  mix,
+  perSecond,
+  percent,
+  roomSound,
+  wobble,
+} from './effect-parts.js';
+import { MORE_EFFECTS } from './more-effects.js';
 
 export const MOST_EFFECTS = 8;
-
-const percent = (v) => Math.round(v * 100) + '%';
-const decibels = (v) => (v > 0 ? '+' : '') + v.toFixed(1) + ' dB';
-const hertz = (v) => (v >= 1000 ? (v / 1000).toFixed(1) + ' kHz' : Math.round(v) + ' Hz');
-const perSecond = (v) => v.toFixed(1) + ' / s';
-
-/* how often the Delay repeats, in beats */
-const REPEATS = [
-  [0.25, '1/4 beat'],
-  [1 / 3, '1/3 beat'],
-  [0.5, '1/2 beat'],
-  [0.75, '3/4 beat'],
-  [1, '1 beat'],
-  [1.5, '1½ beats'],
-  [2, '2 beats'],
-];
-const LONGEST_DELAY = 4; // seconds
-
-/* a knob: k its name in the project, then what it is called and from where to where it turns. curve: 'log' for pitches */
-const knob = (k, name, low, high, start, say, more = {}) => ({ k, name, low, high, start, say, ...more });
-const mix = (start) => knob('mix', 'Amount', 0, 1, start, percent);
-
-/* ---- building blocks ---- */
-
-function filter(ctx, type, frequency, q = 0.7) {
-  const node = ctx.createBiquadFilter();
-  node.type = type;
-  node.frequency.value = frequency;
-  node.Q.value = q;
-  return node;
-}
-
-function gain(ctx, value = 1) {
-  const node = ctx.createGain();
-  node.gain.value = value;
-  return node;
-}
-
-/* a slow wave that moves something else */
-function wobble(ctx, rate, depth, ...params) {
-  const wave = ctx.createOscillator();
-  const amount = gain(ctx, depth);
-  wave.frequency.value = rate;
-  wave.connect(amount);
-  for (const param of params) amount.connect(param);
-  wave.start();
-  return { wave, amount, stop: () => wave.stop() };
-}
-
-/* the sound as it was next to the changed one. At half way both are at full strength */
-function blend(ctx) {
-  const input = gain(ctx);
-  const output = gain(ctx);
-  const dry = gain(ctx);
-  const wet = gain(ctx, 0);
-  input.connect(dry).connect(output);
-  wet.connect(output);
-  return {
-    input,
-    output,
-    wet,
-    set(amount, to) {
-      to(dry.gain, Math.min(1, 2 - 2 * amount));
-      to(wet.gain, Math.min(1, 2 * amount));
-    },
-  };
-}
-
-/* the sound of a room: noise that dies away. Kept, because working it out takes a moment */
-const rooms = new Map();
-function roomSound(ctx, seconds) {
-  const key = seconds + '|' + ctx.sampleRate;
-  if (rooms.has(key)) return rooms.get(key);
-  const length = Math.round(seconds * ctx.sampleRate);
-  const buffer = ctx.createBuffer(2, length, ctx.sampleRate);
-  let seed = 7;
-  for (let c = 0; c < 2; c++) {
-    const data = buffer.getChannelData(c);
-    let y = 0;
-    for (let i = 0; i < length; i++) {
-      seed = (seed * 16807) % 2147483647;
-      const t = i / length;
-      y += (seed / 1073741824 - 1 - y) * (0.7 - 0.5 * t); // the high part dies first, as in a real room
-      data[i] = y * Math.exp(-6.9 * t) * Math.min(1, i / 200);
-    }
-  }
-  if (rooms.size > 12) rooms.delete(rooms.keys().next().value);
-  rooms.set(key, buffer);
-  return buffer;
-}
-
-const curveOf = (shape, points = 2049) =>
-  Float32Array.from({ length: points }, (_, i) => shape((i / (points - 1)) * 2 - 1));
 
 /* ---- the effects ---- */
 
 /* build(ctx) returns { input, output, set(values, to, bpm), stop() }. to(param, value) moves a knob without a click */
-export const EFFECTS = {
+const FIRST_EFFECTS = {
   eq: {
     name: 'EQ',
     does: 'Turns the low, middle or high part up or down',
@@ -361,16 +285,14 @@ export const EFFECTS = {
   },
 };
 
-/* whole racks for one press, for people who don't want to turn knobs */
-export const READY_RACKS = {
-  warm: { name: 'Warm', fx: [['eq', { low: 3, mid: 0.5, high: -4 }], ['compressor', { squeeze: 0.3 }]] }, // prettier-ignore
-  clear: { name: 'Clear and upfront', fx: [['filter', { low: 90 }], ['eq', { low: -2, mid: 1.5, high: 4 }], ['compressor', { squeeze: 0.45 }]] }, // prettier-ignore
-  punchy: { name: 'Punchy', fx: [['compressor', { squeeze: 0.6, speed: 0.03 }], ['eq', { low: 4, mid: -2, high: 3 }]] }, // prettier-ignore
-  hall: { name: 'Big hall', fx: [['reverb', { size: 4, mix: 0.35 }]] },
-  dreamy: { name: 'Dreamy', fx: [['chorus', { rate: 0.5, depth: 0.7 }], ['delay', { time: 3, repeats: 0.45, mix: 0.25 }], ['reverb', { size: 5, mix: 0.4 }]] }, // prettier-ignore
-  crunchy: { name: 'Crunchy', fx: [['distortion', { drive: 0.55, mix: 0.8 }], ['compressor', { squeeze: 0.4 }]] }, // prettier-ignore
-  radio: { name: 'Old radio', fx: [['filter', { low: 400, high: 3200, edge: 0.15 }], ['lofi', { dirt: 0.45, mix: 0.7 }]] }, // prettier-ignore
-  underwater: { name: 'Underwater', fx: [['filter', { high: 600, edge: 0.25 }], ['phaser', { rate: 0.2, depth: 0.8 }], ['reverb', { size: 3, mix: 0.3 }]] }, // prettier-ignore
+export const EFFECTS = { ...FIRST_EFFECTS, ...MORE_EFFECTS };
+
+/* the order in the list of effects to add */
+export const EFFECT_KINDS = {
+  'Rough and loud': ['overdrive', 'distortion', 'fuzz', 'amp', 'lofi', 'robot'],
+  'Space and echo': ['reverb', 'delay', 'pingpong'],
+  'Movement and width': ['chorus', 'flanger', 'phaser', 'tremolo', 'vibrato', 'wah', 'autopan', 'wide'],
+  'Tone and loudness': ['eq', 'filter', 'sparkle', 'compressor', 'limiter'],
 };
 
 /* ---- effects as they are saved ---- */
@@ -380,8 +302,6 @@ export const createEffect = (type, values = {}) => ({
   type,
   ...Object.fromEntries(EFFECTS[type].knobs.map(({ k, start }) => [k, values[k] ?? start])),
 });
-
-export const readyRack = (id) => READY_RACKS[id].fx.map(([type, values]) => createEffect(type, values));
 
 /* keeps only real effects with values a knob can have. For files made by someone else */
 export function cleanEffects(list) {
@@ -407,8 +327,9 @@ export function effectsTail(list = [], bpm = 120) {
   for (const fx of list) {
     if (fx.off || !fx.mix) continue;
     if (fx.type === 'reverb') tail += fx.size;
-    if (fx.type === 'delay') {
-      const every = (REPEATS[Math.round(fx.time)][0] * 60) / bpm;
+    if (fx.type === 'delay' || fx.type === 'pingpong') {
+      const sides = fx.type === 'pingpong' ? 2 : 1;
+      const every = (sides * REPEATS[Math.round(fx.time)][0] * 60) / bpm;
       tail += every * (1 + (fx.repeats > 0.02 ? Math.log(0.01) / Math.log(fx.repeats) : 0));
     }
   }

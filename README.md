@@ -56,6 +56,7 @@ Everything happens on your own computer. Your songs are never uploaded, there is
 
 ### Edit and save
 
+- **Move and copy tracks:** drag a track by its dots to put it somewhere else, or press Copy to duplicate it.
 - **Piano roll:** draw, drag, stretch, split and copy notes, or move whole chords up and down.
 - **197 instruments and 12 drum kits.** 97 of the instruments are acoustic: pianos, guitars, violins, flutes, saxes, brass,
   singers, bells and instruments from around the world. They are worked out by the app, not recordings, so there are no
@@ -63,8 +64,10 @@ Everything happens on your own computer. Your songs are never uploaded, there is
 - **Project name at the top:** click it to rename your song.
 - **My saved songs:** every song saves by itself, along with older versions you can go back to.
 - **Mixer:** every track side by side with round knobs, faders, left/right and level meters. Each track, and the whole song,
-  can have up to 8 effects in any order: EQ, compressor, distortion, lo-fi, filter, chorus, phaser, tremolo, delay and
-  reverb. Ready-made sounds like Warm, Big hall and Crunchy set them up with one press.
+  can have up to 8 effects in any order.
+- **22 effects for every instrument:** distortion, overdrive, fuzz, guitar amp, reverb, delay, ping-pong, chorus, flanger,
+  phaser, wah, robot and more. Press **Effects** next to an instrument to get sounds that suit it with one press, like Heavy
+  metal for a guitar, Growl for a bass or Studio for a voice.
 - **WAV export:** save the whole song, or one loop for a game.
 - **Song files to share:** save a song as one `.txt` file, send it to a friend, and they can open it and keep working on it.
 

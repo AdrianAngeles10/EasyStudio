@@ -1,7 +1,8 @@
 /* The mixer: a strip for every track next to each other, one for the whole song, and the rack with the effects of the
    strip that is picked. */
-import { EFFECTS, MOST_EFFECTS, READY_RACKS, createEffect, readyRack } from '../audio/effects.js';
+import { EFFECTS, EFFECT_KINDS, MOST_EFFECTS, createEffect } from '../audio/effects.js';
 import { START_MAIN, mainOf } from '../audio/mixer.js';
+import { READY_RACKS, generalRacks, racksFor, readyRack } from '../audio/ready-racks.js';
 import { $, listen, showStatus } from '../dom.js';
 import { on } from '../events.js';
 import { player } from '../playback/player-state.js';
@@ -91,26 +92,31 @@ function effectCard(fx, at, all) {
 function rack() {
   const list = rackOf();
   const name = onMain ? 'the whole song' : escapeHtml(currentTrack().name);
-  const choices = Object.entries(EFFECTS)
+  const choices = Object.entries(EFFECT_KINDS)
     .map(
-      ([type, fx]) =>
-        `<button data-add="${type}" data-focus="add-${type}">${fx.name}<small>${fx.does}</small></button>`,
+      ([kind, types]) =>
+        `<h4>${kind}</h4>${types.map((type) => `<button data-add="${type}" data-focus="add-${type}">${EFFECTS[type].name}<small>${EFFECTS[type].does}</small></button>`).join('')}`,
     )
     .join('');
-  const ready = Object.entries(READY_RACKS)
-    .map(([id, { name }]) => `<option value="${id}">${name}</option>`)
+  const ready = generalRacks()
+    .map(({ id, name }) => `<option value="${id}">${name}</option>`)
+    .join('');
+  const { suits, racks } = onMain ? racksFor() : racksFor(currentTrack(), sourceOf(currentTrack()));
+  const quick = racks
+    .map(({ id, name }) => `<button data-ready="${id}" data-focus="ready-${id}">${name}</button>`)
     .join('');
   const isFull = list.length >= MOST_EFFECTS;
   return `<div class="rackTop"><h3>Effects on ${name}</h3>
       <button class="adds" id="fxAdd" data-focus="fxAdd" aria-expanded="${isChoosing}"${isFull ? ' disabled' : ''}>${isChoosing ? 'Never mind' : 'Add effect'}</button>
       <select id="fxReady" data-focus="fxReady" aria-label="Ready-made effects"><option value="">Ready-made…</option>${ready}<option value="none">No effects</option></select></div>
+    ${isChoosing ? '' : `<div class="quick"><span>Good for ${suits}, in one press:</span>${quick}</div>`}
     ${isChoosing ? `<div class="fxChoices">${choices}</div>` : ''}
     ${
       list.length
         ? `<ol class="effects">${list.map(effectCard).join('')}</ol><p>The sound goes through them in this order. Use the arrows to change it.</p>`
         : isChoosing
           ? ''
-          : '<p>Nothing here yet. Add an effect, or pick a ready-made sound like Big hall or Crunchy.</p>'
+          : '<p>No effects yet. Press one of the sounds above, or add effects one by one.</p>'
     }`;
 }
 
@@ -217,6 +223,7 @@ function onRackClick(e) {
     isChoosing = !isChoosing;
     return renderMixer();
   }
+  if (button.dataset.ready) return useReady(button.dataset.ready);
   if (button.dataset.add) {
     list.push(createEffect(button.dataset.add));
     isChoosing = false;
@@ -246,9 +253,7 @@ function onRackInput(e) {
   soundChanged();
 }
 
-function onReady(e) {
-  if (e.target.id !== 'fxReady' || !e.target.value) return;
-  const id = e.target.value;
+function useReady(id) {
   const had = rackOf().length;
   changeable().fx = id === 'none' ? [] : readyRack(id);
   isChoosing = false;
@@ -256,9 +261,22 @@ function onReady(e) {
   showStatus((id === 'none' ? 'Effects removed.' : READY_RACKS[id].name + ' is on.') + (had ? ' Undo brings the old ones back.' : '')); // prettier-ignore
 }
 
+/* opens the mixer at the effects of the track that is picked, or closes it again */
+function toggleEffects() {
+  if (isOpen() && !onMain) return setOpen(false);
+  setOpen(true);
+  onMain = false;
+  renderMixer();
+  $('rack').scrollIntoView({ block: 'nearest' });
+  $('rack').querySelector('button')?.focus({ preventScroll: true });
+}
+
 export function initMixer() {
   listen('mixerNo', () => setOpen(false));
-  $('fx').addEventListener('click', (e) => e.target.closest('#bMixer') && toggleMixer());
+  $('fx').addEventListener('click', (e) => {
+    if (e.target.closest('#bMixer')) toggleMixer();
+    if (e.target.closest('#bEffects')) toggleEffects();
+  });
   $('mixer').addEventListener('keydown', (e) => {
     if (e.key !== 'Escape') return;
     e.stopPropagation();
@@ -285,7 +303,12 @@ export function initMixer() {
   }
   listen('rack', onRackClick);
   listen('rack', onRackInput, 'input');
-  listen('rack', (e) => (e.target.dataset.param ? commit() : onReady(e)), 'change');
+  listen(
+    'rack',
+    (e) =>
+      e.target.dataset.param ? commit() : e.target.id === 'fxReady' && e.target.value && useReady(e.target.value),
+    'change',
+  );
   /* the same knob exists in the bar below the notes */
   on('knob-turned', ({ track, k }) => {
     const strip = isOpen() && document.querySelector(`[data-strip="${track.id}"]`);
