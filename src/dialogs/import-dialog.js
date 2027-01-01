@@ -93,7 +93,7 @@ function showOptions() {
   const asIs = isTrackOnly();
   $('noteOpts').hidden = asIs;
   $('adding').hidden = !isAdding();
-  $('dWrap').hidden = hum || (isAdding() && !$('useDrums').checked);
+  $('dWrap').hidden = hum || $('kPiano').checked || (isAdding() && !$('useDrums').checked);
   $('lWrap').hidden = hum;
   $('impGo').textContent = asIs ? 'Add as a track' : isAdding() ? 'Add this song' : 'Find the notes';
 }
@@ -187,6 +187,7 @@ async function findNotes([from, to]) {
     name,
     duration: buf.duration,
     sensitivity: $('sens').value / 100,
+    kind: $('kPiano').checked ? 'piano' : null,
     drums: hum ? 'no' : $('wantDrums').value,
     lineUp: $('lineUp').checked,
   });
@@ -280,6 +281,6 @@ export function initImportDialog() {
     },
     'change',
   );
-  for (const id of ['kFull', 'kHum', 'wNew', 'wAdd', 'wTrack', 'useDrums']) listen(id, showOptions, 'change');
+  for (const id of ['kFull', 'kPiano', 'kHum', 'wNew', 'wAdd', 'wTrack', 'useDrums']) listen(id, showOptions, 'change');
   initFileDrop();
 }

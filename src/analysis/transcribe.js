@@ -15,6 +15,7 @@ import {
   measureLengths,
   noteContext,
 } from './note-candidates.js';
+import { guessSound, judgeQuietNotes, playWithHands } from './quiet-music.js';
 import { findTempo } from './tempo.js';
 import { CONTEXT_PER_PART, ROLE_FEATURES, roleContext, roleFeatures } from './track-roles.js';
 import { scoreTrees, trainedTrees } from './trees.js';
@@ -23,22 +24,36 @@ import { scoreTrees, trainedTrees } from './trees.js';
 const NOTE_THRESHOLD = 0.5,
   DRUM_THRESHOLDS = [0.5, 0.42, 0.45, 0.4, 0.5, 0.42];
 
+/* songs with drums are all above this, music without them below */
+const NO_DRUMS = 0.1;
+const QUIET_THRESHOLD = 0.42;
+/* how far a note may fade before it counts as ended: a pedal keeps notes going, a big hall only seems to */
+const PIANO_FADE = 0.2,
+  QUIET_FADE = 0.7;
+
 /* everything that takes time happens once here; writeNotes() below is quick, so the slider can be changed freely */
 export async function analyseRecording({ raw, tune, mixSemitones, tuneSemitones, drumBands, mixBands, pulse }) {
   const B = trainedTrees(),
     D = findDrumCandidates(drumBands.Z, mixBands.Z, drumBands.n),
-    g = findTempo(pulse, D.t);
+    heardWith = findTempo(pulse, D.t); // the judges were trained with this one
   await nextTask();
   const d1 = DRUM_KINDS.map((_, k) => scoreTrees(B.d1[k], D.X, DRUM_FEATURES)),
-    again = drumContext(D, d1, g),
+    again = drumContext(D, d1, heardWith),
     dq = DRUM_KINDS.map((_, k) => scoreTrees(B.d2[k], again[k], DRUM_CONTEXT_FEATURES));
   await nextTask();
-  const S = findNoteCandidates(raw, tune, mixSemitones, tuneSemitones, D.flux, g);
+  const S = findNoteCandidates(raw, tune, mixSemitones, tuneSemitones, D.flux, heardWith);
   await nextTask();
   const q1 = scoreTrees(B.n1[0], S.X, NOTE_FEATURES);
   await nextTask();
-  const q = scoreTrees(B.n2[0], noteContext(S, q1, g), NOTE_CONTEXT_FEATURES);
+  const q = scoreTrees(B.n2[0], noteContext(S, q1, heardWith), NOTE_CONTEXT_FEATURES);
   await nextTask();
+  const quiet = judgeQuietNotes(S, q, heardWith);
+  await nextTask();
+  const hasDrums = drumShare(d1) > NO_DRUMS;
+  const sound = hasDrums ? null : guessSound(S, q);
+  const g = hasDrums
+    ? heardWith
+    : findTempo(pulse, S.t.filter((_, i) => quiet[i] > 0.5), true); // prettier-ignore
   /* now that the real hits are known, use them to place the grid more exactly */
   const dev = [],
     add = (t) => {
@@ -54,7 +69,14 @@ export async function analyseRecording({ raw, tune, mixSemitones, tuneSemitones,
     });
   dev.sort((a, b) => a - b);
   if (dev.length) g.first += (dev[dev.length >> 1] * 15) / g.bpm;
-  return { g, S, q, D: { t: D.t, X: D.X }, dq };
+  return { g, S, q, quiet, hasDrums, sound, D: { t: D.t, X: D.X }, dq };
+}
+
+/* how many of the possible hits really sound like a kick, snare or hat */
+function drumShare([kicks, snares, hats]) {
+  let real = 0;
+  kicks.forEach((kick, i) => (real += Math.max(kick, snares[i], hats[i])));
+  return real / (kicks.length || 1);
 }
 
 /* turns the scores of one set of trees per part into chances that add up to 1 */
@@ -75,15 +97,19 @@ function assignParts(N, S, bpm) {
   );
 }
 
-export function writeNotes(K, sens) {
-  const { S, q } = K,
-    need = clamp(NOTE_THRESHOLD - (sens - 0.5) * 0.75, 0.08, 0.92),
+/* isPiano: two hands on one piano instead of a melody, chords and bass */
+export function writeNotes(K, sens, isPiano = K.sound === 'piano') {
+  const isQuiet = isPiano || !K.hasDrums;
+  const { S } = K,
+    q = isQuiet ? K.quiet : K.q,
+    need = clamp((isQuiet ? QUIET_THRESHOLD : NOTE_THRESHOLD) - (sens - 0.5) * 0.75, 0.08, 0.92),
     keep = [];
   for (let i = 0; i < q.length; i++) if (q[i] > need) keep.push(i);
-  const N = measureLengths(S, keep);
+  const N = measureLengths(S, keep, isPiano ? PIANO_FADE : isQuiet ? QUIET_FADE : undefined);
   N.forEach((x) => (x.c = q[x.q]));
-  if (N.length) assignParts(N, S, K.g.bpm);
-  return { notes: N, hits: writeHits(K, sens) };
+  if (N.length && isPiano) playWithHands(N, S);
+  else if (N.length) assignParts(N, S, K.g.bpm);
+  return { notes: N, hits: isPiano ? [] : writeHits(K, sens) };
 }
 
 function writeHits(K, sens) {

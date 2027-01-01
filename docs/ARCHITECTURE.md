@@ -35,6 +35,9 @@ imported from there.
 4. `drum-candidates.js` and `note-candidates.js` list everything that might be real and measure evidence for it.
 5. `transcribe.js` judges the candidates with decision trees (`trees.js`). It does this twice, and the second time each
    one also gets credit for repeating elsewhere in the song.
+   Music without drums has its own judge in `quiet-music.js`, because its notes start softly and ring into each other. It
+   also guesses whether it hears a piano, which is then split into two hands, or strings and winds. Songs with drums never
+   go through it.
 6. `track-roles.js` estimates whether each note is melody, chords or bass. `melody-lines.js` then follows each tune
    through time, so two melodies that play at once end up on two tracks instead of getting mixed.
 7. `project/build-project.js` turns the result into tracks, finds bar 1 and lines notes up with the beat.

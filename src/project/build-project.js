@@ -14,8 +14,17 @@ const PART_COLORS = {
   Chords: TRACK_COLORS[1],
   Bass: TRACK_COLORS[2],
   'Melody 2': TRACK_COLORS[4],
+  'Right hand': TRACK_COLORS[0],
+  'Left hand': TRACK_COLORS[1],
 };
-const ROLES = { Melody: 'melody', 'Melody 2': 'melody2', Chords: 'chords', Bass: 'bass' };
+const ROLES = {
+  Melody: 'melody',
+  'Melody 2': 'melody2',
+  Chords: 'chords',
+  Bass: 'bass',
+  'Right hand': 'melody',
+  'Left hand': 'chords',
+};
 const DRUM_COLOR = TRACK_COLORS[3];
 const RECORDING_COLOR = TRACK_COLORS[7];
 
@@ -31,13 +40,31 @@ function readHumming(analysis, sensitivity) {
   return { notes, hits: [], grid, parts: [['Melody', 'flute', melody]] };
 }
 
-function readMusic(analysis, sensitivity) {
-  const { notes, hits } = writeNotes(analysis.candidates, sensitivity);
+function readMusic(analysis, sensitivity, kind) {
+  const { sound } = analysis.candidates;
+  const isPiano = kind === 'piano' || sound === 'piano';
+  const { notes, hits } = writeNotes(analysis.candidates, sensitivity, isPiano);
   const grid = analysis.candidates.g;
   const inPart = (part) => notes.filter((note) => note.part === part);
+  if (isPiano) {
+    const hands = [
+      ['Right hand', 'concertgrand', inPart(LEAD)],
+      ['Left hand', 'concertgrand', inPart(BASS)],
+    ];
+    return { notes, hits, grid, parts: hands };
+  }
   const chords = inPart(CHORDS);
   const lengths = chords.map((note) => (note.d * grid.bpm) / 60).sort((a, b) => a - b);
   const typical = lengths[chords.length >> 1] || 0;
+  if (sound === 'held') {
+    const strings = [
+      ['Melody', 'violins', inPart(LEAD)],
+      ['Melody 2', 'violins', inPart(SECOND)],
+      ['Chords', 'softstrings', chords],
+      ['Bass', 'cellos', inPart(BASS)],
+    ];
+    return { notes, hits, grid, parts: strings };
+  }
   const parts = [
     ['Melody', 'chip25', inPart(LEAD)],
     ['Melody 2', 'chipsoft', inPart(SECOND)],
@@ -77,6 +104,7 @@ const withConfidence = (note, found) => {
 
 /**
  * @param analysis     what analyseSound() returned
+ * @param options.kind         'piano' when the person says it is only a piano. It is also noticed without that
  * @param options.sourceId     the id the recording is kept under
  * @param options.name         what to call the song
  * @param options.duration     length of the recording in seconds
@@ -84,9 +112,9 @@ const withConfidence = (note, found) => {
  * @param options.drums        'write' as beats, 'keep' the real ones from the recording, or 'no'
  * @param options.lineUp       move notes onto the beat
  */
-export function buildProject(analysis, { sourceId = newId(), name, duration, sensitivity, drums, lineUp }) {
+export function buildProject(analysis, { sourceId = newId(), name, duration, sensitivity, drums, lineUp, kind }) {
   const { hum } = analysis;
-  const found = hum ? readHumming(analysis, sensitivity) : readMusic(analysis, sensitivity);
+  const found = hum ? readHumming(analysis, sensitivity) : readMusic(analysis, sensitivity, kind);
   const { notes, hits, grid, parts } = found;
   const beatsPerSecond = grid.bpm / 60;
   const shift = findShift(found, hum);

@@ -47,3 +47,10 @@ test('the trained trees are complete', async () => {
       assert.ok([set.t, set.l, set.r].every((column) => column.length === set.f.length));
     }
 });
+
+test('music without drums may be slow, and is not written twice as fast', async () => {
+  const beats = Array.from({ length: 24 }, (_, i) => 0.5 + i); // one note a second
+  const pulse = await measurePulse(clicks(60, 25), SAMPLE_RATE, quiet, never);
+  const { bpm } = findTempo(pulse, beats, true);
+  assert.ok(Math.abs(bpm - 60) < 1, bpm);
+});

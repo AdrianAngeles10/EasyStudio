@@ -92,7 +92,7 @@ header .project:hover {
   color: var(--soft);
 }
 .read input[type='number'] {
-  width: 78px;
+  width: 92px;
   height: 26px;
   border: 0;
   background: none;
@@ -109,7 +109,7 @@ header .project:hover {
   height: 30px;
 }
 .num input {
-  width: 78px;
+  width: 92px;
   color: var(--ink);
 }
 header #bExport {

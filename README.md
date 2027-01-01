@@ -43,6 +43,8 @@ Everything happens on your own computer. Your songs are never uploaded, there is
 - **Open a song or video you made or have permission to use:** MP3, WAV, OGG, MP4, MOV, WebM and anything else your browser can play.
 - **Name it as you open it:** change the name before you add it. The file on your computer keeps its own name.
 - **Separate tracks:** the melody, chords, bass and drums each get their own.
+- **Music without drums:** pianos, strings and winds have their own detector. A piano is split into the right and the left
+  hand, and strings are played by strings.
 - **Clean filter:** crosses out notes that probably don't belong, so you can listen before removing them.
 - **Keep the original:** cut up the recording, or play only its drums or only its music.
 - **Cut a song before you open it:** drag two ends on a picture of the sound. You hear the exact spot where it gets cut.

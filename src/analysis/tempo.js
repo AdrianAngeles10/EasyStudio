@@ -53,13 +53,18 @@ const TEMPO_WEIGHTS = [
   -15.386, -1.089, -1.872, 5.451, 4.899, 13.226, -27.612, 20.352, -6.518, 7.874, -7.417, 3.583, 4.597, -4.533,
 ];
 
-function tempoClues(e, A, at, fps, starts, base) {
+/* the same for music without drums, which is often slower and never as steady */
+const CALM_TEMPO_WEIGHTS = [
+  2.822, 5.801, -1.205, 5.716, -2.415, 3.293, -6.064, 9.55, -0.7, 2.658, -0.051, 1.785, -2.577, -2.063,
+];
+
+function tempoClues(e, A, at, fps, starts, base, slowest) {
   const out = [],
     top = A[0] || 1,
     seen = [];
-  for (const k of [1, 2, 0.5, 1.5, 2 / 3, 4 / 3, 0.75, 3, 1 / 3]) {
+  for (const k of [1, 2, 0.5, 1.5, 2 / 3, 4 / 3, 0.75, 3, 1 / 3, 0.25]) {
     const b = base * k;
-    if (b < 58 || b > 205 || seen.some((x) => Math.abs(x / b - 1) < 0.02)) continue;
+    if (b < slowest || b > 205 || seen.some((x) => Math.abs(x / b - 1) < 0.02)) continue;
     seen.push(b);
     let bb = b,
       bs = -1;
@@ -107,7 +112,7 @@ function tempoClues(e, A, at, fps, starts, base) {
   return out;
 }
 
-export function findTempo({ env, low, fps }, starts = []) {
+export function findTempo({ env, low, fps }, starts = [], isCalm = false) {
   const n = env.length;
   let mean = 0;
   for (const v of env) mean += v / n;
@@ -138,11 +143,12 @@ export function findTempo({ env, low, fps }, starts = []) {
     }
   }
   /* half, double and two-thirds speed all look alike from the pulse alone, so weigh several clues for each */
-  const opts = tempoClues(e, A, at, fps, starts, bpm);
+  const opts = tempoClues(e, A, at, fps, starts, bpm, isCalm ? 40 : 58);
+  const weights = isCalm ? CALM_TEMPO_WEIGHTS : TEMPO_WEIGHTS;
   let hi = -1e9;
   for (const o of opts) {
     let v = 0;
-    o.c.forEach((x, i) => (v += x * TEMPO_WEIGHTS[i]));
+    o.c.forEach((x, i) => (v += x * weights[i]));
     if (v > hi) {
       hi = v;
       bpm = o.b;
