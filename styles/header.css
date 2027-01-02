@@ -5,8 +5,7 @@ body > header {
   align-items: stretch;
   position: relative;
 }
-body > header::after {
-  content: '';
+#played {
   position: absolute;
   inset: auto 0 -1px;
   z-index: 1;
@@ -14,7 +13,8 @@ body > header::after {
   background: var(--accent);
   opacity: 0.7;
   transform-origin: left;
-  scale: var(--played, 0) 1;
+  transform: scaleX(0);
+  will-change: transform; /* it moves all the time a song plays, so it gets a layer of its own */
   pointer-events: none;
 }
 body > header > div {

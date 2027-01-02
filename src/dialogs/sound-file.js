@@ -18,9 +18,9 @@ import { isSheet } from './sheet-dialog.js';
 const SHORTEST = 0.05; // seconds, because a single drum hit is fine
 
 /* keeps a recording in the browser. Returns whether there was room for it */
-export function saveRecording(id, { buf, name }) {
+export async function saveRecording(id, { buf, name }) {
   const channels = Array.from({ length: Math.min(2, buf.numberOfChannels) }, (_, c) => buf.getChannelData(c));
-  return writeRecord(recordingKey(id), { name, wav: encodeWav(channels, buf.sampleRate) });
+  return writeRecord(recordingKey(id), { name, wav: await encodeWav(channels, buf.sampleRate) });
 }
 
 /* puts a sound on a new track, shows it and keeps it. options are the ones of addSound() */

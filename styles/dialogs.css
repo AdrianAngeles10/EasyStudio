@@ -28,16 +28,13 @@ dialog[open] {
 }
 dialog::backdrop {
   background: rgb(0 0 0 / 0);
-  backdrop-filter: blur(0);
   transition:
     background-color 0.4s,
-    backdrop-filter 0.4s,
     overlay 0.4s allow-discrete,
     display 0.4s allow-discrete;
 }
 dialog[open]::backdrop {
-  background: rgb(0 0 0 / 0.55);
-  backdrop-filter: blur(22px);
+  background: rgb(0 0 0 / 0.78); /* no blur: redrawing it takes more work than the rest of the page together */
 }
 @starting-style {
   dialog[open] {
@@ -46,7 +43,6 @@ dialog[open]::backdrop {
   }
   dialog[open]::backdrop {
     background: rgb(0 0 0 / 0);
-    backdrop-filter: blur(0);
   }
 }
 /* opening a window puts the focus on its title, not on the first button */

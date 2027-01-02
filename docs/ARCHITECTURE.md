@@ -126,6 +126,13 @@ the right octave. The recording itself is not kept.
 project itself (`project.song`), so undoing past the start of a new song goes back to saving the right one. Ready-made songs that nobody
 changed are dropped when another song opens. Recordings are stored once and shared by every song and version using them.
 
+## Keeping the page moving
+
+Listening to a song is slow work, so `analysis/in-background.js` hands it to `analysis/worker.js`, a second thread. Where
+a browser can't do that, the same steps run on the page and take short breaks (`takeBreak()` in `src/util.js`). Two rules
+for the page itself: never change a CSS variable on `body` while a song plays, because the browser then re-checks every
+element, and no blur behind windows, because redrawing it takes the graphics card away from the pitch model.
+
 ## The look
 
 The app is black with thin, large titles. Only one button at a time is light: the next thing to do (Play, or the main

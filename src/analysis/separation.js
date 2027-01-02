@@ -1,3 +1,4 @@
+import { takeBreak } from '../util.js';
 import { nextTask } from './constants.js';
 import { createFft } from './fft.js';
 
@@ -53,6 +54,7 @@ export async function separateDrums(x, sr, N, hop, rt, rf, soft, onProgress, sto
       Hm = new Float32Array(n * B),
       Pm = new Float32Array(n * B);
     for (let f = 0; f < n; f++) {
+      if (f % 32 === 31) await takeBreak();
       const at = (a + f) * hop - N / 2;
       for (let i = 0; i < N; i++) {
         re[i] = (x[at + i] || 0) * pl.w[i];
@@ -66,9 +68,16 @@ export async function separateDrums(x, sr, N, hop, rt, rf, soft, onProgress, sto
         A[q] = Math.hypot(re[k], im[k]);
       }
     }
-    for (let k = 0; k < B; k++) runningMedian(A, k, B, n, rt, Hm);
-    for (let f = 0; f < n; f++) runningMedian(A, f * B, 1, B, rf, Pm);
+    for (let k = 0; k < B; k++) {
+      runningMedian(A, k, B, n, rt, Hm);
+      if (k % 32 === 31) await takeBreak();
+    }
+    for (let f = 0; f < n; f++) {
+      runningMedian(A, f * B, 1, B, rf, Pm);
+      if (f % 16 === 15) await takeBreak();
+    }
     for (let f = c0 - a; f < Math.min(n, c0 - a + CH); f++) {
+      if (f % 16 === 15) await takeBreak();
       const at = (a + f) * hop - N / 2;
       for (const [out, side] of [
         [tune, 0],

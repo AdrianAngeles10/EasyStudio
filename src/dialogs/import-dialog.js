@@ -1,4 +1,5 @@
-import { Cancelled, analyseSound } from '../analysis/analyse-sound.js';
+import { Cancelled } from '../analysis/analyse-sound.js';
+import { analyseSound } from '../analysis/in-background.js';
 import { trimBuffer } from '../audio/buffers.js';
 import { $, listen, showStatus } from '../dom.js';
 import { renderPanels } from '../editor/panels.js';

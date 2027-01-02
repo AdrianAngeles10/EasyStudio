@@ -46,7 +46,7 @@ test('every kit has a sound for every drum', () => {
 });
 
 test('writes a valid WAV file', async () => {
-  const blob = encodeWav([new Float32Array(100).fill(0.5), new Float32Array(100)], SAMPLE_RATE);
+  const blob = await encodeWav([new Float32Array(100).fill(0.5), new Float32Array(100)], SAMPLE_RATE);
   const bytes = Buffer.from(await blob.arrayBuffer());
   assert.equal(bytes.toString('latin1', 0, 4), 'RIFF');
   assert.equal(bytes.length, 44 + 100 * 2 * 2);

@@ -1,4 +1,6 @@
-export function encodeWav(chs, sr) {
+import { takeBreak } from '../util.js';
+
+export async function encodeWav(chs, sr) {
   const n = chs[0].length,
     c = chs.length,
     b = new DataView(new ArrayBuffer(44 + n * c * 2)),
@@ -23,7 +25,9 @@ export function encodeWav(chs, sr) {
     }
   const k = pk > 0.98 ? 0.98 / pk : 1;
   let o = 44;
-  for (let i = 0; i < n; i++)
+  for (let i = 0; i < n; i++) {
     for (let j = 0; j < c; j++, o += 2) b.setInt16(o, Math.round(chs[j][i] * k * 32767), true);
+    if (i % 65536 === 65535) await takeBreak();
+  }
   return new Blob([b], { type: 'audio/wav' });
 }

@@ -23,3 +23,13 @@ export const formatTime = (s) => Math.floor(s / 60) + ':' + String(Math.floor(s 
 
 /* the name of a file without .mp3 or the like */
 export const withoutEnding = (fileName) => fileName.replace(/(.)\.[^.]+$/, '$1');
+
+/* Lets the browser update the page in the middle of long work, but only once this much time has gone by, so it can be
+   called often. */
+const LONG_ENOUGH = 30; // milliseconds
+let lastBreak = 0;
+export async function takeBreak() {
+  if (performance.now() - lastBreak < LONG_ENOUGH) return;
+  await new Promise((r) => setTimeout(r));
+  lastBreak = performance.now();
+}

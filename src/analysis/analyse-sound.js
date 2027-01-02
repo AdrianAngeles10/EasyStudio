@@ -1,12 +1,11 @@
-/* Runs every listening step on a recording, in order. This is the slow part; the result can be reused. */
-import { toMono } from '../audio/buffers.js';
+/* Runs every listening step on a recording, in order. This is the slow part; the result can be reused. Call it through
+   in-background.js, which keeps the page moving. */
 import { MODEL_RATE } from './constants.js';
 import { detectPitches } from './pitch-model.js';
 import { separateDrums } from './separation.js';
 import { bandLevels, semitoneLevels } from './spectrum.js';
 import { measurePulse } from './tempo.js';
 import { analyseRecording } from './transcribe.js';
-import { loadTrees } from './trees.js';
 
 const FULL_RATE = 44100;
 /* fft size, hop, median lengths across time and pitch, and how hard drums are pushed out of the music */
@@ -23,15 +22,12 @@ const orCancel = (result) => {
 
 const percent = (p) => Math.round(p * 100) + '%';
 
-/* tell(message, 0..1) reports progress; stopped() is asked now and then whether to give up */
-export async function analyseSound(buffer, hum, tell, stopped) {
+/* full and half: the sound in mono at 44100 and 22050 Hz. tell(message, 0..1) reports progress; stopped() is asked now and then whether to give up */
+export async function listen({ full, half }, hum, tell, stopped) {
   /* passes a step's own 0..1 on as a slice of the whole bar */
   const slice = (message, from, size) => (p) =>
     tell(typeof message === 'function' ? message(p) : message, from + p * size);
 
-  const full = await toMono(buffer, FULL_RATE);
-  const half = await toMono(buffer, MODEL_RATE);
-  if (!hum) await loadTrees();
   tell('Listening to the beat…', 0.04);
   const pulse = orCancel(await measurePulse(full, FULL_RATE, slice('Listening to the beat…', 0.04, 0.06), stopped));
 

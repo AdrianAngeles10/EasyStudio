@@ -61,7 +61,9 @@ export async function makeSongFile() {
     if (!song.tracks.some((track) => track.type === 'audio' && track.source === source.id)) continue;
     const { buf } = state.recordings.get(sourceIds[i]);
     const channels = Array.from({ length: Math.min(2, buf.numberOfChannels) }, (_, c) => buf.getChannelData(c));
-    sounds[source.id] = await toBase64(encodeWav(trimSound(song, source, channels, buf.sampleRate), buf.sampleRate));
+    sounds[source.id] = await toBase64(
+      await encodeWav(trimSound(song, source, channels, buf.sampleRate), buf.sampleRate),
+    );
   }
   return new Blob([writeSongFile(song, sounds)], { type: 'text/plain' });
 }

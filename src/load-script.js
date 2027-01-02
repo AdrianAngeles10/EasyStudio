@@ -6,7 +6,10 @@ export function loadScript(url) {
   return loading.get(url);
 }
 
-const load = (url) =>
+/* a worker has no page to put a script in, so it brings its own way of loading them */
+export const useScriptLoader = (loader) => (load = loader);
+
+let load = (url) =>
   new Promise((resolve, reject) => {
     const script = document.createElement('script');
     script.src = url;

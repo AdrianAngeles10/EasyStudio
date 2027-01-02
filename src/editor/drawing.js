@@ -79,10 +79,11 @@ function draw() {
 
   const { bpb } = state.project;
   /* the thin line under the top bar shows how far the song is */
-  document.body.style.setProperty('--played', Math.min(1, beat / (songEnd() || 1)).toFixed(4));
+  $('played').style.transform = `scaleX(${Math.min(1, beat / (songEnd() || 1)).toFixed(4)})`;
   showPlayingSection(beat);
   showDrumGrid(beat);
-  $('pos').textContent = Math.floor(beat / bpb) + 1 + '.' + (Math.floor(beat % bpb) + 1);
+  const place = Math.floor(beat / bpb) + 1 + '.' + (Math.floor(beat % bpb) + 1);
+  if ($('pos').textContent !== place) $('pos').textContent = place;
 }
 
 function everyFrame() {

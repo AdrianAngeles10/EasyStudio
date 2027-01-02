@@ -1,4 +1,4 @@
-import { separateDrums } from '../analysis/separation.js';
+import { separateInBackground } from '../analysis/in-background.js';
 import { changeSpeedAndPitch } from '../analysis/speed.js';
 import { $, showStatus } from '../dom.js';
 import { sourceOf, state } from '../project/state.js';
@@ -48,7 +48,7 @@ function splitRecording(recording) {
           const tell = (p) =>
             showStatus(`Pulling the drums and music apart… ${Math.round(((c + p) / numberOfChannels) * 100)}%`);
           const sound = recording.buf.getChannelData(c);
-          const { hits, tune } = await separateDrums(sound, sampleRate, 2048, 512, 8, 12, 2, tell, () => false);
+          const { hits, tune } = await separateInBackground(sound, sampleRate, [2048, 512, 8, 12, 2], tell);
           drums.copyToChannel(hits, c);
           music.copyToChannel(tune, c);
         }
