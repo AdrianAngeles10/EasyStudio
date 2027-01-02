@@ -1,4 +1,5 @@
-/* The first screen: open a song, start from a mood, or start empty. */
+/* Ways to begin: open a song, start from a mood, or start empty. They fill the whole window as the start page, and the
+   Import button shows the same ones in a small window. */
 import { $, listen, showStatus } from '../dom.js';
 import { setIdeasOpen } from '../editor/ideas-panel.js';
 import { symbol } from '../editor/symbols.js';
@@ -8,9 +9,20 @@ import { createBlankSong, createStarter } from '../project/ideas.js';
 import { showProject } from './show-project.js';
 import { openWindow } from './open-window.js';
 
-export function openStart() {
-  openWindow($('start'));
+function show(isPage) {
+  const dialog = $('start');
+  if (dialog.open) return;
+  dialog.classList.toggle('page', isPage);
+  $('startT').textContent = isPage ? 'Make some music' : 'Import';
+  /* what people came for is first, and has the light button */
+  if (isPage) $('openWays').before($('newWays'));
+  else $('openWays').after($('newWays'));
+  $('sLucky').classList.toggle('main', isPage);
+  $('sOpen').classList.toggle('main', !isPage);
+  openWindow(dialog);
 }
+
+export const openStart = () => show(true);
 
 function startMood(starter) {
   showProject(createStarter(starter, Math.floor(Math.random() * 2 ** 31)), { fresh: true });
@@ -25,7 +37,8 @@ export function initStartDialog() {
   ).join('');
   for (const tile of $('start').querySelectorAll('[data-symbol]'))
     tile.insertAdjacentHTML('afterbegin', symbol(tile.dataset.symbol));
-  listen('bImport', openStart);
+  listen('bImport', () => show(false));
+  listen('bHome', openStart);
   listen('sNo', () => $('start').close());
   listen('sOpen', () => {
     $('start').close();

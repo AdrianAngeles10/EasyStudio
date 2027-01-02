@@ -42,6 +42,21 @@ h1 {
   white-space: nowrap;
   flex: none;
 }
+#bHome {
+  display: flex;
+  align-items: center;
+  gap: inherit;
+  height: 40px;
+  margin: 0 -8px;
+  padding: 0 8px;
+  border: 0;
+  background: none;
+  font: inherit;
+  letter-spacing: inherit;
+}
+#bHome:hover {
+  color: #fff;
+}
 h1 svg {
   width: 24px;
   height: 20px;
