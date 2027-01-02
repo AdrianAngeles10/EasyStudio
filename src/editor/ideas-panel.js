@@ -92,6 +92,15 @@ const options = (list, chosen) =>
     .map(([value, name]) => `<option value="${value}"${value === chosen ? ' selected' : ''}>${name}</option>`)
     .join('');
 
+/* the new page comes in from the side of its tab */
+function slide(steps) {
+  if (!steps || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  $('ideaBody').animate([{ opacity: 0, transform: `translateX(${steps > 0 ? 40 : -40}px)` }, {}], {
+    duration: 600,
+    easing: 'cubic-bezier(0.16, 1, 0.3, 1)',
+  });
+}
+
 function describeRange() {
   const { loop, bpb } = state.project;
   if (!loop.on) return 'It fills the whole song.';
@@ -484,6 +493,8 @@ export function initIdeas() {
   listen('tabs', (e) => {
     const chosen = e.target.closest('[data-tab]');
     if (!chosen) return;
+    const order = Object.keys(TABS);
+    slide(order.indexOf(chosen.dataset.tab) - order.indexOf(tab));
     tab = chosen.dataset.tab;
     stopPreview();
     render();

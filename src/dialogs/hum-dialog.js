@@ -19,6 +19,7 @@ import { commit } from '../project/history.js';
 import { fitHummed, keyOfTune } from '../project/hummed.js';
 import { addPlayed, songKey, soundForPlaying, trackForPlaying } from '../project/ideas.js';
 import { state } from '../project/state.js';
+import { openWindow } from './open-window.js';
 
 const FULL_RATE = 44100;
 const LONGEST = 60; // seconds
@@ -86,7 +87,7 @@ function open(wanted) {
   );
   showSetup();
   show('ready');
-  if (!$('humD').open) $('humD').showModal();
+  openWindow($('humD'));
 }
 
 /* ---- recording ---- */

@@ -20,6 +20,7 @@ import { isSheet } from './sheet-dialog.js';
 import { showProject } from './show-project.js';
 import { cutRange, initCutter, isCutTouched, setCut, showCutter, stopCutter } from './sound-cutter.js';
 import { placeSound, saveRecording } from './sound-file.js';
+import { openWindow } from './open-window.js';
 
 const LONGEST = 300; // seconds picked by default
 
@@ -68,7 +69,7 @@ function openImport({ again, add } = {}) {
   }
   showCutter(null);
   showOptions();
-  if (!$('imp').open) $('imp').showModal();
+  openWindow($('imp'));
 }
 
 /* what the person called it, or the file's own name if they left the box empty */

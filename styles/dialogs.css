@@ -1,25 +1,62 @@
+/* a window grows out of the button that was pressed (src/dialogs/open-window.js) and shrinks back into it */
 dialog {
-  border: 1px solid var(--edge);
-  border-radius: 14px;
+  --away: translate(var(--from-x, 0), var(--from-y, 4rem)) scale(0.35);
+  border: 1px solid #26262c;
+  border-radius: var(--corner-sheet);
   background: var(--panel);
   color: var(--ink);
-  width: min(540px, calc(100vw - 32px));
-  padding: 24px;
+  width: min(560px, calc(100vw - 32px));
+  padding: 28px;
   max-height: calc(100% - 32px);
   overflow: auto;
+  opacity: 0;
+  transform: var(--away);
+  transition:
+    transform 0.4s cubic-bezier(0.5, 0, 0.75, 0),
+    opacity 0.3s 0.1s,
+    overlay 0.4s allow-discrete,
+    display 0.4s allow-discrete;
+}
+dialog[open] {
+  opacity: 1;
+  transform: none;
+  transition:
+    transform 0.75s var(--land),
+    opacity 0.25s,
+    overlay 0.75s allow-discrete,
+    display 0.75s allow-discrete;
 }
 dialog::backdrop {
-  background: #000000a6;
+  background: rgb(0 0 0 / 0);
+  backdrop-filter: blur(0);
+  transition:
+    background-color 0.4s,
+    backdrop-filter 0.4s,
+    overlay 0.4s allow-discrete,
+    display 0.4s allow-discrete;
+}
+dialog[open]::backdrop {
+  background: rgb(0 0 0 / 0.55);
+  backdrop-filter: blur(22px);
+}
+@starting-style {
+  dialog[open] {
+    opacity: 0;
+    transform: var(--away);
+  }
+  dialog[open]::backdrop {
+    background: rgb(0 0 0 / 0);
+    backdrop-filter: blur(0);
+  }
 }
 /* opening a window puts the focus on its title, not on the first button */
 dialog h2:focus {
   outline: none;
 }
 dialog h2 {
-  font-size: 22px;
-  line-height: 1.15;
-  letter-spacing: -0.01em;
-  margin: 0 0 14px;
+  font-size: clamp(27px, 1.3rem + 1vw, 34px);
+  line-height: 1.08;
+  margin: 0 0 20px;
 }
 #drop,
 .dropBox {
@@ -28,18 +65,19 @@ dialog h2 {
   text-align: center;
   gap: 4px;
   border: 1px dashed var(--edge);
+  border-radius: 16px;
   padding: 26px 16px;
   cursor: pointer;
-  background: var(--well);
+  background: var(--field);
   overflow-wrap: anywhere;
 }
 #drop.over,
 .dropBox.over {
-  background: var(--lift);
+  background: var(--lit);
 }
 #drop span,
 .dropBox span {
-  color: var(--soft);
+  color: var(--ink-soft);
 }
 fieldset {
   border: 0;
@@ -50,25 +88,24 @@ fieldset {
   grid-template-columns: 1fr 1fr;
 }
 legend {
-  font-weight: 600;
+  font-weight: 500;
   padding: 0;
   margin-bottom: 8px;
 }
 .pick {
   display: block;
-  background: var(--key);
-  border: 1px solid var(--key-edge);
-  border-radius: 10px;
-  box-shadow: 0 2px 0 var(--key-under);
-  padding: 10px 12px;
+  background: var(--raised);
+  border: 1px solid var(--rim);
+  border-radius: 16px;
+  padding: 12px 14px;
   cursor: pointer;
 }
 .pick:hover {
-  background: var(--key-over);
+  background: var(--raised-over);
 }
 .pick:has(input:checked) {
   border-color: var(--ink);
-  outline: 1px solid var(--ink);
+  background: var(--raised-over);
 }
 .pick:has(:focus-visible) {
   outline: 2px solid var(--ink);
@@ -100,13 +137,13 @@ legend {
 .ends {
   display: flex;
   justify-content: space-between;
-  color: var(--soft);
+  color: var(--ink-soft);
   font-size: 14px;
 }
 #prog,
 .progress {
   height: 6px;
-  background: var(--well);
+  background: var(--field);
   overflow: hidden;
   margin-top: 18px;
 }
@@ -114,13 +151,13 @@ legend {
 .progress div {
   height: 100%;
   width: 0;
-  background: var(--ink);
+  background: var(--accent);
 }
 #err,
 #hErr,
 #vErr,
 #shErr {
-  color: var(--bad);
+  color: var(--error);
   margin: 12px 0 0;
 }
 @media (max-width: 460px) {
@@ -135,62 +172,21 @@ legend {
   margin-top: 12px;
   align-items: center;
 }
-#start {
-  width: min(680px, calc(100vw - 32px));
-}
-#start p {
-  margin: -6px 0 16px;
-  color: var(--soft);
-}
-.tiles {
-  display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 8px;
-}
-.tiles.two {
-  grid-template-columns: 1fr 1fr;
-}
-.tiles button {
-  display: grid;
-  justify-items: center;
-  gap: 8px;
-  height: auto;
-  padding: 15px 6px 12px;
-  background: var(--key);
-  border-color: var(--key-edge);
-  color: var(--ink);
-  font-size: 15px;
-  font-weight: 600;
-  white-space: normal;
-}
-.tiles button:hover {
-  background: var(--key-over);
-}
-.tiles .symbol {
-  width: 34px;
-  height: 34px;
-  margin: 0;
-  stroke-width: 1.2;
-}
-#start h3 {
-  font-size: 15px;
-  margin: 20px 0 10px;
-}
 #fine {
   margin-top: 16px;
 }
 #fine summary {
   cursor: pointer;
-  font-weight: 600;
-  color: var(--soft);
+  font-weight: 500;
+  color: var(--ink-soft);
   padding: 6px 0;
 }
 .foot {
   justify-content: flex-end;
   position: sticky;
-  bottom: -24px;
-  margin: 16px -24px -24px;
-  padding: 12px 24px 20px;
+  bottom: -28px;
+  margin: 16px -28px -28px;
+  padding: 12px 28px 24px;
   background: var(--panel);
 }
 .row label select {
@@ -203,7 +199,7 @@ legend {
 }
 #songs p {
   margin: 0;
-  color: var(--soft);
+  color: var(--ink-soft);
 }
 #songs .row {
   margin-top: 10px;
@@ -240,27 +236,27 @@ legend {
 }
 .saved b {
   display: block;
-  font-weight: 600;
+  font-weight: 500;
   overflow-wrap: anywhere;
 }
 .saved small,
 .saved .none,
 .sure {
-  color: var(--soft);
+  color: var(--ink-soft);
   font-size: 14px;
 }
 .danger {
-  background: var(--bad);
-  border-color: var(--bad);
-  color: var(--on-ink);
-  font-weight: 600;
+  background: var(--error);
+  border-color: var(--error);
+  color: var(--on-light);
+  font-weight: 500;
 }
 fieldset.three {
   grid-template-columns: repeat(3, 1fr);
   margin-top: 0;
 }
 .recorder p:not(.error) {
-  color: var(--soft);
+  color: var(--ink-soft);
   margin: 12px 0;
 }
 .recorder .stack {
@@ -281,24 +277,24 @@ fieldset.three {
 .beats i {
   width: 44px;
   height: 14px;
-  background: var(--lift);
+  background: var(--lit);
 }
 .beats i.on {
-  background: var(--loop);
+  background: var(--accent);
 }
 .recorder.live .beats i.on {
-  background: var(--bad);
+  background: var(--error);
 }
 .level {
   height: 6px;
-  background: var(--well);
+  background: var(--field);
   overflow: hidden;
 }
 .level i {
   display: block;
   height: 100%;
   width: 0;
-  background: var(--good);
+  background: var(--accent);
 }
 .say {
   text-align: center;
@@ -327,7 +323,7 @@ fieldset.three {
 #shPages {
   max-height: 44vh;
   overflow: auto;
-  background: var(--well);
+  background: var(--field);
   border: 1px solid var(--line);
 }
 #shPages canvas {
@@ -393,7 +389,7 @@ fieldset.three {
 }
 #scSay {
   flex: 1 1 160px;
-  color: var(--soft);
+  color: var(--ink-soft);
 }
 #printout {
   display: none;
@@ -426,9 +422,9 @@ fieldset.three {
   max-height: 170px;
   overflow-y: auto;
   list-style: none;
-  background: var(--well);
+  background: var(--field);
   border: 1px solid var(--line);
-  border-radius: 4px;
+  border-radius: 16px;
   font-size: 14px;
   overflow-wrap: anywhere;
 }
@@ -462,11 +458,11 @@ fieldset.three {
 }
 #cutLen,
 #cutter p {
-  color: var(--soft);
+  color: var(--ink-soft);
   font-size: 14px;
 }
 #cutLen {
-  font-variant-numeric: tabular-nums;
+  font-family: var(--mono);
 }
 #cutter p {
   margin: 8px 0 12px;
@@ -476,19 +472,19 @@ fieldset.three {
   position: relative;
   height: 84px;
   margin: 10px 12px 0;
-  background: var(--well);
+  background: var(--field);
 }
 #cutWave {
   display: block;
   width: 100%;
   height: 100%;
-  color: var(--add);
+  color: var(--melody);
   cursor: pointer;
 }
 .cutOff {
   position: absolute;
   inset: 0 0 0 0;
-  background: #101010c8;
+  background: #000000b0;
   pointer-events: none;
 }
 #cutBefore {
@@ -500,7 +496,7 @@ fieldset.three {
   bottom: 0;
   width: 2px;
   margin-left: -1px;
-  background: var(--play);
+  background: var(--accent);
   pointer-events: none;
 }
 .cutEnd {
@@ -537,7 +533,7 @@ fieldset.three {
   height: 34px;
   margin-top: -17px;
   border-radius: 0 4px 4px 0;
-  background: linear-gradient(var(--on-ink), var(--on-ink)) 50% / 2px 14px no-repeat var(--ink);
+  background: linear-gradient(var(--on-light), var(--on-light)) 50% / 2px 14px no-repeat var(--ink);
 }
 #cutTo::after {
   left: auto;
@@ -561,10 +557,11 @@ fieldset.three {
   gap: 4px;
 }
 .cutTime input {
-  width: 68px;
+  width: 80px;
   padding: 0 4px;
+  letter-spacing: -0.04em;
   text-align: center;
-  font-variant-numeric: tabular-nums;
+  font-family: var(--mono);
 }
 .cutTime button {
   min-width: 30px;
@@ -581,36 +578,6 @@ fieldset.three {
     flex: 1;
   }
 }
-@media (max-width: 560px) {
-  .tiles {
-    grid-template-columns: 1fr 1fr;
-  }
-}
-
-/* the start window: ways in are sky, moods go round the other colors */
-.tiles button {
-  --tone: var(--add);
-  border-radius: 12px;
-}
-.tiles .symbol {
-  color: var(--tone);
-}
-.tiles button:hover {
-  background: color-mix(in srgb, var(--tone) 26%, var(--key));
-  border-color: var(--tone);
-}
-.tiles [data-mood]:nth-child(4n + 1) {
-  --tone: var(--loop);
-}
-.tiles [data-mood]:nth-child(4n + 2) {
-  --tone: var(--play);
-}
-.tiles [data-mood]:nth-child(4n + 3) {
-  --tone: var(--bad);
-}
-.tiles [data-mood]:nth-child(4n) {
-  --tone: var(--help);
-}
 
 /* the name of something that is being opened, ready to change */
 .called {
@@ -622,8 +589,131 @@ fieldset.three {
   display: none;
 }
 .called span {
-  font-weight: 600;
+  font-weight: 500;
 }
 .called input {
   width: 100%;
+}
+
+/* only the button at the end of a window is light */
+.saved .main,
+#hHear {
+  background-color: var(--raised);
+  border-color: var(--rim);
+  color: var(--ink);
+}
+
+/* ---- the first screen ---- */
+#start {
+  width: 100vw;
+  height: 100dvh;
+  max-width: none;
+  max-height: none;
+  padding: clamp(18px, 4.2vw, 64px);
+  border: 0;
+  border-radius: 0;
+  background: #000;
+  transform: none;
+}
+#start[open] {
+  display: grid;
+  grid-template: auto minmax(0, 1fr) / 1fr auto;
+}
+.brand {
+  margin: 0;
+  line-height: 34px;
+  font-size: 15px;
+  font-weight: 500;
+}
+#sNo {
+  justify-self: end;
+}
+.ways {
+  align-self: center;
+  grid-area: 2 / 1 / auto / -1;
+  justify-self: center;
+  width: min(100%, 690px);
+  padding-block: 24px;
+}
+#start h2 {
+  margin: 0 0 32px;
+  font-size: clamp(2.5rem, 1.4rem + 4vw, 5rem);
+  font-weight: 200;
+  line-height: 1.02;
+  letter-spacing: -0.045em;
+  text-wrap: balance;
+}
+#start h3 {
+  margin: 36px 0 12px;
+  color: var(--ink-soft);
+  font-size: 15px;
+}
+.first {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.first button {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  height: 44px;
+  padding: 0 20px 0 16px;
+  font-size: 15px;
+}
+.first .symbol,
+#moods .symbol {
+  width: 20px;
+  height: 20px;
+  margin: 0;
+}
+#moods {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+  gap: 0 16px;
+}
+#moods button {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  height: 50px;
+  padding: 0;
+  border: 0;
+  border-radius: var(--corner);
+  background: none;
+  font-size: 21px;
+  font-weight: 300;
+  letter-spacing: -0.025em;
+}
+#moods .symbol {
+  color: var(--ink-soft);
+  transition: translate 0.5s var(--land);
+}
+#moods button:hover {
+  color: #fff;
+}
+#moods button:hover .symbol {
+  color: #fff;
+  translate: 4px 0;
+}
+@media (max-width: 820px) {
+  #start[open] {
+    grid-template: auto auto / 1fr auto;
+  }
+  .ways {
+    align-self: start;
+    padding-block: 48px 24px;
+  }
+  #start h2 {
+    margin-bottom: 22px;
+  }
+  #start h3 {
+    margin: 26px 0 10px;
+  }
+  .first button {
+    padding: 0 16px 0 13px;
+  }
+  #moods {
+    grid-template-columns: 1fr 1fr;
+  }
 }

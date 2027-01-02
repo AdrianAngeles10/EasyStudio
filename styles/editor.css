@@ -6,38 +6,33 @@ main {
   min-height: 0;
 }
 aside {
-  background: var(--panel);
   display: flex;
   flex-direction: column;
   overflow-y: auto;
   border-right: 1px solid var(--line);
 }
-/* a strip per track, with its color down the side */
+/* a row per track, with its symbol in its color */
 .tr {
   display: grid;
-  grid-template-columns: 5px 14px 22px minmax(0, 1fr) 40px 36px 36px 42px;
+  grid-template-columns: 18px 24px minmax(0, 1fr) 40px 36px 36px 42px;
   column-gap: 3px;
   align-items: center;
-  min-height: 58px;
-  padding-right: 5px;
+  min-height: 62px;
+  padding: 0 6px 0 4px;
   border-bottom: 1px solid var(--line);
   cursor: pointer;
   flex: none;
 }
 .tr:hover {
-  background: #242424;
+  background: var(--panel);
 }
 .tr[aria-current='true'] {
-  background: var(--lift);
-}
-.tr b {
-  align-self: stretch;
-  background: var(--c);
+  background: var(--raised);
 }
 .tr > .symbol {
   width: 20px;
   height: 20px;
-  margin-left: 4px;
+  margin: 0 2px;
   color: var(--c);
 }
 .tr .nm {
@@ -47,7 +42,7 @@ aside {
   text-overflow: ellipsis;
   white-space: nowrap;
   padding-left: 4px;
-  font-weight: 600;
+  font-weight: 500;
 }
 .tr .nm:focus-visible {
   outline: 2px solid var(--ink);
@@ -55,7 +50,7 @@ aside {
 }
 .tr small {
   display: block;
-  color: var(--soft);
+  color: var(--ink-soft);
   font-size: 13px;
   font-weight: 400;
   overflow: hidden;
@@ -66,16 +61,6 @@ aside {
   height: 42px;
   padding: 0;
 }
-:is(.tr, .strip) .m[aria-pressed='true'] {
-  background: var(--bad);
-  border-color: var(--bad);
-  color: var(--on-ink);
-}
-:is(.tr, .strip) .s[aria-pressed='true'] {
-  background: var(--loop);
-  border-color: var(--loop);
-  color: var(--on-ink);
-}
 /* where a track can be picked up */
 .tr .grip {
   height: 42px;
@@ -83,7 +68,7 @@ aside {
   background: none;
   border: 0;
   box-shadow: none;
-  color: var(--key-edge);
+  color: #4a4a53;
   cursor: grab;
   touch-action: none;
 }
@@ -108,8 +93,7 @@ aside {
 .dragging .held {
   position: relative;
   z-index: 1;
-  background: var(--key);
-  box-shadow: 0 6px 16px #000a;
+  background: var(--raised);
   transition: none;
 }
 /* quiet, until someone is about to press it */
@@ -117,21 +101,18 @@ aside {
   background: none;
   border-color: transparent;
   box-shadow: none;
-  color: var(--soft);
+  color: var(--ink-soft);
 }
-.tr .copy:hover,
-.tr .copy:focus-visible {
-  background: var(--add);
-  color: var(--on-ink);
+.tr .quiet:hover,
+.tr .quiet:focus-visible {
+  color: var(--ink);
 }
 .tr .del:hover,
 .tr .del:focus-visible {
-  background: var(--bad);
-  color: var(--on-ink);
+  color: var(--error);
 }
 .tr:has(.m[aria-pressed='true']) > .symbol,
-.tr:has(.m[aria-pressed='true']) .nm,
-.tr:has(.m[aria-pressed='true']) b {
+.tr:has(.m[aria-pressed='true']) .nm {
   opacity: 0.45;
 }
 #stage {
@@ -141,7 +122,6 @@ aside {
 }
 #over {
   height: 44px;
-  background: var(--well);
   border-bottom: 1px solid var(--line);
   cursor: pointer;
 }
@@ -149,7 +129,7 @@ aside {
   flex: 1;
   min-height: 0;
   position: relative;
-  background: var(--bg);
+  background: var(--page);
 }
 #roll {
   position: absolute;
@@ -162,7 +142,7 @@ aside {
   gap: 6px 8px;
   align-items: center;
   padding: 8px 10px 10px 14px;
-  background: var(--panel);
+  background: var(--page);
   border-top: 1px solid var(--line);
 }
 #fx label {
@@ -170,7 +150,7 @@ aside {
   flex-direction: column;
   gap: 2px;
   font-size: 13px;
-  color: var(--soft);
+  color: var(--ink-soft);
   flex: 1 1 54px;
   max-width: 180px;
 }
@@ -184,10 +164,9 @@ aside {
   position: absolute;
   right: 12px;
   bottom: 70px;
-  background: var(--ink);
-  border-color: var(--ink);
-  color: var(--on-ink);
-  font-weight: 600;
+  background: var(--lit);
+  border-color: var(--edge);
+  font-weight: 500;
 }
 #pads {
   position: absolute;
@@ -196,7 +175,7 @@ aside {
   flex-direction: column;
   gap: 12px;
   padding: 10px 14px 14px;
-  background: var(--bg);
+  background: var(--page);
   container-type: size;
   overflow: auto;
 }
@@ -224,7 +203,7 @@ aside {
 #padBar {
   min-width: 90px;
   text-align: center;
-  font-weight: 600;
+  font-weight: 500;
 }
 .padGrid {
   flex: 1;
@@ -242,6 +221,7 @@ aside {
 }
 #padNames button {
   height: auto;
+  border-radius: var(--corner-key);
   padding: 0 8px;
   text-align: left;
 }
@@ -257,7 +237,7 @@ aside {
   border: 0;
   border-radius: 7px;
   box-shadow: none;
-  background: #303030;
+  background: #1c1c21;
   position: relative;
   overflow: hidden;
   touch-action: none;
@@ -267,10 +247,10 @@ aside {
   margin-left: 6px;
 }
 .pad.odd {
-  background: #242424;
+  background: #101013;
 }
 .pad:hover {
-  filter: brightness(1.2);
+  filter: brightness(1.35);
 }
 .pad::before {
   content: '';
@@ -280,7 +260,7 @@ aside {
   opacity: var(--loud, 0);
 }
 .pad[aria-pressed='true'] {
-  background: #242424;
+  background: #101013;
 }
 .pad[data-now] {
   box-shadow: inset 0 0 0 2px var(--ink);
@@ -296,7 +276,7 @@ aside {
   content: '';
   position: absolute;
   inset: 0;
-  border: 2px solid var(--loop);
+  border: 2px solid var(--focus);
   border-radius: inherit;
 }
 .pad.doubt::before {
@@ -334,9 +314,8 @@ aside {
     flex: none;
   }
   #padNames .chosen {
-    background: var(--ink);
-    border-color: var(--ink);
-    color: var(--on-ink);
+    background: var(--lit);
+    border-color: var(--edge);
   }
   #padCells {
     flex: 1;
@@ -364,7 +343,7 @@ aside {
   gap: 16px;
   padding: 6px 6px 6px 14px;
   border: 1px solid var(--edge);
-  border-radius: 7px;
+  border-radius: 99px;
   background: var(--panel);
   white-space: nowrap;
 }
@@ -380,16 +359,15 @@ aside {
   min-width: 42px;
 }
 #pitchSay {
-  color: var(--soft);
+  color: var(--ink-soft);
 }
 #clean {
-  border-top: 3px solid var(--help);
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   gap: 8px 14px;
   padding: 8px 14px;
-  background: var(--lift);
+  background: var(--panel);
   border-bottom: 1px solid var(--line);
 }
 #cHow {
@@ -405,9 +383,9 @@ aside {
 }
 #say {
   padding: 5px 14px 6px;
-  background: var(--panel);
+  background: var(--page);
   border-top: 1px solid var(--line);
-  color: var(--soft);
+  color: var(--ink-soft);
   font-size: 13px;
   min-height: 31px;
 }
@@ -419,7 +397,7 @@ aside {
   align-items: center;
   padding: 9px 6px 9px 16px;
   border-bottom: 1px solid var(--line);
-  color: var(--soft);
+  color: var(--ink-soft);
   font-size: 13px;
   flex: none;
 }
@@ -437,9 +415,8 @@ aside {
   color: var(--ink);
 }
 .side {
-  border-top: 3px solid var(--help);
   width: 336px;
-  background: var(--panel);
+  background: var(--page);
   border-left: 1px solid var(--line);
   display: flex;
   flex-direction: column;
@@ -452,12 +429,11 @@ aside {
   padding: 10px 12px 10px 16px;
 }
 .side h2 {
-  font-size: 17px;
+  font-size: 25px;
   line-height: 1.2;
   margin: 0;
   flex: 1;
 }
-/* the open tab is the white one */
 #tabs,
 .pages {
   display: flex;
@@ -474,13 +450,6 @@ aside {
 }
 .pages button {
   padding: 0 5px;
-}
-#tabs button[aria-selected='true'],
-.pages button[aria-pressed='true'] {
-  background: var(--ink);
-  border-color: var(--ink);
-  color: var(--on-ink);
-  font-weight: 600;
 }
 .side .body {
   overflow-y: auto;
@@ -499,7 +468,7 @@ aside {
 }
 .side .body p {
   margin: 0 0 10px;
-  color: var(--soft);
+  color: var(--ink-soft);
   font-size: 13px;
 }
 .chords,
@@ -515,9 +484,10 @@ aside {
   height: auto;
   min-height: 56px;
   font-size: 17px;
-  font-weight: 600;
+  font-weight: 450;
   line-height: 1.15;
   padding: 6px 2px;
+  border-radius: 16px;
 }
 .chords small {
   white-space: normal;
@@ -534,7 +504,7 @@ aside {
 }
 .two label {
   font-size: 13px;
-  color: var(--soft);
+  color: var(--ink-soft);
 }
 .two select {
   display: block;
@@ -552,11 +522,11 @@ aside {
 }
 .idea-row b {
   display: block;
-  font-weight: 600;
+  font-weight: 500;
 }
 .idea-row small {
   display: block;
-  color: var(--soft);
+  color: var(--ink-soft);
   font-size: 13px;
 }
 .idea-row .hear {
@@ -601,7 +571,7 @@ aside {
   margin: 10px 0 14px;
 }
 .chords .fits {
-  --tone: var(--good);
+  --tone: var(--chords);
 }
 .roots {
   grid-template-columns: repeat(6, 1fr);
@@ -628,7 +598,8 @@ aside {
   padding: 11px 12px;
   text-align: left;
   font-size: 15px;
-  font-weight: 600;
+  font-weight: 500;
+  border-radius: 16px;
 }
 .feels small {
   display: block;
@@ -643,7 +614,9 @@ aside {
   white-space: normal;
   height: auto;
   min-height: 34px;
+  padding: 6px 14px;
   margin: 0 4px 4px 0;
+  border-radius: 18px;
 }
 /* the song as one strip, like tape cut into pieces */
 #sections {
@@ -651,33 +624,29 @@ aside {
   align-items: center;
   gap: 5px;
   padding: 6px 10px 8px;
-  background: var(--bg);
   border-bottom: 1px solid var(--line);
   overflow-x: auto;
   scrollbar-width: thin;
   flex: none;
 }
 #sections > span {
-  color: var(--soft);
+  color: var(--ink-soft);
   font-size: 13px;
   margin-right: 6px;
 }
 #sections .part {
-  --part: #2f6386;
+  --part: var(--melody);
   flex: 1 0 74px;
   height: 40px;
-  border-color: #ffffff40;
+  border-radius: 12px;
   padding: 0 10px;
   text-align: left;
-  font-weight: 600;
+  font-weight: 500;
   line-height: 1.2;
-  background: var(--part);
+  color: var(--part);
   cursor: grab;
   position: relative;
   user-select: none;
-}
-#sections .part:hover {
-  filter: brightness(1.15);
 }
 .part small {
   display: block;
@@ -685,23 +654,23 @@ aside {
   font-weight: 400;
 }
 #sections .part[data-name='Chorus'] {
-  --part: #9a4d44;
+  --part: var(--drums);
 }
 #sections .part[data-name='Intro'],
 #sections .part[data-name='Ending'] {
-  --part: #444;
+  --part: var(--recording);
 }
 #sections .part[data-name='Bridge'],
 #sections .part[data-name='Break'] {
-  --part: #6a589b;
+  --part: var(--mood);
 }
 #sections .part[data-now] {
-  box-shadow: inset 0 -3px 0 var(--ink);
+  background: var(--lit);
+  box-shadow: inset 0 -2px 0 var(--part);
 }
 #sections .part[aria-pressed='true'] {
-  color: var(--ink);
-  outline: 2px solid var(--ink);
-  outline-offset: -2px;
+  color: var(--part);
+  border-color: var(--part);
 }
 .part.dragged {
   opacity: 0.8;
@@ -714,8 +683,8 @@ aside {
   position: absolute;
   top: 0;
   bottom: 0;
-  width: 4px;
-  background: var(--loop);
+  width: 3px;
+  background: var(--ink);
 }
 .part.before::before {
   left: 0;
@@ -729,7 +698,6 @@ aside {
   align-items: center;
   gap: 6px;
   padding: 7px 10px 8px;
-  background: var(--panel);
   border-bottom: 1px solid var(--line);
 }
 @media (max-width: 1000px) {
@@ -756,7 +724,7 @@ aside {
     grid-template-columns: 270px minmax(0, 1fr) auto;
   }
   .tr {
-    grid-template-columns: 4px 14px 18px minmax(0, 1fr) 36px 30px 32px 40px;
+    grid-template-columns: 16px 22px minmax(0, 1fr) 36px 30px 32px 40px;
   }
 }
 @media (max-width: 560px) {
@@ -785,7 +753,7 @@ aside {
     top: 30%;
     width: 100vw;
     border: 0;
-    border-top: 3px solid var(--help);
+    border-top: 1px solid var(--edge);
   }
   #fx,
   .bar,
@@ -845,8 +813,9 @@ svg.line {
   align-items: center;
   justify-content: center;
   height: auto;
-  min-height: 40px;
-  padding: 5px 6px;
+  min-height: 42px;
+  padding: 5px 8px;
+  border-radius: 16px;
   white-space: normal;
   line-height: 1.2;
   text-align: left;
@@ -859,7 +828,8 @@ svg.line {
 }
 #ideaBody .genreTop h3 {
   margin: 0;
-  font-size: 17px;
+  font-size: 20px;
+  font-weight: 300;
 }
 #ideaBody .check:has(#genreSound) {
   margin-bottom: 12px;
@@ -871,40 +841,27 @@ svg.line {
 /* every kind of idea has the color of its track, and lends it to the panel */
 [data-tab='chords'],
 #ideas:has([data-tab='chords'][aria-selected='true']) {
-  --tone: var(--loop);
+  --tone: var(--chords);
 }
 [data-tab='beat'],
 #ideas:has([data-tab='beat'][aria-selected='true']) {
-  --tone: var(--bad);
+  --tone: var(--drums);
 }
 [data-tab='bass'],
 #ideas:has([data-tab='bass'][aria-selected='true']) {
-  --tone: var(--play);
+  --tone: var(--bass);
 }
 [data-tab='melody'],
 #ideas:has([data-tab='melody'][aria-selected='true']) {
-  --tone: var(--add);
+  --tone: var(--melody);
 }
 [data-tab='mood'],
 #ideas:has([data-tab='mood'][aria-selected='true']) {
-  --tone: var(--help);
-}
-#ideas {
-  border-top-color: var(--tone);
+  --tone: var(--mood);
 }
 #tabs button svg,
 #ideas .hear {
   color: var(--tone);
-}
-#tabs button[aria-selected='true'],
-#ideas .pages button[aria-pressed='true'],
-#ideas .where button[aria-pressed='true'] {
-  background: var(--tone);
-  border-color: var(--tone);
-  color: var(--on-ink);
-}
-#tabs button[aria-selected='true'] svg {
-  color: inherit;
 }
 /* a little dot carries the color */
 .chords button > span::before,
@@ -927,21 +884,61 @@ svg.line {
 }
 [data-group='Popular'],
 [data-mood='happier'] {
-  --tone: var(--loop);
+  --tone: var(--chords);
 }
 [data-group='Jazz and soul'],
 [data-mood='sadder'] {
-  --tone: var(--add);
+  --tone: var(--melody);
 }
 [data-group='Electronic'],
 [data-mood='fuller'] {
-  --tone: var(--help);
+  --tone: var(--mood);
 }
 [data-group='Around the world'],
 [data-mood='calmer'] {
-  --tone: var(--play);
+  --tone: var(--bass);
 }
 [data-group='Heavy and strange'],
 [data-mood='intense'] {
-  --tone: var(--bad);
+  --tone: var(--drums);
+}
+
+/* panels come in from the side they are on */
+@media (prefers-reduced-motion: no-preference) {
+  .side,
+  #mixer,
+  #clean,
+  #partTools {
+    transition:
+      transform 0.7s var(--land),
+      opacity 0.25s;
+  }
+  @starting-style {
+    .side {
+      opacity: 0;
+      transform: translateX(60px);
+    }
+    #mixer {
+      opacity: 0;
+      transform: translateY(90px);
+    }
+    #clean,
+    #partTools {
+      opacity: 0;
+      transform: translateY(-14px);
+    }
+  }
+}
+/* buttons in lists and panels stay dark, so that Play is the only light one */
+main .main {
+  background-color: var(--lit);
+  border-color: var(--edge);
+  color: #fff;
+}
+main .main:hover:not(:disabled) {
+  background-color: #2f2f36;
+  border-color: var(--ink);
+}
+#padBar {
+  font-family: var(--mono);
 }

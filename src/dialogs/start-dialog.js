@@ -6,9 +6,10 @@ import { emit } from '../events.js';
 import { STARTERS } from '../music/library.js';
 import { createBlankSong, createStarter } from '../project/ideas.js';
 import { showProject } from './show-project.js';
+import { openWindow } from './open-window.js';
 
 export function openStart() {
-  if (!$('start').open) $('start').showModal();
+  openWindow($('start'));
 }
 
 function startMood(starter) {

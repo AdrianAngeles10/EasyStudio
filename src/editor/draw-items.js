@@ -51,8 +51,8 @@ function drawNote(track, n, beat, playing) {
 
   const outline = () => {
     const size = Math.min(w, h - 10);
-    if (isDrum) roundedRect(ctx, x + 1, y + (h - size) / 2, w, size, 2);
-    else roundedRect(ctx, x, y, w, h - 1, 2);
+    if (isDrum) roundedRect(ctx, x + 1, y + (h - size) / 2, w, size, 4);
+    else roundedRect(ctx, x, y, w, h - 1, 4);
   };
   const sounding = playing && beat >= n.s && beat < n.s + n.l;
   ctx.fillStyle = tint(track.color, sounding ? 0.55 : (n.v - 1) * 0.45);
@@ -74,7 +74,7 @@ function drawNote(track, n, beat, playing) {
   }
   if (!isDrum && view.zoomY >= 14 && w > 30) {
     ctx.fillStyle = LOOK.onColor;
-    ctx.font = '600 11px system-ui,sans-serif';
+    ctx.font = `600 11px ${LOOK.numbers}`;
     ctx.fillText(pitchName(n.p), x + 6, y + h / 2 + 4);
   }
 }
@@ -111,7 +111,7 @@ export function drawClips(track, bottom) {
   const height = (bottom - RULER_HEIGHT) / 2 - 22;
   for (const clip of track.clips) {
     const selected = state.selection.has(clip.i);
-    roundedRect(ctx, beatToX(clip.s) + 0.5, RULER_HEIGHT + 10, clip.l * view.zoomX - 1, bottom - RULER_HEIGHT - 20, 2);
+    roundedRect(ctx, beatToX(clip.s) + 0.5, RULER_HEIGHT + 10, clip.l * view.zoomX - 1, bottom - RULER_HEIGHT - 20, 10);
     ctx.fillStyle = selected ? LOOK.clipSelected : LOOK.clip;
     ctx.fill();
     if (!selected) continue;

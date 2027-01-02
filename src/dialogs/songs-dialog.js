@@ -7,6 +7,7 @@ import { copySong, deleteSong, listSongs, readSong, readVersions, saveNow, saveV
 import { state } from '../project/state.js';
 import { escapeHtml, formatTime } from '../util.js';
 import { showSaved } from './show-project.js';
+import { openWindow } from './open-window.js';
 
 let versions = [];
 let deleting = null; // the id of the song that is asking "are you sure?"
@@ -52,7 +53,7 @@ async function open() {
   deleting = null;
   $('songName').value = state.project.name;
   $('versionName').value = '';
-  $('songs').showModal();
+  openWindow($('songs'));
   await saveNow();
   render();
 }

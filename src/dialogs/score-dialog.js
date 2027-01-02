@@ -7,6 +7,7 @@ import { drawPicture, drawScoreRows } from '../sheet/draw-score.js';
 import { writeScore } from '../sheet/write-score.js';
 import { escapeHtml } from '../util.js';
 import { cleanName, saveFile, savingProblem } from './save-file.js';
+import { openWindow } from './open-window.js';
 
 const PAPER = 105; // staff spaces across a printed page
 const NARROWEST = 46;
@@ -42,7 +43,7 @@ function open() {
   if (player.playing) pause();
   if (!writable().length) return showStatus('There are no notes to write down yet. Add some first.');
   $('scSay').textContent = '';
-  $('score').showModal();
+  openWindow($('score'));
   render();
   $('scPaper').scrollTop = 0;
 }

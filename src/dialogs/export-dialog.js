@@ -11,6 +11,7 @@ import { secondsPerBeat, songEnd, state } from '../project/state.js';
 import { formatTime } from '../util.js';
 import { cleanName, saveFile, savingProblem } from './save-file.js';
 import { makeSongFile, showSongFile } from './song-file-dialog.js';
+import { openWindow } from './open-window.js';
 
 let making = false;
 
@@ -65,7 +66,7 @@ function openExport({ share = false } = {}) {
   $('wFile').checked = share;
   $('shareSounds').checked = false;
   showChoice();
-  $('exp').showModal();
+  openWindow($('exp'));
 }
 
 export function initExportDialog() {

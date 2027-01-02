@@ -2,7 +2,7 @@
 import { $ } from '../dom.js';
 import { player } from '../playback/player-state.js';
 import { playheadBeat } from '../playback/player.js';
-import { currentItems, currentTrack, state } from '../project/state.js';
+import { currentItems, currentTrack, songEnd, state } from '../project/state.js';
 import { clipTo } from './canvas-helpers.js';
 import { drawBeatLines, drawKeys, drawRows, drawRuler } from './draw-grid.js';
 import { drawClips, drawNotes, drawOtherTracks, drawVelocities } from './draw-items.js';
@@ -78,6 +78,8 @@ function draw() {
   drawOverview(beat);
 
   const { bpb } = state.project;
+  /* the thin line under the top bar shows how far the song is */
+  document.body.style.setProperty('--played', Math.min(1, beat / (songEnd() || 1)).toFixed(4));
   showPlayingSection(beat);
   showDrumGrid(beat);
   $('pos').textContent = Math.floor(beat / bpb) + 1 + '.' + (Math.floor(beat % bpb) + 1);

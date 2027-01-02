@@ -16,6 +16,7 @@ import { state } from '../project/state.js';
 import { escapeHtml } from '../util.js';
 import { showSaved } from './show-project.js';
 import { saveRecording } from './sound-file.js';
+import { openWindow } from './open-window.js';
 
 const BIGGEST = 400e6;
 
@@ -95,7 +96,7 @@ async function openSongFile(file) {
     const problem = error instanceof SongFileError ? error.message : "This song file couldn't be opened.";
     showStatus(problem);
     $('songFileSay').textContent = problem;
-    if (!$('songFileProblem').open) $('songFileProblem').showModal();
+    openWindow($('songFileProblem'));
   }
 }
 

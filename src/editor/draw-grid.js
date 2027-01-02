@@ -87,7 +87,7 @@ function drawPianoKeys(bottom, lit, color) {
     ctx.fillRect(0, y, KEYS_WIDTH, view.zoomY - 1);
     if (isLit || pitch % 12 === 0 || (view.zoomY >= 20 && !isBlackKey(pitch))) {
       ctx.fillStyle = isLit ? LOOK.onColor : LOOK.keyName;
-      ctx.font = `${isLit ? 700 : 600} 12px system-ui,sans-serif`;
+      ctx.font = `600 11px ${LOOK.numbers}`;
       ctx.fillText(pitchName(pitch), isLit ? 8 : KEYS_WIDTH - 26, y + view.zoomY / 2 + 4);
     }
   }
@@ -139,7 +139,7 @@ function drawLoop(bottom) {
 function drawBarNumbers() {
   const { bpb } = state.project;
   const every = [1, 2, 4, 8, 16, 32].find((n) => n * bpb * view.zoomX > 38) || 64;
-  ctx.font = '500 12px system-ui,sans-serif';
+  ctx.font = `500 11px ${LOOK.numbers}`;
   ctx.fillStyle = LOOK.soft;
   for (let bar = Math.floor(view.scrollX / bpb / every) * every; bar * bpb < xToBeat(view.width); bar += every)
     ctx.fillText(bar + 1, beatToX(bar * bpb) + 4, RULER_HEIGHT - 6);

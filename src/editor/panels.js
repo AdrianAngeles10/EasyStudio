@@ -84,7 +84,7 @@ function soundName(track) {
 function trackRow(track) {
   const name = escapeHtml(track.name);
   return `<div class="tr" data-t="${track.id}" style="--c:${track.color}" aria-current="${track.id === state.trackId}">
-    <b></b><button class="grip" title="Drag to move this track" aria-label="Move ${name}. Use the arrow keys">${icon('grip')}</button>${symbol(symbolFor(track, sourceOf(track)))}<button class="nm">${name}<small>${escapeHtml(soundName(track))}</small></button>
+    <button class="grip" title="Drag to move this track" aria-label="Move ${name}. Use the arrow keys">${icon('grip')}</button>${symbol(symbolFor(track, sourceOf(track)))}<button class="nm">${name}<small>${escapeHtml(soundName(track))}</small></button>
     <button class="cap m" aria-pressed="${track.mute}" title="${track.mute ? 'Turn on' : 'Turn off'}" aria-label="Mute ${name}">${icon(track.mute ? 'muted' : 'sound')}<span>${track.mute ? 'Muted' : 'Mute'}</span></button>
     <button class="cap s" aria-pressed="${track.solo}" title="Hear only this" aria-label="Hear only ${name}">${icon('alone')}<span>Solo</span></button>
     <button class="cap quiet copy" title="Duplicate this track" aria-label="Duplicate ${name}">${icon('copy')}<span>Copy</span></button>

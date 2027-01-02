@@ -21,9 +21,9 @@
       <div class="file">
         <h1>
           <svg viewBox="0 0 24 20" aria-hidden="true">
-            <path fill="#74b9e8" d="M0 14h9v5H0z" />
-            <path fill="#f2b64c" d="M7.500 7.500h9v5h-9z" />
-            <path fill="#f07f6e" d="M15 1h9v5h-9z" /></svg
+            <path fill="#a6b4cf" d="M0 14h9v5H0z" />
+            <path fill="#cebb9a" d="M7.500 7.500h9v5h-9z" />
+            <path fill="#cea0a7" d="M15 1h9v5h-9z" /></svg
           >ggeasy studios
         </h1>
         <button
@@ -628,25 +628,26 @@
       </div>
     </dialog>
     <dialog id="start" aria-labelledby="startT">
-      <h2 id="startT" tabindex="-1" autofocus>Make some music</h2>
-      <p>No experience needed. Pick a way to start.</p>
-      <h3>Import something</h3>
-      <div class="tiles">
-        <button id="sOpen" data-symbol="video" title="Get its notes and change them">Song or video</button>
-        <button id="sSheet" data-symbol="song" title="A photo or screenshot becomes notes">Sheet music</button>
-        <button id="sHum" data-symbol="hum" title="Record yourself and it becomes notes">Hum a tune</button>
-        <button id="sShared" data-symbol="people" title="Keep working on a song file someone gave you">
-          Shared song
-        </button>
+      <p class="brand">ggeasy studios</p>
+      <button id="sNo">Close</button>
+      <div class="ways">
+        <h2 id="startT" tabindex="-1" autofocus>Make some music</h2>
+        <div class="first">
+          <button class="main" id="sLucky" data-symbol="dice" title="A new song in a random mood">Surprise me</button>
+          <button id="sBlank" data-symbol="empty" title="Add chords, beats and melodies yourself">Start empty</button>
+        </div>
+        <h3>Open</h3>
+        <div class="first">
+          <button id="sOpen" data-symbol="video" title="Get its notes and change them">Song or video</button>
+          <button id="sSheet" data-symbol="song" title="A photo or screenshot becomes notes">Sheet music</button>
+          <button id="sHum" data-symbol="hum" title="Record yourself and it becomes notes">Hum a tune</button>
+          <button id="sShared" data-symbol="people" title="Keep working on a song file someone gave you">
+            Shared song
+          </button>
+        </div>
+        <h3>Pick a mood</h3>
+        <div id="moods"></div>
       </div>
-      <h3>Or start a new song</h3>
-      <div class="tiles two">
-        <button id="sLucky" data-symbol="dice" title="A new song in a random mood">Surprise me</button>
-        <button id="sBlank" data-symbol="empty" title="Add chords, beats and melodies yourself">Start empty</button>
-      </div>
-      <h3>Or pick a mood</h3>
-      <div class="tiles" id="moods"></div>
-      <div class="row" style="justify-content: flex-end"><button id="sNo">Close</button></div>
     </dialog>
     <dialog id="songs" aria-labelledby="songsT">
       <h2 id="songsT" tabindex="-1" autofocus>My saved songs</h2>
@@ -717,7 +718,7 @@
           share. Nothing is sent anywhere: you decide who gets the file.
         </p>
       </div>
-      <p id="expMsg" role="status" style="color: var(--soft); margin: 14px 0 0"></p>
+      <p id="expMsg" role="status" style="color: var(--ink-soft); margin: 14px 0 0"></p>
       <div class="row" style="justify-content: flex-end">
         <button id="expNo">Close</button><button class="main" id="expGo">Make the file</button>
       </div>

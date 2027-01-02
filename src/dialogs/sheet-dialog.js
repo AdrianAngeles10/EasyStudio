@@ -13,6 +13,7 @@ import { readScore } from '../sheet/read-score.js';
 import { readSheet } from '../sheet/read-sheet.js';
 import { clamp, withoutEnding } from '../util.js';
 import { showProject } from './show-project.js';
+import { openWindow } from './open-window.js';
 
 const LARGEST = 4000; // pixels along the longer side
 const PREVIEW_WIDTH = 1100;
@@ -64,7 +65,7 @@ function openSheet({ files, add } = {}) {
   $(add ? 'shAdd' : 'shNew').checked = true;
   $('shSpeed').value = 100;
   $('sheetT').textContent = 'Open sheet music';
-  if (!$('sheet').open) $('sheet').showModal();
+  openWindow($('sheet'));
   if (files) readFiles(files);
 }
 

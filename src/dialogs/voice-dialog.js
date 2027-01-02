@@ -9,6 +9,7 @@ import { microphoneProblem, showTake, startTake, whereToRecord } from '../playba
 import { state } from '../project/state.js';
 import { formatTime } from '../util.js';
 import { placeSound } from './sound-file.js';
+import { openWindow } from './open-window.js';
 
 const LONGEST = 600; // seconds
 const TOO_QUIET = 0.004;
@@ -59,7 +60,7 @@ function open() {
   if (!isBlank()) $('vTiming').value = 'song';
   showError(canRecord() ? '' : "This browser can't record here. Record yourself with another app and add that file.");
   showSetup();
-  if (!$('voice').open) $('voice').showModal();
+  openWindow($('voice'));
 }
 
 async function record() {
